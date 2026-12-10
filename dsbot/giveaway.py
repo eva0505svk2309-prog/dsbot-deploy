@@ -10,12 +10,12 @@ import core, guard
 CFG = core.CFG
 STATE = os.path.join(BASE, "state.json")
 DRAW_DATE = "2027-01-07"
-START_TS = "2026-12-15T10:00:00"   # МСК
+START_TS = "2026-12-15T09:00:00"   # МСК
 END_TS   = "2027-01-06T23:59:00"   # МСК
 
 def window_state():
     """Окно приёма заявок. Возвращает (открыто, сообщение)."""
-    now = datetime.datetime.now()
+    now = core.msk_now()
     start = datetime.datetime.fromisoformat(START_TS)
     end = datetime.datetime.fromisoformat(END_TS)
     if now < start:
@@ -40,7 +40,7 @@ def prize_text():
             "🏆 100 · 💍 100 · 💎 100 Stars.\n\n"
             "<b>Условия:</b> подписка на @dom_stareishin + кнопка «✅ Участвовать» под конкурсным постом.\n"
             "Бонусный билет: буст канала (голос) — +1. Друг по вашей ссылке — +1.\n\n"
-            "Приём заявок: 15 декабря 2026, 10:00 — 6 января 2027, 23:59 (МСК).\n"
+            "Приём заявок: 15 декабря 2026, 09:00 — 6 января 2027, 23:59 (МСК).\n"
             f"Итоги — {DRAW_DATE}, 20:00 МСК, в канале.\n\n"
             + core.LEGAL["disclaimer_short"])
 
@@ -56,7 +56,7 @@ def join(uid):
     p = s.setdefault("participants", {})
     k = str(uid)
     if k not in p:
-        p[k] = {"tickets": 1, "boosted": False, "joined_at": datetime.datetime.now().isoformat()}
+        p[k] = {"tickets": 1, "boosted": False, "joined_at": core.msk_now().isoformat()}
         core.save_state(s)
         return {"ok": True, "new": True, "tickets": 1}
     return {"ok": True, "new": False, "tickets": p[k].get("tickets", 1)}
