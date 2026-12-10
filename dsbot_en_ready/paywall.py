@@ -89,6 +89,9 @@ def grant(uid, tariff_id, hours=None):
     rec = {"tariff": tariff_id, "stars": t["stars"], "until": until.isoformat(),
            "granted_at": _now().isoformat(), "granted": True}
     room[str(uid)] = rec
+    # доступ в закрытую группу — тем же ключом, что ждёт /joinclub
+    club = s.setdefault("club", {})
+    club[str(uid)] = ("room:Access to the project's private group: tariff \u201c%s\u201d" % t["title"])
     s.setdefault("room_revenue", {"total": 0, "count": 0})
     s["room_revenue"]["total"] = int(s["room_revenue"].get("total", 0)) + t["stars"]
     s["room_revenue"]["count"] = int(s["room_revenue"].get("count", 0)) + 1
@@ -113,6 +116,13 @@ def revoke_expired():
         except Exception:
             continue
     if changed:
+        # drop the club entry too, when it came from a paid tariff
+        club = s.get("club", {})
+        for uid, rec in list(room.items()):
+            if rec.get("granted") is False:
+                val = club.get(str(uid))
+                if isinstance(val, str) and val.startswith("room:"):
+                    club.pop(str(uid), None)
         core.save_state(s)
         core.log("ROOM: истёкшие доступы сняты")
     return changed
