@@ -16,8 +16,8 @@ END_TS   = "2027-01-06T23:59:00"   # MSK
 def window_state():
     """Application window. Returns (open, message)."""
     now = core.msk_now()
-    start = datetime.datetime.fromisoformat(START_TS)
-    end = datetime.datetime.fromisoformat(END_TS)
+    start = datetime.datetime.fromisoformat(START_TS).replace(tzinfo=core.MSK)
+    end = datetime.datetime.fromisoformat(END_TS).replace(tzinfo=core.MSK)
     if now < start:
         return False, ("Applications have not opened yet — they start on 15 December 2026 at 09:00 MSK. "
                        "Watch the announcement in @dom_stareishin_en.")
