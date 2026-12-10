@@ -99,6 +99,17 @@ def t_promo(uid, code):
 def t_joinclub(uid):
     s = core.load_state()
     grants = s.get("club", {}).get(str(uid))
+    # оплаченный тариф приватной комнаты: пока не истёк — доступ есть
+    try:
+        import paywall as _pw
+        _rec = _pw.access(uid)
+        if _rec:
+            _t = _pw.tariff_by_id(_rec.get("tariff", "")) or {}
+            grants = grants or ("Доступ в закрытую группу проекта: тариф «%s»" % _t.get("title", ""))
+    except Exception as e:
+        core.log("ERR joinclub room:", e)
+    if isinstance(grants, str) and grants.startswith("room:"):
+        grants = grants[5:]
     if not grants:
         return "Доступ к закрытой группе выдаётся по промокоду. Отправьте ваш промокод командой /promo КОД."
     link = site().get("group_invite", "") or ""
