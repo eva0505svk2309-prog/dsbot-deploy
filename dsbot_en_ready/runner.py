@@ -3,7 +3,7 @@ Telegram update polling and the command/button dispatcher (English channel).
 """
 import os, json, datetime, time, urllib.request, urllib.parse, sys
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
-import core, handler, guard
+import core, handler, guard, paywall
 
 CFG = core.CFG
 TOK = os.environ.get(CFG["bot_token_env"], "")
@@ -59,6 +59,11 @@ def handle_update(u):
         if not ok:
             send(uid, "Cannot do that: " + why)
             return
+        if text.strip().lower() == "/room":
+            btns = [{"text": "%s — %d Stars" % (t["title"], t["stars"]),
+                     "callback_data": "room_buy:" + t["id"]} for t in paywall.TARIFFS]
+            send(uid, paywall.tariffs_text(), buttons=btns)
+            return
         out = handler.handle(uid, text)
         if out:
             send(uid, out)
@@ -75,11 +80,27 @@ def handle_pre_checkout(u):
         return
     api("answerPreCheckoutQuery", pre_checkout_query_id=q.get("id"), ok=True)
 
+def _room_grant_on_payment(u, sp, amount):
+    payload = sp.get("invoice_payload") or ""
+    if not payload.startswith("room:"):
+        return False
+    uid = str((u.get("message", {}).get("from") or {}).get("id"))
+    rec = paywall.handle_successful_payment(uid, payload, int(amount or 0))
+    if rec:
+        send(uid, ("<b>Payment received.</b>\n\n"
+                   "Private room access is open until %s.\n\n"
+                   "Entry link: https://t.me/+IdkSAYo9A_RiZTAy\n\n"
+                   % rec.get("until"))
+              + core.LEGAL.get("disclaimer_short", ""))
+    return True
+
 def handle_successful_payment(u):
     """Фиксируем оплату: Stars зачисляются на баланс бота, товар — поддержка канала."""
     sp = u.get("message", {}).get("successful_payment") or {}
     amount = sp.get("total_amount")
     try:
+        if _room_grant_on_payment(u, sp, amount):
+            return
         s = core.load_state()
         s.setdefault("stars", {"total": 0, "count": 0, "last": None})
         s["stars"]["total"] = int(s["stars"].get("total", 0)) + int(amount or 0)
@@ -97,6 +118,14 @@ def handle_successful_payment(u):
         core.log("STARS PAYMENT:", amount, "Stars")
     except Exception as e:
         core.log("ERR stars save:", e)
+
+def _expiry_loop():
+    while True:
+        try:
+            paywall.revoke_expired()
+        except Exception as e:
+            core.log("ERR room expiry:", e)
+        time.sleep(300)
 
 def main():
     core.log("Bot started. Token:", (TOK[:10] + "...") if TOK else "NONE")
