@@ -10,16 +10,16 @@ import core, guard
 CFG = core.CFG
 STATE = os.path.join(BASE, "state.json")
 DRAW_DATE = "2027-01-07"
-START_TS = "2026-12-15T10:00:00"   # MSK
+START_TS = "2026-12-15T09:00:00"   # MSK
 END_TS   = "2027-01-06T23:59:00"   # MSK
 
 def window_state():
     """Application window. Returns (open, message)."""
-    now = datetime.datetime.now()
+    now = core.msk_now()
     start = datetime.datetime.fromisoformat(START_TS)
     end = datetime.datetime.fromisoformat(END_TS)
     if now < start:
-        return False, ("Applications have not opened yet — they start on 15 December 2026 at 10:00 MSK. "
+        return False, ("Applications have not opened yet — they start on 15 December 2026 at 09:00 MSK. "
                        "Watch the announcement in @dom_stareishin_en.")
     if now > end:
         return False, "Applications are closed. The draw is on 7 January 2027 at 20:00 MSK in @dom_stareishin_en."
@@ -40,7 +40,7 @@ def prize_text():
             "\U0001F3C6 100 · \U0001F48D 100 · \U0001F48E 100 Stars.\n\n"
             "<b>Conditions:</b> subscribe to @dom_stareishin_en + press the \u2705 Join button under the giveaway post.\n"
             "Bonus ticket: boost the channel (voice) — +1. A friend via your link — +1.\n\n"
-            "Applications: 15 December 2026, 10:00 — 6 January 2027, 23:59 (MSK).\n"
+            "Applications: 15 December 2026, 09:00 — 6 January 2027, 23:59 (MSK).\n"
             f"Draw — {DRAW_DATE}, 20:00 MSK, in the channel.\n\n"
             + core.LEGAL["disclaimer_short"])
 
@@ -56,7 +56,7 @@ def join(uid):
     p = s.setdefault("participants", {})
     k = str(uid)
     if k not in p:
-        p[k] = {"tickets": 1, "boosted": False, "joined_at": datetime.datetime.now().isoformat()}
+        p[k] = {"tickets": 1, "boosted": False, "joined_at": core.msk_now().isoformat()}
         core.save_state(s)
         return {"ok": True, "new": True, "tickets": 1}
     return {"ok": True, "new": False, "tickets": p[k].get("tickets", 1)}
