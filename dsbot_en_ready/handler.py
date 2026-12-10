@@ -143,6 +143,17 @@ def t_club(uid):
 def t_joinclub(uid):
     s = core.load_state()
     grants = s.get("club", {}).get(str(uid))
+    # a paid private-room tariff keeps the access alive until it expires
+    try:
+        import paywall as _pw
+        _rec = _pw.access(uid)
+        if _rec:
+            _t = _pw.tariff_by_id(_rec.get("tariff", "")) or {}
+            grants = grants or ("Access to the project's private group: tariff \u201c%s\u201d" % _t.get("title", ""))
+    except Exception as e:
+        core.log("ERR joinclub room:", e)
+    if isinstance(grants, str) and grants.startswith("room:"):
+        grants = grants[5:]
     if not grants:
         return "Access to the private group is granted by promo code. Send your code with /promo CODE."
     link = site().get("group_invite", "") or ""
