@@ -1,0 +1,125 @@
+"""
+Telegram update polling and the command/button dispatcher (English channel).
+"""
+import os, json, datetime, time, urllib.request, urllib.parse, sys
+BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
+import core, handler, guard
+
+CFG = core.CFG
+TOK = os.environ.get(CFG["bot_token_env"], "")
+
+def api(method, **params):
+    if not TOK:
+        raise RuntimeError("BOT TOKEN is not set")
+    url = f"https://api.telegram.org/bot{TOK}/{method}"
+    data = urllib.parse.urlencode({k: v for k, v in params.items() if v is not None}).encode()
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=50) as r:
+            return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        return {"ok": False, "description": f"HTTP {e.code}: {e.read().decode()[:300]}"}
+    except Exception as e:
+        return {"ok": False, "description": str(e)[:300]}
+
+def send(chat_id, text, buttons=None):
+    markup = None
+    if buttons:
+        markup = json.dumps({"inline_keyboard": [[b] for b in buttons]}, ensure_ascii=False)
+    return api("sendMessage", chat_id=chat_id, text=text, parse_mode="HTML",
+               reply_markup=markup, disable_web_page_preview=False)
+
+def answer(cb_id, text):
+    return api("answerCallbackQuery", callback_query_id=cb_id, text=text, show_alert=True)
+
+def handle_update(u):
+    try:
+        if "pre_checkout_query" in u:
+            handle_pre_checkout(u)
+            return
+        if "message" in u and (u["message"] or {}).get("successful_payment"):
+            handle_successful_payment(u)
+            return
+        if "callback_query" in u:
+            cq = u["callback_query"]
+            uid = str(cq["from"]["id"])
+            out = handler.handle_callback(uid, cq.get("data", ""))
+            if out:
+                answer(cq["id"], out[:180])
+                send(uid, out)
+            return
+        m = u.get("message") or u.get("edited_message")
+        if not m:
+            return
+        uid = str(m["from"]["id"])
+        text = m.get("text") or ""
+        if not text.startswith("/"):
+            return
+        ok, why = guard.check("reply_user", text[:400])
+        if not ok:
+            send(uid, "Cannot do that: " + why)
+            return
+        out = handler.handle(uid, text)
+        if out:
+            send(uid, out)
+    except Exception as e:
+        core.log("ERR update:", e)
+
+# ---------------- Stars: приём оплаты ----------------
+def handle_pre_checkout(u):
+    """Подтверждаем предоплату в течение 10 секунд."""
+    q = u.get("pre_checkout_query") or {}
+    ok, why = guard.check("stars_payment", q.get("invoice_payload", ""))
+    if not ok:
+        api("answerPreCheckoutQuery", pre_checkout_query_id=q.get("id"), ok=False, error_message=why[:200])
+        return
+    api("answerPreCheckoutQuery", pre_checkout_query_id=q.get("id"), ok=True)
+
+def handle_successful_payment(u):
+    """Фиксируем оплату: Stars зачисляются на баланс бота, товар — поддержка канала."""
+    sp = u.get("message", {}).get("successful_payment") or {}
+    amount = sp.get("total_amount")
+    try:
+        s = core.load_state()
+        s.setdefault("stars", {"total": 0, "count": 0, "last": None})
+        s["stars"]["total"] = int(s["stars"].get("total", 0)) + int(amount or 0)
+        s["stars"]["count"] = int(s["stars"].get("count", 0)) + 1
+        s["stars"]["last"] = datetime.datetime.now().isoformat()
+        # 30% от оплаты — партнёру, чей реферал оплатил
+        uid = str((u.get("message", {}).get("from") or {}).get("id"))
+        partner_uid = s.get("ref_partner", {}).get(uid)
+        core.save_state(s)
+        if partner_uid:
+            try:
+                handler.partner_payout(partner_uid, int(amount or 0))
+            except Exception as e:
+                core.log("ERR partner payout:", e)
+        core.log("STARS PAYMENT:", amount, "Stars")
+    except Exception as e:
+        core.log("ERR stars save:", e)
+
+def main():
+    core.log("Bot started. Token:", (TOK[:10] + "...") if TOK else "NONE")
+    s = core.load_state()
+    offset = int(s.get("offset", 0))
+    core.log("Start, offset =", offset)
+    while True:
+        try:
+            r = api("getUpdates", offset=offset, timeout=30)
+            if not r.get("ok"):
+                core.log("getUpdates:", r.get("description"))
+                time.sleep(5)
+                continue
+            for u in r.get("result", []):
+                handle_update(u)
+                offset = u["update_id"] + 1
+                try:
+                    st = core.load_state(); st["offset"] = offset; core.save_state(st)
+                except Exception as e:
+                    core.log("offset save err:", e)
+        except Exception as e:
+            core.log("ERR:", e)
+            time.sleep(5)
+
+if __name__ == "__main__":
+    main()

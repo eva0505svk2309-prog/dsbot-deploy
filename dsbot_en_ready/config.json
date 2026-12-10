@@ -1,0 +1,15 @@
+{
+ "bot_token_env": "DSBOT_EN_TOKEN",
+ "bot_username": "@dom_stareishin_en_ai",
+ "channel_username": "@dom_stareishin_en",
+ "channel_id": -1006051780823,
+ "admin_id": null,
+ "tz": "Europe/Moscow",
+ "schedule": {
+  "Mon-Fri": "09:00",
+  "Sat-Sun": "11:00"
+ },
+ "max_posts_per_day": 1,
+ "db": "/mnt/files/work/dsbot_en_ready/state.json",
+ "base": "/mnt/files/work/dsbot_en_ready/"
+}

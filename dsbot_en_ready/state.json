@@ -1,0 +1,19 @@
+{
+ "published_ids": [
+  1
+ ],
+ "sent_posts": [
+  {
+   "date": "2026-12-09",
+   "time": "10:04",
+   "msg_id": 10
+  }
+ ],
+ "offset": 375682740,
+ "group": {
+  "invite": "https://t.me/+x0alPvqhWnUwZjAy",
+  "chat_id": "-1005688440182"
+ },
+ "partners": {},
+ "partner_conv": {}
+}

@@ -1,0 +1,13 @@
+{
+ "version": "2026-12-09",
+ "enforced_since": "2026-12-07",
+ "banned": [
+  "mass_mailing",
+  "data_scraping",
+  "bypass_masking",
+  "jailbreak_prompt_injection",
+  "train_other_model",
+  "impersonate_human"
+ ],
+ "notes": "Publish only to own channel, max 1 post/day."
+}

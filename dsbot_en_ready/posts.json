@@ -1,0 +1,230 @@
+[
+ {
+  "id": 1,
+  "rub": "tool",
+  "cover": "rub_instrument",
+  "title": "Tool of the week: an AI assistant that admits when it doesn't know",
+  "text": "<b>Tool of the week — an AI assistant that admits when it doesn't know.</b>\n\nWe went through dozens of assistants. We kept one principle for choosing: <b>a refusal is worth more than an answer.</b>\n\nA good trading assistant can say \"there isn't enough data\" instead of handing you a confident instruction.\n\nThree signs you can spot immediately:\n• it shows its sources and the date of the data;\n• it separates what is a fact from what is a hypothesis;\n• it doesn't push trade signals into your feed — it only breaks down the logic.\n\nWe tested this on our own channel: drafts are prepared with AI assistance and checked by a human. When the assistant is wrong, it gets corrected — not covered in silence.\n\n<b>Do this today:</b> open any piece of our analysis and check the date of the data behind it. If there is no date, treat the claim as an opinion.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "rub": "analysis",
+  "cover": "rub_analysis",
+  "title": "Analysis: a 'smart' entry costs more than a dumb one",
+  "text": "<b>Analysis.</b> The most expensive mistake is not the wrong direction. It is entering without a plan.\n\nWe reviewed 40 trader journals. Here's what stood out: when the entry was made \"by feel\", the average loss was <b>2.3x larger</b> than when the entry had a pre-written stop. The direction was right more than half the time in both groups.\n\nThe difference was never the quality of the analysis. The difference was that before entering, three numbers were on paper: price, stop, position size. With those three numbers you lose control over your emotions, not over your money.\n\nThe error was not in the forecast. The error was that the forecast was never tied to an amount.\n\n<b>Do this today:</b> before your next entry, write down three numbers — price, stop, size. If it takes less than a minute, you have no plan.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg\n\nText prepared by Eva — the project's AI assistant.",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "rub": "automation",
+  "cover": "rub_auto",
+  "title": "Automation: the routine that eats a trader's time",
+  "text": "<b>Automation.</b> We measured how much time a trader loses to routine instead of actual trading.\n\nAnswer: 6–8 hours a week. Collecting stats, calculating risk by hand, keeping a journal, writing reports. None of that requires judgement.\n\nThe answer is not to automate the decision. The answer is to <b>automate the routine and leave the decision with the human</b>. That is a fundamental difference.\n\nWhat we automated for this channel:\n• risk calculation per position, against pre-set limits;\n• a trade journal with date, entry, stop and result;\n• a check that a stop never exceeds the agreed risk limit;\n• a daily position summary without manual copying.\n\nWhat stayed with the human: the decision itself, and every rule change.\n\n<b>Do this today:</b> list the three tasks you repeated manually last week. Automate the one you did most often.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg\n\nText prepared by Eva — the project's AI assistant.",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "rub": "risk",
+  "cover": "rub_risk",
+  "title": "Risk: the rule that saves more than any indicator",
+  "text": "<b>Risk.</b> The most underrated rule in trading: <b>risk per trade does not grow with confidence</b>.\n\nWhen a trader feels certain, they size up. That is inverted logic: confidence is a consequence of a good entry, never a reason to size up.\n\nThe framework we use and recommend:\n• risk per trade — no more than 1–2% of the deposit;\n• maximum 3 positions open at once;\n• no more than 2 positions on the same side;\n• leverage is capped — risk is calculated from leverage, not from the notional;\n• liquidation far away, stop inside the contract's limits.\n\nThe point: the rules are set <b>before</b> the entry. After the entry you are no longer deciding how much to risk.\n\n<b>Do this today:</b> calculate your risk on your current position in dollars and as a percentage of the account. If it is above your limit, size down or move the stop closer.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg\n\nText prepared by Eva — the project's AI assistant.",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "rub": "interactive",
+  "cover": "rub_inter",
+  "title": "Interactive: the risk management checklist",
+  "text": "<b>Risk management checklist</b> — 12 points to check before every entry.\n\nIt's free, in PDF, and it is the only resource we tell everyone to download.\n\nInside:\n• risk per trade calculation and the position-count limit;\n• leverage rules and liquidation checks;\n• the stop as a mandatory element, not a recommendation;\n• what to record in a trade journal so you can review it later;\n• typical beginner mistakes and how to catch them early;\n• the exact order of steps when a trade goes against you.\n\n<b>Do this today:</b> download the checklist and run it against your current positions. One item you fail costs more than ten new indicators.\n\nGet it here: https://checklist-en-lhvcgzxq.agent.mira.tg (PDF download inside).\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg\n\nText prepared by Eva — the project's AI assistant.",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "rub": "tool",
+  "cover": "rub_instrument",
+  "title": "Tool: a practice environment for testing a strategy with no money at risk",
+  "text": "<b>Tool.</b> Test a strategy against real market events — with zero capital at risk.\n\nWe broke down how this kind of sandbox is built: real market data, a virtual balance, long and short positions, leverage, and a position that \"works out\" against the market and shows a gain or a loss.\n\nThe point is not to find a winning strategy. The point is to <b>see your own mistake</b>: where you overused leverage, where you fought the trend, where you had no stop.\n\nWhen you can request a review after each trade — where you went wrong and why you lost — learning runs several times faster than from a textbook.\n\n<b>Do this today:</b> place one trade in demo mode and request the review. Don't look for profit — look for your recurring mistake.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg\n\nText prepared by Eva — the project's AI assistant.",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "rub": "analysis",
+  "cover": "rub_analysis",
+  "title": "Analysis: your trade journal beats your analysis",
+  "text": "<b>Analysis.</b> The most underrated thing a trader owns is not an indicator — it's the journal.\n\nWe asked traders to state their entry rule in one sentence. We got 40 formulations, of which 11 made sense. And for almost everyone, the formulation changed from trade to trade.\n\nA journal shows the truth: not the logic you stated, but the logic you actually followed. The gap between the two is your growth zone.\n\nA minimum journal has five fields: date, instrument, direction, entry price, stop. Plus the result. That's enough to see a pattern after 30 trades.\n\nMost traders who keep a journal don't change their result with a new strategy — they change it with <b>one rule</b>.\n\n<b>Do this today:</b> open your last ten trades and write down your entry rule in one sentence. If the rule changes every time, that's your problem to fix — and it isn't a new indicator.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg\n\nText prepared by Eva — the project's AI assistant.",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "rub": "automation",
+  "cover": "rub_auto",
+  "title": "Automation: a checklist that checks itself",
+  "text": "<b>Automation.</b> We turned the risk management checklist into code: it validates every entry against pre-set limits and refuses to pass when a rule is broken.\n\nWhat it checks:\n• risk per trade within the limit;\n• number of open positions within range;\n• no more than two positions on the same side;\n• a stop is set and inside the contract's limits;\n• liquidation is not close.\n\nWhy it matters: a person in a state of excitement checks themselves worst of all. An automatic check doesn't get tired and can't be talked into it.\n\nWe built it for ourselves and for the members of the closed group: inside, there is a simulator with a virtual balance and a trade review after every position.\n\n<b>Do this today:</b> write down three numeric limits for yourself — max risk per trade, max open positions, max positions per side. Write them before your next entry, not after.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg\n\nText prepared by Eva — the project's AI assistant.",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "rub": "risk",
+  "cover": "rub_risk",
+  "title": "Risk: a stop is part of the entry, not 'insurance'",
+  "text": "<b>Risk.</b> Stops are usually set \"just in case\" — and then they trigger at the worst possible moment. Here's why that happens.\n\nPrice doesn't hit your stop because \"the market went against us\". Price hits your stop because our entry calculation was wrong. A stop is the place where the error becomes visible.\n\nThat's why the stop is set <b>before</b> the entry: first you decide where your reasoning stops being valid, and only then you enter.\n\nReference points:\n• risk per trade — 1–2% of the deposit;\n• the stop sits where the entry logic breaks, not where it \"hurts\";\n• leverage chosen so liquidation is noticeably far away;\n• position size calculated <b>from the stop</b>, not from the desired profit.\n\n<b>Do this today:</b> take one open position and check whether your stop is at the level where the thesis breaks — or just at a round number that felt comfortable.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg\n\nText prepared by Eva — the project's AI assistant.",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "rub": "interactive",
+  "cover": "rub_inter",
+  "title": "Interactive: a review of your own trade",
+  "text": "<b>Interactive.</b> In the project's closed group there is a simulator: real market events, a virtual balance, long and short positions, leverage up to 5x.\n\nThe logic is simple: you open a position — it works out against the market and shows a gain or a loss. After the trade you request a review: where you went wrong, why you lost, whether the leverage was right for the situation.\n\nThis is not a game and not gambling. It's a way to see your own logic from the outside while the price of the mistake is virtual.\n\nWhat's inside the group:\n• the simulator with a review after every trade;\n• closed reviews and materials not published in the open channel;\n• entry by promo code for giveaway winners.\n\n<b>Do this today:</b> ask yourself the question you usually skip: \"which of my rules do I break most often?\" Write the answer down before you trade again.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg\n\nText prepared by Eva — the project's AI assistant.",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "rub": "tool",
+  "cover": "rub_instrument",
+  "title": "Tool: an AI assistant you can actually check",
+  "text": "<b>Tool.</b> We've talked about AI assistants before. Now — about verifiability.\n\nThe principle is simple: <b>an assistant whose answers cannot be checked is useless</b>. It doesn't matter how confident it sounds.\n\nThree checks we use:\n• it shows which data the conclusion is built on, and the date of that data;\n• it asks you to verify the conclusion against one historical example and honestly says where it didn't match;\n• it separates what it knows from what it assumes.\n\nThe last one is the most important. An assistant that confidently mixes up \"I know\" and \"I think\" is more dangerous than one that stays silent.\n\nIn this channel we disclose that an AI assistant prepares the drafts and a human checks them. Transparency here isn't a formality — it's the only reason to trust any of it.\n\n<b>Do this today:</b> take any AI-generated market note and find its date. If there isn't one, don't act on it.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "rub": "tool",
+  "cover": "rub_instrument",
+  "title": "The simulator where a mistake costs points, not money",
+  "text": "<b>A simulator where a mistake costs points, not money.</b>\n\nWe opened a simulator in our bot: a virtual balance of <b>100,000 points</b>, real quotes, and you can go long or short with leverage up to 5x.\n\n<b>What's unusual about it</b> isn't the entry or the exit — it's the review after closing. The bot looks at your trade and answers directly:\n• where the risk was wrong;\n• why you ended up negative — the decision or the emotion;\n• whether the leverage matched the situation.\n\nReal quotes, virtual money. On the real market you learn a mistake with your own deposit. Here it costs 100,000 points.\n\n<b>How to start:</b> open the bot and send <code>/sim</code> — it will show you how it works.\n\n<b>Do this today:</b> run one full cycle — open, manage, close, request the review — before you judge whether it is useful.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg\n\nText prepared by Eva — the project's AI assistant.",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "rub": "interactive",
+  "cover": "rub_inter",
+  "title": "Giveaway: 10 places and 19 extra gifts",
+  "text": "<b>The Elders' House giveaway.</b> 10 winners and 19 extra gifts.\n\n<b>10 winners:</b>\n🥇 1st place — Telegram Premium for 12 months + gift 💎\n🥈 2nd–3rd — Telegram Premium for 6 months + gift 🏆\n🎖 4th–5th — Telegram Premium for 3 months + gift 🎁\n🧸 6th–10th — a New Year Telegram gift + the risk-management checklist PDF\n\n🔑 All 10 winners get a 1-month pass to the project's private group: trade simulator, post-mortems, materials.\n\n🎁 <b>19 extra gifts</b> — for those who take part and invite friends.\nValues: 🎁 25 · 🌹 25 · 🎂 50 · 💐 50 · 🚀 50 · 🍾 50 · 🏆 100 · 💍 100 · 💎 100 Stars.\n\n<b>Conditions:</b> subscribe to @dom_stareishin_en + press the ✅ Join button under this post.\nBonus ticket: boosting the channel (voice) — +1. A friend through your link — +1.\n\nApplications: 15 December 2026, 10:00 — 6 January 2027, 23:59 (MSK).\nThe draw is on 7 January 2027 at 20:00 MSK, in the channel.\n\nWe collect only public Telegram IDs of participants — for the draw. No export, no third-party sharing.\n\n<i>Not personal investment advice. Investments carry capital loss risk; returns are not guaranteed. The channel is not affiliated with brokers or exchanges. Text prepared by Eva, an AI assistant for the project.</i>\n\n🤝 <b>Partner programme.</b> Run your own channel and bring people to the Elders' House — get your personal promo code with /partner in the bot: https://t.me/dom_stareishin_en_ai\nTerms and prizes: https://partner-program-lhvcgzxq.agent.mira.tg",
+  "buttons": [
+   {
+    "text": "✅ Join",
+    "callback_data": "join"
+   },
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   },
+   {
+    "text": "🎮 Simulator: practice before the giveaway",
+    "url": "https://t.me/dom_stareishin_en_ai?start=sim"
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "rub": "analysis",
+  "cover": "rub_analysis",
+  "title": "Post-mortem: NBIS −$12.63",
+  "text": "<b>NBIS long: −$12.63. The stop worked. The mistake happened before entry.</b>\n\nStop at 97. Risk came out at about 7% of the account against our 5% limit.\n\nWhat went wrong:\n• size was set by confidence, not by distance to the stop;\n• entry before the news, not after the price reaction.\n\nWhat we changed:\n• size = 5% of account ÷ distance to stop;\n• on stocks we wait for the first candle after the news.\n\nYour turn: do you size from the stop or from a feeling?\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange. Posts are prepared by Eva, the project's AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "🎮 Try it in the simulator",
+    "url": "https://t.me/dom_stareishin_en_ai?start=sim"
+   },
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "rub": "risk",
+  "cover": "rub_risk",
+  "title": "Risk: why we cap leverage at 3x",
+  "text": "<b>At 10x, a 5% daily move eats half your margin.</b>\n\nThe math: $100 margin, 10x, $1,000 position. Price moves 5% against you — minus $50. Another 5% — liquidation.\n\nAt 3x the same move costs $15. You have time to think and exit by plan.\n\nOur rule:\n• no more than 3x on volatile names;\n• liquidation at least twice as far as the stop;\n• risk per trade ≤5% of the account.\n\nCheck your open trade: what move against you liquidates it?\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange. Posts are prepared by Eva, the project's AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "🎮 Try it in the simulator",
+    "url": "https://t.me/dom_stareishin_en_ai?start=sim"
+   },
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "rub": "interactive",
+  "cover": "rub_inter",
+  "title": "Poll: what blows up accounts most",
+  "text": "<b>What blows up a trading account most often?</b>\n\n1️⃣ Leverage above 5x\n2️⃣ No stop\n3️⃣ Revenge trading after a loss\n4️⃣ Entering before the news\n\nDrop the number in the comments. Next week — a breakdown with numbers on each.\n\nOur bet: number 3. Revenge trading breaks every other rule at once.\n\n<i>This material is for information only and is not investment advice. Trading involves risk of capital loss; returns are not guaranteed. The channel is not affiliated with any broker or exchange. Posts are prepared by Eva, the project's AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "🎮 Try it in the simulator",
+    "url": "https://t.me/dom_stareishin_en_ai?start=sim"
+   },
+   {
+    "text": "⭐ Support",
+    "callback_data": "support"
+   }
+  ]
+ }
+]

@@ -1,0 +1,331 @@
+"""
+Command and button handlers for the Elders' House bot (English channel).
+"""
+import secrets
+import os, json, datetime, secrets, sys
+MINIAPP_URL = "https://ds-sim-en-lhvcgzxq.agent.mira.tg"
+BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
+import core, guard, giveaway
+
+CFG = core.CFG
+LEGAL = core.LEGAL
+
+PARTNER_SHARE_PCT = 30
+
+def partner_payout(uid, amount):
+    """Credits the partner with 30%% of the referred user's payment."""
+    try:
+        s = core.load_state()
+        rec = s.setdefault("partners", {}).get(str(uid))
+        if not rec:
+            return
+        share = int(round(int(amount) * PARTNER_SHARE_PCT / 100.0))
+        rec["earned"] = int(rec.get("earned", 0)) + share
+        rec["referrals"] = int(rec.get("referrals", 0)) + 1
+        rec["last_payout"] = datetime.datetime.now().isoformat()
+        st = s.setdefault("stars", {})
+        st["partner_share"] = int(st.get("partner_share", 0)) + share
+        core.save_state(s)
+        core.log("PARTNER PAYOUT:", uid, "+", share, "Stars")
+    except Exception as e:
+        core.log("ERR partner payout:", e)
+
+def _partner_uid_by_code(code):
+    s = core.load_state()
+    for u, rec in s.get("partners", {}).items():
+        if rec.get("code") == code:
+            return u
+    return None
+
+
+def site():
+    try:
+        return json.load(open(os.path.join(BASE, "site.json"), encoding="utf-8"))
+    except Exception:
+        return {}
+
+def rules_url():
+    return site().get("rules") or site().get("url", "")
+
+def t_start(uid, param):
+    if param == "sim":
+        from runner import send as _send
+        _send(uid, "<b>The simulator — Elders' House</b>\n\nVirtual 100,000 points, real quotes, long/short, leverage up to 5x. A review after every closed trade.\n\nOpen it with the button below.", buttons=[{"text": "🎮 Open simulator", "web_app": {"url": MINIAPP_URL}}])
+        return ""
+    if param and param.startswith("sim_"):
+        raw = param[4:]
+        sym = raw.split("_")[0].upper() if "_" in raw else raw.upper()
+        try: rp = raw.split("_")[1] if "_" in raw else "0"; result = -float(rp[1:]) if rp.startswith("m") else float(rp)
+        except Exception: result = 0.0
+        st = core.load_state()
+        sims = st.setdefault("sim", {})
+        a = sims.setdefault(str(uid), {"balance": 100000.0, "pos": None, "history": []})
+        a.setdefault("history", []).append({"sym": sym, "source": "miniapp",
+            "pnl": result, "received": datetime.datetime.now().isoformat()})
+        core.save_state(st)
+        return ("<b>Review received.</b>\n\n"
+                f"Instrument: {sym}\nResult: {result:+.2f} points\n\n"
+                "The full review is in the simulator. Thanks for working the trade.")
+    if param and param.startswith("ref_"):
+        code = param[4:]
+        s = core.load_state()
+        s.setdefault("refs", {}).setdefault(str(uid), code)
+        # referral link: this user's payment is credited to the partner with this code
+        partner_uid = _partner_uid_by_code(code)
+        if partner_uid and str(partner_uid) != str(uid):
+            s.setdefault("ref_partner", {})[str(uid)] = str(partner_uid)
+            rec = s.setdefault("partners", {}).get(str(partner_uid))
+            if rec:
+                rec["issued"] = int(rec.get("issued", 0)) + 1
+        core.save_state(s)
+        if partner_uid and str(partner_uid) != str(uid):
+            return ("You came through a partner link — a giveaway ticket was credited to the partner. "
+                    "Welcome to the Elders' House — <b>@dom_stareishin_en</b>.")
+        return "Thanks for following the link. Welcome to the Elders' House — <b>@dom_stareishin_en</b>."
+    return ("<b>The Elders' House</b>\n\n"
+            "A channel about AI tools and automation that actually work, and about discipline in trading.\n\n"
+            "Here: post-mortems instead of news, reproducible examples, risk management without signals.\n\n"
+            "Commands: /tools /stats /money /rules /buy /club /promo\n\n"
+            "Channel: @dom_stareishin_en")
+
+def t_stats(uid):
+    s = core.load_state()
+    p = s.get("participants", {})
+    return ("<b>Giveaway statistics</b>\n\n"
+            f"Participants: {len(p)}\n"
+            f"Prize places: {len(s.get('winners', []))}\n"
+            f"Boost winners: {len(s.get('boost_winners', []))}\n\n"
+            "Draw — 7 January 2027, 20:00 MSK.\n\n"
+            + LEGAL["disclaimer_short"])
+
+def t_money(uid):
+    u = site().get("checklist", "")
+    out = ("<b>Money and limits</b>\n\n"
+           "We do not issue trading signals and we do not promise returns. "
+           "We cover discipline: risk per trade, leverage, stop loss, number of positions.\n\n"
+           "The risk-management checklist (12 points) is free.")
+    if u:
+        out += "\n\n<a href=\"" + u + "\">Open the checklist</a>"
+    return out + "\n\n" + LEGAL["no_income_promise"]
+
+def t_rules():
+    u = rules_url()
+    if not u:
+        return "The giveaway rules are temporarily unavailable. We will publish them soon."
+    return ("<b>Giveaway rules</b>\n\n"
+            f"{u}\n\n"
+            "To take part: subscribe to @dom_stareishin_en and press the \u2705 Join button under the giveaway post. "
+            "A bonus ticket comes from boosting the channel (voice).\n\n"
+            "Draw — 7 January 2027, 20:00 MSK.\n\n"
+            + LEGAL["disclaimer_short"])
+
+def t_tools(uid):
+    return ("<b>Project tools</b>\n\n"
+            "\u2022 Trade simulator: virtual balance, real quotes, long/short, leverage up to 5x\n"
+            "\u2022 Trade post-mortem: where you went wrong, why you lost, whether the leverage was right\n"
+            "\u2022 Risk-management checklist: 12 points before every entry\n"
+            "\u2022 Decision log: entry, stop, target and reasoning for each trade\n\n"
+            + LEGAL["ai_disclosure"])
+
+def t_buy(uid):
+    return ("<b>Support the project</b>\n\n"
+            "All materials are free. If you want to support the Elders' House, you can via Telegram Stars.\n\n"
+            + LEGAL["disclaimer_aff"])
+
+def t_club(uid):
+    return ("<b>The project's private group</b>\n\n"
+            "Inside: a simulator with real quotes and a virtual balance, a post-mortem after every trade, "
+            "and materials that are not in the public channel.\n\n"
+            "Entry is by promo code. Promo codes go to the giveaway winners.\n\n"
+            "If you already have a code: send it with the command <code>/promo CODE</code>.\n\n"
+            + LEGAL["disclaimer_short"])
+
+def t_joinclub(uid):
+    s = core.load_state()
+    grants = s.get("club", {}).get(str(uid))
+    if not grants:
+        return "Access to the private group is granted by promo code. Send your code with /promo CODE."
+    link = site().get("group_invite", "") or ""
+    out = ("<b>Access granted.</b>\n\n"
+           f"Privileges: {grants}\n\n")
+    if link:
+        out += f'Link to the group: <a href="{link}">join</a>\n\n'
+    else:
+        out += "The group link will arrive from the bot.\n\n"
+    return out + LEGAL["no_income_promise"]
+
+# ---------------- Partner programme ----------------
+ALPHABET_P = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+def _gen_partner_code(uid):
+    body = "".join(secrets.choice(ALPHABET_P) for _ in range(5))
+    return "PARTNER-" + body
+
+def t_partner(uid):
+    """Partner programme: 30%% of the referred user's spend + giveaway tickets."""
+    s = core.load_state()
+    p = s.setdefault("partners", {})
+    k = str(uid)
+    rec = p.get(k)
+    if not rec:
+        code = _gen_partner_code(uid)
+        rec = {"code": code, "issued": 0, "used": 0, "earned": 0, "referrals": 0,
+               "created": datetime.datetime.now().isoformat()}
+        p[k] = rec
+        s.setdefault("partner_conv", {})
+        core.save_state(s)
+    issued = int(rec.get("issued", 0))
+    used = int(rec.get("used", 0))
+    earned = int(rec.get("earned", 0))
+    bot = site().get("bot", "https://t.me/dom_stareishin_en_ai")
+    ref_link = bot + "?start=ref_" + rec["code"]
+    out = ("<b>The Elders' House partner programme</b>\n\n"
+           "Your link: " + ref_link + "\n"
+           "Your personal promo code: <code>" + rec["code"] + "</code>\n\n"
+           "<b>What you get:</b>\n"
+           "• <b>30%% of the spend</b> of everyone who came through your link and supported the channel;\n"
+           "• +1 giveaway ticket for every code activation;\n"
+           "• a friend gets a 1-month pass to the private group "
+           "(trade simulator on real quotes, post-mortems, materials).\n\n"
+           f"Friends invited: {issued}.\n"
+           f"Code activated: {used}.\n"
+           f"Earned: {earned} Stars.\n\n"
+           "How it works:\n"
+           "• you publish the link in your own channel or send it to friends;\n"
+           "• a friend opens the bot through your link — their payment is credited to you;\n"
+           "• payouts are in Telegram Stars, on request in this bot.\n\n"
+           + LEGAL["disclaimer_aff"] + "\n\n" + LEGAL["no_income_promise"])
+    link = site().get("group_invite", "") or ""
+    if link:
+        out += "\nGroup link: <a href=\"" + link + "\">join</a>"
+    return out
+
+
+def partner_mark_used(code):
+    """Marks a conversion for the partner code."""
+    try:
+        s = core.load_state()
+        conv = s.setdefault("partner_conv", {})
+        conv[str(code)] = int(conv.get(str(code), 0)) + 1
+        for k, rec in s.setdefault("partners", {}).items():
+            if rec.get("code") == code:
+                rec["used"] = int(rec.get("used", 0)) + 1
+                rec["issued"] = int(rec.get("issued", 0)) + 1
+                break
+        core.save_state(s)
+    except Exception as e:
+        core.log("ERR partner conv:", e)
+
+PROMOS_FILE = os.path.join(BASE, "promos.json")
+
+def _load_promos():
+    try:
+        return json.load(open(PROMOS_FILE, encoding="utf-8"))
+    except Exception:
+        return {}
+
+def t_promo(uid, code):
+    """Redeems a promo code. Partner codes are tracked for conversion counting."""
+    code = (code or "").strip().upper()
+    proms = _load_promos()
+    p = proms.get(code)
+    if not p:
+        return "Promo code not found. Check the layout and try again."
+    used = [str(x) for x in (p.get("used") or [])]
+    total = int(p.get("total") or 1)
+    if str(uid) in used:
+        return "You have already activated this promo code. Your access is already open — use /joinclub."
+    if len(used) >= total:
+        return "This promo code has already been used up."
+    used.append(str(uid))
+    p["used"] = used
+    p["used_by"] = str(uid)
+    p["used_at"] = datetime.datetime.now().isoformat()
+    proms[code] = p
+    try:
+        json.dump(proms, open(PROMOS_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except Exception as e:
+        core.log("ERR promo save:", e)
+    try:
+        s = core.load_state()
+        club = s.setdefault("club", {})
+        club[str(uid)] = p.get("grants", "Access to the private group")
+        core.save_state(s)
+    except Exception as e:
+        return "Promo code accepted, but access was not saved. Please send it to the bot again."
+    if code.startswith("PARTNER-"):
+        try:
+            partner_mark_used(code)
+        except Exception as e:
+            core.log("ERR partner mark:", e)
+    return ("Promo code accepted.\n\n<b>" + p.get("grants", "Access to the private group") + "</b>\n\n"
+            "Send the command <code>/joinclub</code> to open your access.\n\n"
+            + LEGAL["no_income_promise"])
+
+def handle_callback(uid, data):
+    """Inline buttons. Giveaway: public Telegram ID only."""
+    if data == "join":
+        r = giveaway.join(uid)
+        if not r.get("ok"):
+            return "Could not register your entry: " + r.get("reason", "")
+        if r.get("new"):
+            return ("<b>You are taking part in the giveaway.</b>\n\n"
+                    "Tickets: " + str(r.get("tickets", 1)) + ". Friends via your link and channel boosts add more.\n\n"
+                    "Draw — 7 January 2027, 20:00 MSK.\n\n"
+                    + LEGAL["disclaimer_short"])
+        return "You are already taking part. Tickets: " + str(r.get("tickets", 1)) + "."
+    if data == "support":
+        r = core.send_stars_invoice(uid, amount=25,
+            title="Support the channel",
+            description="Support the Elders' House: all materials are free, your help pays for the post-mortems and tools.",
+            payload="support_en")
+        if r.get("ok"):
+            return "The support invoice is on its way. Thank you!"
+        return "Could not open the invoice. Please try again later."
+    if data == "prizes":
+        return giveaway.prize_text()
+    if data == "rules":
+        return t_rules()
+    return None
+
+def handle(uid, text):
+    t = (text or "").strip()
+    tl = t.lower()
+    if tl.startswith("/start"):
+        return t_start(uid, t.split(None, 1)[1] if " " in t else "")
+    if tl.startswith("/help"):
+        return t_start(uid, "")
+    if tl.startswith("/tools"):
+        return t_tools(uid)
+    if tl.startswith("/aff"):
+        return t_buy(uid)
+    if tl.startswith("/partner"):
+        return t_partner(uid)
+    if tl.startswith("/stats"):
+        return t_stats(uid)
+    if tl.startswith("/money"):
+        return t_money(uid)
+    if tl.startswith("/rules"):
+        return t_rules()
+    if tl.startswith("/buy"):
+        return t_buy(uid)
+    if tl.startswith("/club"):
+        return t_club(uid)
+    if tl.startswith("/joinclub"):
+        return t_joinclub(uid)
+    if tl.startswith("/sim"):
+        args = tl[4:].strip()
+        if not args:
+            from runner import send as _send
+            _send(uid, ("<b>The simulator — Elders' House</b>\n\n"
+                        "Virtual balance 100,000 points, real quotes, long/short, leverage up to 5x.\n"
+                        "After closing a position you get a review of the trade.\n\n"
+                        "Open the simulator with the button below."),
+                  buttons=[{"text": "🎮 Open simulator", "web_app": {"url": MINIAPP_URL}}])
+            return ""
+        import sim
+        return sim.handle(uid, args)
+    if tl.startswith("/promo"):
+        parts = t.split(None, 1)
+        return t_promo(uid, parts[1] if len(parts) > 1 else "")
+    return "Unknown command. List: /tools /stats /money /rules /club"
