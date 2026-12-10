@@ -103,7 +103,7 @@ def handle_successful_payment(u):
             except Exception as e:
                 core.log("ERR room grant:", e)
             return
-        # 30% от оплаты — партнёру, чей реферал оплатил
+        # 25% от оплаты — партнёру, чей реферал оплатил
         uid = str((u.get("message", {}).get("from") or {}).get("id"))
         partner_uid = s.get("ref_partner", {}).get(uid)
         core.save_state(s)
