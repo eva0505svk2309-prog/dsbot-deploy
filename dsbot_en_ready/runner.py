@@ -106,7 +106,7 @@ def handle_successful_payment(u):
         s["stars"]["total"] = int(s["stars"].get("total", 0)) + int(amount or 0)
         s["stars"]["count"] = int(s["stars"].get("count", 0)) + 1
         s["stars"]["last"] = datetime.datetime.now().isoformat()
-        # 30% от оплаты — партнёру, чей реферал оплатил
+        # 25% от оплаты — партнёру, чей реферал оплатил
         uid = str((u.get("message", {}).get("from") or {}).get("id"))
         partner_uid = s.get("ref_partner", {}).get(uid)
         core.save_state(s)
