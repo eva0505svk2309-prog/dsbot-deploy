@@ -10,10 +10,10 @@ import core, guard, giveaway, paywall
 CFG = core.CFG
 LEGAL = core.LEGAL
 
-PARTNER_SHARE_PCT = 30
+PARTNER_SHARE_PCT = 25
 
 def partner_payout(uid, amount):
-    """Credits the partner with 30%% of the referred user's payment."""
+    """Credits the partner with 25%% of the referred user's payment."""
     try:
         s = core.load_state()
         rec = s.setdefault("partners", {}).get(str(uid))
@@ -162,7 +162,7 @@ def _gen_partner_code(uid):
     return "PARTNER-" + body
 
 def t_partner(uid):
-    """Partner programme: 30%% of the referred user's spend + giveaway tickets."""
+    """Partner programme: 25%% of the referred user's spend + giveaway tickets."""
     s = core.load_state()
     p = s.setdefault("partners", {})
     k = str(uid)
@@ -183,7 +183,7 @@ def t_partner(uid):
            "Your link: " + ref_link + "\n"
            "Your personal promo code: <code>" + rec["code"] + "</code>\n\n"
            "<b>What you get:</b>\n"
-           "• <b>30%% of the spend</b> of everyone who came through your link and supported the channel;\n"
+           "• <b>25%% of the spend</b> of everyone who came through your link and supported the channel;\n"
            "• +1 giveaway ticket for every code activation;\n"
            "• a friend gets a 1-month pass to the private group "
            "(trade simulator on real quotes, post-mortems, materials).\n\n"
