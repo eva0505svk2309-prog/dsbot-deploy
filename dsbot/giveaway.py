@@ -16,8 +16,8 @@ END_TS   = "2027-01-06T23:59:00"   # МСК
 def window_state():
     """Окно приёма заявок. Возвращает (открыто, сообщение)."""
     now = core.msk_now()
-    start = datetime.datetime.fromisoformat(START_TS)
-    end = datetime.datetime.fromisoformat(END_TS)
+    start = datetime.datetime.fromisoformat(START_TS).replace(tzinfo=core.MSK)
+    end = datetime.datetime.fromisoformat(END_TS).replace(tzinfo=core.MSK)
     if now < start:
         return False, (f"Приём заявок ещё не начался — старт {START_TS.replace('T',' в ')} МСК. "
                        "Следите за анонсом в канале @dom_stareishin.")
