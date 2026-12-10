@@ -5,7 +5,7 @@ import secrets
 MINIAPP_URL = "https://ds-sim-lhvcgzxq.agent.mira.tg"
 import os, json, datetime, datetime, urllib.request, urllib.parse, sys
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
-import core, guard, giveaway
+import core, guard, giveaway, paywall
 
 CFG = core.CFG
 LEGAL = core.LEGAL
@@ -296,6 +296,15 @@ def handle_callback(uid, data):
         if r.get("ok"):
             return "Счёт на поддержку отправлен. Спасибо!"
         return "Не удалось открыть счёт. Попробуйте позже."
+    if data.startswith("room_buy:"):
+        tid = data.split(":", 1)[1]
+        r = paywall.send_invoice(uid, tid)
+        if r.get("ok"):
+            return ("Счёт отправлен — тариф «%s». Оплата в Telegram Stars, "
+                    "доступ выдастся автоматически." % paywall.tariff_by_id(tid)["title"])
+        return "Не удалось открыть счёт. Попробуйте позже."
+    if data == "room":
+        return paywall.tariffs_text()
     if data == "prizes":
         return giveaway.prize_text()
     if data == "rules":
@@ -323,6 +332,20 @@ def handle(uid, text):
         return t_rules()
     if tl.startswith("/buy"):
         return t_buy(uid)
+    if tl.startswith("/room"):
+        parts = t.split(None, 2)
+        sub = parts[1].strip().lower() if len(parts) > 1 else ""
+        if sub in ("статус", "status"):
+            return paywall.status_text(uid)
+        if sub in ("продлить", "extend"):
+            return paywall.status_text(uid)
+        if sub and paywall.tariff_by_id(sub):
+            r = paywall.send_invoice(uid, sub)
+            if r.get("ok"):
+                return ("Счёт отправлен — тариф «%s». Оплата в Telegram Stars, "
+                        "доступ выдастся автоматически." % paywall.tariff_by_id(sub)["title"])
+            return "Не удалось открыть счёт. Попробуйте позже."
+        return paywall.tariffs_text()
     if tl.startswith("/club"):
         return t_club(uid)
     if tl.startswith("/joinclub"):
