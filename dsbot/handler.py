@@ -332,6 +332,8 @@ def handle(uid, text):
         return t_rules()
     if tl.startswith("/buy"):
         return t_buy(uid)
+    if tl.startswith("/myroom"):
+        return paywall.status_text(uid)
     if tl.startswith("/room"):
         parts = t.split(None, 2)
         sub = parts[1].strip().lower() if len(parts) > 1 else ""
