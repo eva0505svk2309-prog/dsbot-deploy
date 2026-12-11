@@ -3,18 +3,19 @@
 """
 import secrets
 MINIAPP_URL = "https://ds-sim-lhvcgzxq.agent.mira.tg"
+GLOSSARY_URL = "https://dom-stareishin-glossary-lhvcgzxq.agent.mira.tg"
 import os, json, datetime, datetime, urllib.request, urllib.parse, sys
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
-import core, guard, giveaway, paywall
+import core, guard, giveaway
 
 CFG = core.CFG
 LEGAL = core.LEGAL
 PROMOS = json.load(open(os.path.join(BASE, "promos.json"), encoding="utf-8"))
 
-PARTNER_SHARE_PCT = 25
+PARTNER_SHARE_PCT = 30
 
 def partner_payout(uid, amount):
-    """Начисляет партнёру 25% от оплаты приглашённого им пользователя."""
+    """Начисляет партнёру 30% от оплаты приглашённого им пользователя."""
     try:
         s = core.load_state()
         rec = s.setdefault("partners", {}).get(str(uid))
@@ -99,17 +100,6 @@ def t_promo(uid, code):
 def t_joinclub(uid):
     s = core.load_state()
     grants = s.get("club", {}).get(str(uid))
-    # оплаченный тариф приватной комнаты: пока не истёк — доступ есть
-    try:
-        import paywall as _pw
-        _rec = _pw.access(uid)
-        if _rec:
-            _t = _pw.tariff_by_id(_rec.get("tariff", "")) or {}
-            grants = grants or ("Доступ в закрытую группу проекта: тариф «%s»" % _t.get("title", ""))
-    except Exception as e:
-        core.log("ERR joinclub room:", e)
-    if isinstance(grants, str) and grants.startswith("room:"):
-        grants = grants[5:]
     if not grants:
         return "Доступ к закрытой группе выдаётся по промокоду. Отправьте ваш промокод командой /promo КОД."
     link = site().get("group_invite", "") or ""
@@ -225,7 +215,7 @@ def _gen_partner_code(uid):
     return "PARTNER-" + body
 
 def t_partner(uid):
-    """Партнёрская программа: 25% от трат приглашённых + билеты в розыгрыш."""
+    """Партнёрская программа: 30% от трат приглашённых + билеты в розыгрыш."""
     s = core.load_state()
     p = s.setdefault("partners", {})
     k = str(uid)
@@ -254,7 +244,7 @@ def t_partner(uid):
            "Ваша ссылка: " + ref_link + "\n"
            "Ваш личный промокод: <code>" + rec["code"] + "</code>\n\n"
            "<b>Что вы получаете:</b>\n"
-           "• <b>25% от трат</b> каждого, кто пришёл по вашей ссылке и поддержал канал;\n"
+           "• <b>30% от трат</b> каждого, кто пришёл по вашей ссылке и поддержал канал;\n"
            "• +1 билет в розыгрыш за каждого активировавшего код;\n"
            "• друг по вашей ссылке получает месяц доступа в закрытую группу проекта "
            "(тренажёр сделки на реальных котировках, разборы, материалы).\n\n"
@@ -307,20 +297,23 @@ def handle_callback(uid, data):
         if r.get("ok"):
             return "Счёт на поддержку отправлен. Спасибо!"
         return "Не удалось открыть счёт. Попробуйте позже."
-    if data.startswith("room_buy:"):
-        tid = data.split(":", 1)[1]
-        r = paywall.send_invoice(uid, tid)
-        if r.get("ok"):
-            return ("Счёт отправлен — тариф «%s». Оплата в Telegram Stars, "
-                    "доступ выдастся автоматически." % paywall.tariff_by_id(tid)["title"])
-        return "Не удалось открыть счёт. Попробуйте позже."
-    if data == "room":
-        return paywall.tariffs_text()
     if data == "prizes":
         return giveaway.prize_text()
     if data == "rules":
         return t_rules()
+    if data == "glossary":
+        return t_glossary()
     return None
+
+
+def t_glossary():
+    """Глоссарий терминов для новичков."""
+    return ("<b>Глоссарий трейдера</b>\n\n"
+            "Все термины, которые мы разбираем в рубрике «Разбор понятий», — простым языком.\n\n"
+            "Маржа, плечо, ликвидация, стоп-лосс, тейк-профит, фандинг, перпетуалы, спот, "
+            "открытый интерес, ликвидации, поддержка и сопротивление, волатильность, ROI и PnL.\n\n"
+            "Новый разбор одного термина — каждый день в канале.\n\n"
+            f"Открыть глоссарий: {GLOSSARY_URL}")
 
 def handle(uid, text):
     t = (text or "").strip()
@@ -341,24 +334,10 @@ def handle(uid, text):
         return t_money(uid)
     if tl.startswith("/rules"):
         return t_rules()
+    if tl.startswith("/glossary") or tl.startswith("/terms"):
+        return t_glossary()
     if tl.startswith("/buy"):
         return t_buy(uid)
-    if tl.startswith("/myroom"):
-        return paywall.status_text(uid)
-    if tl.startswith("/room"):
-        parts = t.split(None, 2)
-        sub = parts[1].strip().lower() if len(parts) > 1 else ""
-        if sub in ("статус", "status"):
-            return paywall.status_text(uid)
-        if sub in ("продлить", "extend"):
-            return paywall.status_text(uid)
-        if sub and paywall.tariff_by_id(sub):
-            r = paywall.send_invoice(uid, sub)
-            if r.get("ok"):
-                return ("Счёт отправлен — тариф «%s». Оплата в Telegram Stars, "
-                        "доступ выдастся автоматически." % paywall.tariff_by_id(sub)["title"])
-            return "Не удалось открыть счёт. Попробуйте позже."
-        return paywall.tariffs_text()
     if tl.startswith("/club"):
         return t_club(uid)
     if tl.startswith("/joinclub"):
@@ -380,4 +359,4 @@ def handle(uid, text):
         return sim.handle(uid, args)
         import sim
         return sim.handle(uid, t[4:].strip())
-    return "Неизвестная команда. Список: /tools /stats /money /rules /club /promo /sim"
+    return "Неизвестная команда. Список: /tools /stats /money /rules /club /promo /sim /glossary"
