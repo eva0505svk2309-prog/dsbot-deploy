@@ -1,7 +1,7 @@
 """
 Telegram update polling and the command/button dispatcher (English channel).
 """
-import os, json, datetime, time, urllib.request, urllib.parse, sys
+import os, json, json, datetime, time, urllib.request, urllib.parse, sys
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
 import core, handler, guard, paywall
 
@@ -127,7 +127,33 @@ def _expiry_loop():
             core.log("ERR room expiry:", e)
         time.sleep(300)
 
+def _set_commands():
+    """Регистрируем список команд в интерфейсе Telegram."""
+    try:
+        cmds = [
+        "start",
+        "help",
+        "tools",
+        "stats",
+        "money",
+        "rules",
+        "terms",
+        "paysupport",
+        "club",
+        "promo",
+        "sim",
+        "room",
+        "myroom",
+        "partner"
+        ]
+        api("setMyCommands", commands=_j.dumps(cmds, ensure_ascii=False))
+        core.log("commands registered:", len(cmds))
+    except Exception as e:
+        core.log("ERR setMyCommands:", e)
+
+
 def main():
+    _set_commands()
     core.log("Bot started. Token:", (TOK[:10] + "...") if TOK else "NONE")
     s = core.load_state()
     offset = int(s.get("offset", 0))
