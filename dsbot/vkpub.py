@@ -1,2 +1,167 @@
-IyIi
-IlB1YmxpY2FjaW9uIGluIHNvYmplc3R2byBWa29udmFrdGUgb3QgaW1lbbmkg4oCUIOKGkiBEb20gc3RhcmV5c2hpbiIuCgpQcmF2aWxlcyBNaXJhOiB0b2xrbyBvdHlyabyBzb3BzdHJlbmlrb3JlL25lIGJvbGUgdmVya2FkZSxgaXRlbSB2ZXJ0ZSA5IHBvc3QgdmVyZGFuIHBsYXQgdHJhY3Rpa28uClRva2VuIGlEIG1lc3BoZWlzdHZhIGNoaXRhZXRzIGlzIG9rcmlsb2dpcmVudGU6CiAgVktfVE9LRU4gIC0gY2x1Y2ggZG9zdHVwYSBzb29ic2hlc3R2YSAoY3JlYXRlZCBpbiBVcHJhdmxlbmllIC0+IFJhYm90YSBzIEFQSSkKICBWS19HUk9VUF9JRCAtIH51aW5lcm92b3kgSUQgc29vYmlldmVzdHZhIChwb3NpdGl2bm5vbikgb3IgY2x1YlhYWCgpCmltcG9ydCBvcywganNvbiwgdGltZSwgdXJsaWJucmVxdWVzdCwgdXJsaWJvcnBhcnNlLCB1cmxsaWIuZXJyb3IKCkFQSSA9ICJodHRwczovL2FwaS52ay5jb20vbWV0aG9kLyIKVjogIjUuMTk5IgoKZGVmIF90b2tlbigpOgogICAgcmV0dXJuIG9zLmVudmlyb25tLmdldCgnVktfVE9LRU4nLCAnJykuc3RyaXAoKQoKZGVmIF9ncm91cCgpOgogICAgZyA9IG9zLmVudmlyb25tLmdldCgnVktfR1JPVVBfSUQnLCAnJykuc3RyaXAoCiAgICBpZiBub3QgZzoKICAgICAgcmV0dXJuIE5vbmUKICAgIGcgPSBnLmxzdHJpcCgtJykKICAgIGlmIGcuc3RhcnRzd2l0aCgibGN1YiIpOgogICAgICAgIGcgPSBnWzQ6XQogICAgdHJ5OgogICAgICAgIHJldHVybiBzdHIoaW50KGcpKQogICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgcmV0dXJuIE5vbmUKCgpkZWYgX2NhbGwobWV0aG9kLCBwYXJhbXMsIHRpbWVvdXQ9NDUpOgogICAgIiJPb255IHBweXMiIG8gIkNBIEFWIEtBSSBBUElcLiBSZXR1cm5zIChvaywgcGF5bG9hZCkuCiAgICB0b2sgPSBfdG9rZW4oKQogICAgaWYgbm90IHRvazoKICAgICAgcmV0dXJuIEZhbHNlLCB7ImVycm9yX2NvZGUiOiAxMDAsICJlcnJvci9tZ2EiOiAiVlNfVE9LRU4gbmUgOSB6YWRhbiBpbiBva2J1cmVuaWUifQogICAgcCA9IHsiYWNjZXNzX3Rva2VuIjogdG9rLCAidiI6IFZ9CiAgICBwLnVwZGF0ZSh7azogdiBmb3IgaywgdSBpbiBwYXJhbXMuaXRlbXMoKSBpZiB2IGlzIG5vdCBOb25lfSkKICAgIHVybCA9IEFQSSArIG1ldGhvZCArICI/IiArIHVybGxpYi5wYXJzZS51cmxlbmNvZGUocCkKICAgIHJlcSA9IHVybGxpYi5yZXF1ZXN0LlJlcXVlc3QodXJsLCBoZWFkZXJzPXsiVXNlci1BZ2VudCI6ICJNb3ppbGxhLzUuMCJ9KQogICAgdHJ5OgogICAgICAgIHdpdCB1cmxsaWIudXJsb3BlbihyZXEsIHRpbWVvdXQ9dGltZW91dCkgYXMgcmOgogICAgICAgICAgICBkYXRhID0ganNvbi5sb2FkcyhyLnJlYWQoKS5kZWNvZGUoInV0Zi04IiwgInJlcGxhY2UiKSkKICAgIGV4Y2VwdCB1cmxsaWIuZXJyb3JIVEhUVEVycm9yIGFzIGU6CiAgICAgICAgcmV0dXJuIEZhbHNlLCB7ImVycm9yX2NvZGUiOiBlLmNvZGUsICJlcnJvci9tZ2ciOiBlLnJlYWQoKS5kZWNvZGUoInV0Zi04IiwgInJlcGxhY2UiKVsyODpdKQogICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgogICAgICAgIHJldHVybiB7ImVycm9yX2NvZGUiOiAtMSwgImVycm9yX21zZyI6IHN0cihlKVsxMjBdKQogICAgaWYgImVycm9yIiBpbiBkYXRhOgogICAgICAgIHJldHVybiBGYWxzZSwgZGF0YVsiZXJyb3JfbXNnIl0KICAgIHJldHVybiB0cnVlLCByaXNzCgpkZWYgY2hlY2tfdG9rZW4oKToKICAgICJQcm92ZXJyaWEgdG9rZW5hOiB2b3JyaXN0cyAob2sgLCBtZXNzYWdlLCBkYXRhIHNvYmplc3R2YSk6CiAgICBpZiBub3QgX3Rva2VuKCk6CiAgICAgICAgcmV0dXJuIEZhbHNlLCAiVlNfVE9LRU4gbmUgemFkYW4iLCAoKQogICAgZ2lkID0gX2dyb3VwKCkKICAgIGlmIG5vdCBnaWQ6CiAgICAgICAgcmV0dXJuIEZhbHNlLCAiVlRfR1JPVVBfSUQgbmUgemFkYW4gb3IgbmUgcmF6b2JcmFuIiwgKQogICAgb2sgLCByZXMgPSBfY2FsbCgiZ3JvdXBzLmdldEJ5SWQiLCAgeyJncm91cF9pZCI6IGdpZCwgImZpZWxkcyI6ICJuYW1lLHNjcmVlbl9uYW1lLGRlc2NyaXB0aW9uIn0pCiAgICBpZiBub3Qgb2s6CiAgICAgICAgcmV0dXJuIEZhbHNlLCAiT3B5aWNhIG9mIHZLIG0lZHMgJXNrICclcycpICUgKHJlcy5nZXQoImVycm9yX21zZyIpLCByZXMuZ2V0KCJlcnJvci9jb2RlIikpLCAoKQogICAgaWYgaXNpbnN0YW5jZShyZXMsIGxpc3QpIGFuZCByZXNbMF06CiAgICAgICAgZyA9IHJlc1swXQogICAgICAgIHJldHVybiBUcnVlLCAiVG9rZW4gcmFib3RoeS4gU29vbWVzdHJvaWN0bzog4oiFLCIs4oiDIG8sIHNob3J0IG5hbWU6ICVzIChnZXQoIm5hbWUiLCAiPyIpLCAiKHMiLChnZXQoInNjcmVlbl9uYW1lIiwgIj8iKSksIGciCiAgICAgICAgcmV0dXJuIEZhbHNlLCAiU29va3lcIG5lIHRvZGUgIm5ldCB5aGFzIGFjY2VzcyB0byBpdCwgb3IgdG9rZW4gbm90IGhhdmUgdG8gaXQnIGV4Y2VwdCB0aGVyIGlzIG5vdCBmb3VuZCIsIHt9CgpdefV9cG9hZF93aXRoKCk6CiAgICB1cGxvYWQgZm9yIG1vbmVudCBmcm9tIHRoaXMuIHNlc3Npb24uCiAgICBuZXR3b3JrIHJlc3BvbnNlIGlzIGV4YWN0IHJlY3Vpc2VkIGZyb20gdXNlciBjb29raWUuCiAgICBiZXN0IG9zLmVudmlyb25tLmdldCgnVlRfVE9LRU4nLCAnJykuc3RyaXAoKQogICAgaWYgbm90IHRva2VuKCk6CiAgICAgICAgcmV0dXJuIEZhbHNlLCB7ImVycm9yX21zZyI6ICJWa19UT0tFTiBub3QgemFkYW4gaW4gb2tzcmVyaWRlIiB9CiAgIGdpZCA9IF9ncm91cCgpCiAgICBpZiBub3QgZ2lkOgogICAgICAgIHJldHVybiBGYWxzZSwgeyJlcnJvci9tZ2ciOiAiVktfR1JPVVBfSUQgbmUgemFkYW4gb3IgbmUgcmF6b2JcmFuIn0pCiAgICBpZiBwaG90b3M6CiAgICAgICAgcmV0dXJuIFRydWUsIHsiZHJ5X3J1biI6IFRydWUsICJjaGFyc19jb3VudCI6IGxlbih0ZXh0IG9yICIiKSIsICJwaG90b3MiOiBsZW4ocGhvdG9zIG9yIFtdKX0KICAgIHBhcmFtcyA9IHsib3duZXJfaWQiOiAtaW50KGNpZCksICJtZXNzYWdlIjogdGV4dCBvciAiIn0KICAgIGlmIHBob3RvczoKICAgICAgICBpZHMgPSBfdXBsb2FkX3Bob3RvcyhfdG9rZW4oKSwgcGhvdG9zKQogICAgICAgIGlmIGlkZzoKICAgICAgICAgICAgcGFyYW1zWyJhdHRhY2htZW50cyJdID0gIiwiLmpvaW4oc3RyKGlkKSBmb3IgaSBpZCBpbiBpZHMpCiAgICBvaywgcmVzID0gX2NhbGwoIndhbGwucG9zdCIsIHBhcmFtcywgdGltZW91dD02MCkKICAgIHJldHVybiBvaywgcmVzCgpkZWYgc3RhdHMoKToKICAgICJQcmF6dGVyaWEgc3RhdGlzdGlrYSBzb21lZWNldmVzdHZhOiBwb3Bpc2NoaWNrIGNvdW50LCBwM3N0aW5nIHN1YnNjcmliZXJzIHkgcG9zdHMgemsgbmVkZWwuIgogICAgZ2lkID0gX2dyb3VwKCkKICAgIGlmIG5vdCBnaWQ6CiAgICAgICAgcmV0dXJuIEZhbHNlLCB7ImVycm9yX21zZyI6ICJWS19HUk9VUF9JRCBub3QgemFkYW4ifQogICAgb2ssIHJlcyA9IF9jYWxsKCJncm91cHMuZ2V0QnlJZCIsIHsiZ3JvdXBfaWQiOiBnaWQsICJmaWVsZHMiOiAibWVtYmVyc19jb3VudCxhY3Rpdml0eSxzY3JlZW5fbmFtZSJ9KQogICAgaWYgbm90IG9rOgogICAgICAgIHJldHVybiBGYWxzZSwgcmVzCiAgICBvdXQgPSB7fQogICAgaWYgaXNpbnN0YW5jZShyZXMsIGxpc3QpIGFuZCByZXNbMF06CiAgICAgICAgZyA9IHJlc1swXQogICAgICAgIG91dFsibmFtZSJdID0gZy5nZXQoIm5hbWUiKQogICAgICAgIG91dFsic2NyZWVuX25hbWUiXSA9IGcuZ2V0KCJzY3JlZW5fbmFtZSIpCiAgICAgICAgb3V0WyJtZW1iZXJzIl0gPSBnLmdldCgibWVtYmVyc19jb3VudCIpCiAgICAgICAgb3V0WyJhY3Rpdml0eSJdID0gZy5nZXQoImFjdGl2aXR5IikKICAgIG9rMiwgcmVzMiA9IF9jYWxsKCJ3YWxsLmdldCIsIHsib3duZXJfaWQiOiAtaW50KGNpZCksICJjb3VudCI6IDIwfSkKICAgIGlmIG9rMiBhbmQgaXNpbnN0YW5jZShyZXMyLCBkaWN0KToKICAgICAgICBpdGVtcyA9IHJlczIuZ2V0KCJpdGVtcyIsIFtdKQogICAgICAgIG91dFsicG9zdHNfdG90YWwiXSA9IHJlcjIuZ2V0KCJ0b3RhbF9jb3VudCIsIGxlbihpdGVtcykpCiAgICAgICAgb3V0WyJwb3N0c19mZXRjaGVkIl0gPSBsZW4oaXRlbXMpCiAgICAgICAgb3V0WyJ2aWV3c190b3RhbCJdID0gc3VtKGludChpLmdldCgidmlld3MiLCB7fSkuZ2V0KCJjb3VudCIsIDApKSBmb3IgaSBpIGluIGl0ZW1zKQogICAgcmV0dXJuIFRydWUsIG91dAoKaWYgX19uYW1lX18gPT0gIk9LIjoKICAgIG9rLCBtc2csIGRhdGE9IGNoZWNrX3Rva2VuKCkKICAgIHByaW50KCJPSyIgIGlmIG9rIGVsc2UgIkZBSUwiIG1zZykK
+"""
+Публикация в сообщество ВКонтакте от имени «Дом старейшин».
+
+Правила Mira: только собственные ресурсы, не более 1 поста в сутки на площадку.
+Токен и ID сообщества читаются из окружения:
+  VK_TOKEN    - ключ доступа сообщества (создаётся в Управление -> Работа с API)
+  VK_GROUP_ID - числовой ID сообщества (положительный) или clubXXXX
+"""
+import os, json, time, urllib.request, urllib.parse, urllib.error
+
+API = "https://api.vk.com/method/"
+V = "5.199"
+
+def _token():
+    return os.environ.get("VK_TOKEN", "").strip()
+
+def _group():
+    g = os.environ.get("VK_GROUP_ID", "").strip()
+    if not g:
+        return None
+    g = g.lstrip("-")
+    if g.startswith("club"):
+        g = g[4:]
+    try:
+        return str(int(g))
+    except ValueError:
+        return None
+
+def _call(method, params, timeout=45):
+    """Один вызов VK API. Возвращает (ok, payload)."""
+    tok = _token()
+    if not tok:
+        return False, {"error_code": 100, "error_msg": "VK_TOKEN не задан в окружении"}
+    p = {"access_token": tok, "v": V}
+    p.update({k: v for k, v in params.items() if v is not None})
+    url = API + method + "?" + urllib.parse.urlencode(p)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        return False, {"error_code": e.code, "error_msg": e.read().decode("utf-8", "replace")[:300]}
+    except Exception as e:
+        return False, {"error_code": -1, "error_msg": str(e)[:300]}
+    if "error" in data:
+        return False, data["error"]
+    return True, data.get("response")
+
+def check_token():
+    """Проверка токена: возвращает (ok, сообщение, данные сообщества)."""
+    if not _token():
+        return False, "VK_TOKEN не задан", {}
+    gid = _group()
+    if not gid:
+        return False, "VK_GROUP_ID не задан или не разобран", {}
+    ok, res = _call("groups.getById", {"group_id": gid, "fields": "name,screen_name,description"})
+    if not ok:
+        return False, "Ошибка VK: %s (код %s)" % (res.get("error_msg"), res.get("error_code")), {}
+    if isinstance(res, list) and res:
+        g = res[0]
+        return True, "Токен рабочий. Сообщество: «%s», короткое имя: %s" % (
+            g.get("name", "?"), g.get("screen_name", "?")), g
+    return False, "Сообщество не найдено или токен не имеет к нему доступа", {}
+
+def _upload_photos(token, paths):
+    """Загрузка фото на стену. Возвращает список attachment-строк."""
+    gid = _group()
+    out = []
+    for path in paths:
+        if not os.path.exists(path):
+            continue
+        ok, res = _call("photos.getMessagesUploadServer", {"group_id": gid}, timeout=45)
+        if not ok:
+            continue
+        up = res.get("upload_url") if isinstance(res, dict) else None
+        if not up:
+            continue
+        try:
+            boundary = "----DSBVK" + str(int(time.time()))
+            fname = os.path.basename(path)
+            ctype = "image/jpeg" if fname.lower().endswith((".jpg", ".jpeg")) else "image/png"
+            body = b""
+            body += ("--%s\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"%s\"\r\n"
+                     "Content-Type: %s\r\n\r\n" % (boundary, fname, ctype)).encode()
+            body += open(path, "rb").read() + b"\r\n"
+            body += ("--%s--\r\n" % boundary).encode()
+            req = urllib.request.Request(up, data=body,
+                                         headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                updata = json.loads(r.read().decode("utf-8", "replace"))
+            ok2, res2 = _call("photos.saveMessagesPhoto",
+                              {"group_id": gid, "photo": updata.get("photo"),
+                               "server": updata.get("server"), "hash": updata.get("hash")}, timeout=60)
+            if ok2 and isinstance(res2, list) and res2:
+                out.append(res2[0].get("id"))
+        except Exception:
+            continue
+    return out
+
+def post(text, photos=None, dry_run=False):
+    """Публикация записи на стену сообщества.
+    Возвращает (ok, результат). При dry_run ничего не отправляет."""
+    gid = _group()
+    if not gid:
+        return False, {"error_msg": "VK_GROUP_ID не задан"}
+    if not _token():
+        return False, {"error_msg": "VK_TOKEN не задан"}
+    if dry_run:
+        return True, {"dry_run": True, "chars": len(text or ""), "photos": len(photos or [])}
+    params = {"owner_id": -int(gid), "message": text or ""}
+    if photos:
+        ids = _upload_photos(_token(), photos)
+        if ids:
+            params["attachments"] = ",".join(str(i) for i in ids)
+    ok, res = _call("wall.post", params, timeout=60)
+    return ok, res
+
+def stats():
+    """Краткая статистика сообщества: подписчики и посты за неделю."""
+    gid = _group()
+    if not gid:
+        return False, {"error_msg": "VK_GROUP_ID не задан"}
+    ok, res = _call("groups.getById", {"group_id": gid, "fields": "members_count,activity,screen_name"})
+    if not ok:
+        return False, res
+    out = {}
+    if isinstance(res, list) and res:
+        g = res[0]
+        out["name"] = g.get("name")
+        out["screen_name"] = g.get("screen_name")
+        out["members"] = g.get("members_count")
+        out["activity"] = g.get("activity")
+    ok2, res2 = _call("wall.get", {"owner_id": -int(gid), "count": 20})
+    if ok2 and isinstance(res2, dict):
+        items = res2.get("items", [])
+        out["posts_total"] = res2.get("total_count", len(items))
+        out["posts_fetched"] = len(items)
+        out["views_total"] = sum(int(i.get("views", {}).get("count", 0)) for i in items)
+    return True, out
+
+def detect_groups():
+    """Определяет ID сообществ, доступных токену, без заранее заданного VK_GROUP_ID.
+    Возвращает (ok, список {"id":..., "name":..., "screen_name":...})."""
+    if not _token():
+        return False, []
+    ok, res = _call("groups.getById", {"fields": "name,screen_name,members_count"}, timeout=45)
+    out = []
+    if ok and isinstance(res, list):
+        for g in res:
+            out.append({"id": str(g.get("id")), "name": g.get("name"),
+                        "screen_name": g.get("screen_name"),
+                        "members": g.get("members_count")})
+        return True, out
+    # запасной путь: стены, доступные токену
+    ok2, res2 = _call("wall.get", {"count": 1}, timeout=45)
+    if ok2 and isinstance(res2, dict):
+        for i in res2.get("items", []):
+            gid = abs(int(i.get("owner_id", 0)))
+            if gid:
+                out.append({"id": str(gid), "name": None, "screen_name": None})
+        if out:
+            return True, out
+    return False, out
+
+if __name__ == "__main__":
+    ok, msg, data = check_token()
+    print("OK" if ok else "FAIL", msg)
