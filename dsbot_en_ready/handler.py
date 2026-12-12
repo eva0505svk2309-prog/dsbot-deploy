@@ -308,31 +308,30 @@ def handle_callback(uid, data):
 
 def t_terms():
     """Terms of use and payment."""
-    return (" <b>Terms of use and payment</b>
-
-1. Elders' House is an educational project about risk management in trading. Materials are informational and educational and are not investment advice.
-2. The project is not a broker, dealer or investment adviser and provides no investment services.
-3. Access to the private room is paid for with Telegram Stars. The price is fixed at the moment of payment and the access period is stated in the tariff. Access is granted automatically after payment and is removed when it expires.
-4. Refunds: if access is cancelled before the paid period expires, the unused part is refunded under the Telegram rules for digital goods (Stars).
-5. Trading involves the risk of losing capital. Returns are not guaranteed: past results are not a public offer and do not promise future results.
-6. The project collects only public Telegram IDs of giveaway participants. No export or third-party sharing.
-
-Full terms: {L}
-
-Payment questions: /paysupport.").replace("{L}", "https://domstareishin.ru")
-
+    return ("<b>Terms of use and payment</b>\n\n"
+            "1. Elders' House is an educational project about risk management in trading. Materials are "
+            "informational and educational and are not investment advice.\n"
+            "2. The project is not a broker, dealer or investment adviser and provides no investment services.\n"
+            "3. Access to the private room is paid for with Telegram Stars. The price is fixed at the moment "
+            "of payment and the access period is stated in the tariff. Access is granted automatically after "
+            "payment and is removed when it expires.\n"
+            "4. Refunds: if access is cancelled before the paid period expires, the unused part is refunded "
+            "under the Telegram rules for digital goods (Stars).\n"
+            "5. Trading involves the risk of losing capital. Returns are not guaranteed: past results are "
+            "not a public offer and do not promise future results.\n"
+            "6. The project collects only public Telegram IDs of giveaway participants. "
+            "No export or third-party sharing.\n\n"
+            "Full terms: {L}\n\n"
+            "Payment questions: /paysupport.").replace("{L}", LANDING_URL)
 
 def t_paysupport():
     """Payment support."""
-    return "<b>Payment support</b>
-
-Stars were charged but access did not open — or you have a question about a tariff.
-
-• Check your status: /myroom — shows whether access is active and until when.
-• If the payment went through but there is no access — write here and we will check the Telegram receipt.
-• Refund questions follow the Telegram rules for digital goods (Stars), within the standard refund window.
-
-Eva — AI assistant of the Elders' House project. A human reviews every case."
+    return ("<b>Payment support</b>\n\n"
+            "Stars were charged but access did not open — or you have a question about a tariff.\n\n"
+            "• Check your status: /myroom — shows whether access is active and until when.\n"
+            "• If the payment went through but there is no access — write here and we will check the Telegram receipt.\n"
+            "• Refund questions follow the Telegram rules for digital goods (Stars).\n\n"
+            "Eva — AI assistant of the Elders' House project. A human reviews every case.")
 
 
 def handle(uid, text):
