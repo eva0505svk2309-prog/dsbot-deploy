@@ -1,7 +1,7 @@
 """
 Поллинг апдейтов Telegram и диспетчер команд/кнопок.
 """
-import os, json, json, datetime, time, urllib.request, urllib.parse, sys
+import os, json, datetime, time, urllib.request, urllib.parse, sys
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
 import core, handler, guard, paywall
 
@@ -84,6 +84,7 @@ def handle_successful_payment(u):
     """Фиксируем оплату: Stars зачисляются на баланс бота, товар — поддержка канала."""
     sp = u.get("message", {}).get("successful_payment") or {}
     amount = sp.get("total_amount")
+    uid = str((u.get("message", {}).get("from") or {}).get("id"))
     try:
         s = core.load_state()
         s.setdefault("stars", {"total": 0, "count": 0, "last": None})
@@ -104,7 +105,6 @@ def handle_successful_payment(u):
                 core.log("ERR room grant:", e)
             return
         # 25% от оплаты — партнёру, чей реферал оплатил
-        uid = str((u.get("message", {}).get("from") or {}).get("id"))
         partner_uid = s.get("ref_partner", {}).get(uid)
         core.save_state(s)
         if partner_uid:
@@ -145,7 +145,7 @@ def _set_commands():
         "myroom",
         "partner"
         ]
-        api("setMyCommands", commands=_j.dumps(cmds, ensure_ascii=False))
+        api("setMyCommands", commands=json.dumps(cmds, ensure_ascii=False))
         core.log("commands registered:", len(cmds))
     except Exception as e:
         core.log("ERR setMyCommands:", e)
