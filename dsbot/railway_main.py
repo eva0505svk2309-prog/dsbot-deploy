@@ -24,6 +24,7 @@ os.environ[TOKEN_ENV] = tok
 
 import core, runner, autopost
 import cover_map as cm
+import vkautopost
 
 
 def _autopost():
@@ -34,10 +35,21 @@ def _autopost():
         time.sleep(10)
 
 
+def _vkautopost():
+    """Автопостинг в сообщество ВК. Работает, только если задан VK_TOKEN."""
+    try:
+        vkautopost.loop(cm.MAP)
+    except Exception as e:
+        core.log("ERR vkautopost:", e)
+        time.sleep(30)
+
+
 def main():
     core.log("Railway: start, BASE =", BASE)
     t = threading.Thread(target=_autopost, daemon=True)
     t.start()
+    tv = threading.Thread(target=_vkautopost, daemon=True)
+    tv.start()
     runner.main()
 
 

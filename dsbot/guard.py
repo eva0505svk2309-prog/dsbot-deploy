@@ -46,5 +46,12 @@ def daily_post_guard(chat_id, count_today):
         return False, "Лимит правил Mira: не более 1 поста в сутки в собственный канал."
     return True, ""
 
+def daily_post_guard_vk(count_today):
+    """Лимит постов в сутки для площадки ВК (та же норма: не более 1 в сутки)."""
+    if count_today >= 1:
+        return False, "Лимит правил Mira: не более 1 поста в сутки на площадку ВК."
+    return True, ""
+
+
 if __name__ == "__main__":
     print("GUARD OK — активен")
