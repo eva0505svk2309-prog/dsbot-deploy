@@ -146,7 +146,7 @@ def _set_commands():
         "myroom",
         "partner"
         ]
-        api("setMyCommands", commands=_j.dumps(cmds, ensure_ascii=False))
+        api("setMyCommands", commands=json.dumps(cmds, ensure_ascii=False))
         core.log("commands registered:", len(cmds))
     except Exception as e:
         core.log("ERR setMyCommands:", e)
