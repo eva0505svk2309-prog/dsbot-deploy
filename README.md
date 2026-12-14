@@ -1,2 +1,3 @@
-# dsbot-deploy
-Deploy-источник ботов проекта «Дом старейшин» (RU/EN) для Railway
+# ds-site
+
+Лендинг и оферта проекта «Дом старейшин». Домен: domstareishin.ru

@@ -3,7 +3,7 @@ Command and button handlers for the Elders' House bot (English channel).
 """
 import secrets
 import os, json, datetime, secrets, sys
-MINIAPP_URL = "https://ds-sim-en-lhvcgzxq.agent.mira.tg"
+MINIAPP_URL = "https://domstareishin.ru/ds-sim-en/"
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
 import core, guard, giveaway, paywall
 

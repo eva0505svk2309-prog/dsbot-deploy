@@ -2,8 +2,8 @@
 Обработчики команд и кнопок бота «Дом старейшин».
 """
 import secrets
-MINIAPP_URL = "https://ds-sim-lhvcgzxq.agent.mira.tg"
-GLOSSARY_URL = "https://dom-stareishin-glossary-lhvcgzxq.agent.mira.tg"
+MINIAPP_URL = "https://domstareishin.ru/ds-sim/"
+GLOSSARY_URL = "https://domstareishin.ru/dom-stareishin-glossary/"
 LANDING_URL = "https://domstareishin.ru"
 import os, json, datetime, datetime, urllib.request, urllib.parse, sys
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
