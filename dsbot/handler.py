@@ -7,7 +7,7 @@ GLOSSARY_URL = "https://domstareishin.ru/dom-stareishin-glossary/"
 LANDING_URL = "https://domstareishin.ru"
 import os, json, datetime, datetime, urllib.request, urllib.parse, sys
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
-import core, guard, giveaway
+import core, guard, giveaway, sim
 
 CFG = core.CFG
 LEGAL = core.LEGAL
@@ -389,6 +389,4 @@ def handle(uid, text):
                   buttons=[{"text": "🎮 Открыть тренажёр", "web_app": {"url": MINIAPP_URL}}])
             return ""
         return sim.handle(uid, args)
-        import sim
-        return sim.handle(uid, t[4:].strip())
     return "Неизвестная команда. Список: /tools /stats /money /rules /terms /paysupport /club /promo /sim /glossary"
