@@ -6,6 +6,10 @@
 import os, json, datetime, urllib.request, urllib.parse, sys, time
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
 import core
+try:
+    import review
+except Exception:
+    review = None
 
 START_BALANCE = 100000.0
 MAX_LEV = 5.0
@@ -112,12 +116,15 @@ def handle(uid, rest):
             "closed": datetime.datetime.now().isoformat()})
         a["pos"] = None
         core.save_state(s)
+        trade = {"sym": p["sym"], "side": p["side"], "entry": p["entry"], "exit": cur,
+                 "pnl": round(pnl, 2), "fee": round(fee, 2), "lev": p["lev"],
+                 "margin": p["margin"]}
         verdict = "плюс" if pnl > 0 else "минус"
         return (f"<b>Позиция закрыта.</b>\n\n"
                 f"{p['side'].upper()} {p['sym']}: вход {p['entry']:.4f} → выход {cur:.4f}\n"
                 f"Результат: {pnl:+.2f} баллов ({verdict}), комиссия {fee:.2f}\n"
                 f"Баланс: <b>{a['balance']:.2f}</b> баллов\n\n"
-                "<b>Разбор:</b> " + sim_review(p, cur, pnl) + "\n\n"
+                "<b>Разбор:</b>\n" + _review_text(trade, p, cur, pnl, uid) + "\n\n"
                 + core.LEGAL["no_income_promise"])
     if cmd in ("long", "short"):
         if len(parts) < 2:
@@ -166,3 +173,18 @@ def sim_review(p, cur, pnl):
         out.append("сделка в рамках риск-рамки: плечо умеренное, размер соответствует депозиту.")
     out.append("На следующей сделке заранее запишите стоп и цель — тогда разбор будет предметным.")
     return " ".join(out)
+
+
+def _review_text(trade, p, cur, pnl, uid=None):
+    """
+    Разбор закрытой сделки.
+    Полный путь: review.full_review — цифры считает бот, текст объясняет модель.
+    Если ИИ-слой недоступен (нет токена, лимит, ошибка) — остаётся проверенный
+    шаблонный разбор, а не пустота.
+    """
+    if review is not None:
+        try:
+            return review.full_review(trade, uid=uid)
+        except Exception as e:
+            core.log("ERR review:", e)
+    return sim_review(p, cur, pnl)
