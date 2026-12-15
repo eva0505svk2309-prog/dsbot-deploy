@@ -10,7 +10,11 @@ import core
 START_BALANCE = 100000.0
 MAX_LEV = 5.0
 
-CRYPTO = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT", "XAU": "PAXGUSDT"}
+CRYPTO = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT", "XAU": "PAXGUSDT",
+          "ZEC": "ZECUSDT", "TRUMP": "TRUMPUSDT", "WLD": "WLDUSDT", "LINK": "LINKUSDT",
+          "SUI": "SUIUSDT", "PENGU": "PENGUUSDT", "FIL": "FILUSDT", "ARB": "ARBUSDT",
+          "NEAR": "NEARUSDT", "XRP": "XRPUSDT", "ADA": "ADAUSDT", "BNB": "BNBUSDT",
+          "DOGE": "DOGEUSDT", "AVAX": "AVAXUSDT", "HBAR": "HBARUSDT"}
 YAHOO  = {"SPY": "SPY", "US100": "^NDX", "EURUSD": "EURUSD=X", "GBPUSD": "GBPUSD=X",
           "XAG": "XAGUSD=X", "BRENTOIL": "BZ=F", "WTI": "CL=F", "US10Y": "^TNX",
           "NVDA": "NVDA", "AAPL": "AAPL", "TSLA": "TSLA", "AMZN": "AMZN", "META": "META",
@@ -99,7 +103,8 @@ def handle(uid, rest):
         cur = price(p["sym"]) or p["entry"]
         pnl = (cur - p["entry"]) * p["size"] * (1 if p["side"] == "long" else -1)
         fee = p["margin"] * 0.00035
-        a["balance"] += pnl - fee
+        # Возвращаем маржу и добавляем результат сделки.
+        a["balance"] += p["margin"] + pnl - fee
         a.setdefault("history", []).append({
             "sym": p["sym"], "side": p["side"], "entry": p["entry"], "exit": cur,
             "pnl": round(pnl, 2), "fee": round(fee, 2),
@@ -134,7 +139,9 @@ def handle(uid, rest):
         a["pos"] = {"sym": sym, "side": cmd, "entry": entry, "size": size,
                     "margin": margin, "lev": lev, "pnl": 0.0,
                     "opened": datetime.datetime.now().isoformat()}
-        a["balance"] -= margin * 0.0
+        # Маржа списывается с баланса при открытии и возвращается при закрытии.
+        # Раньше стояло "margin * 0.0" — баланс не уменьшался, риск не ограничивался.
+        a["balance"] -= margin
         core.save_state(s)
         return (f"<b>Позиция открыта.</b>\n\n"
                 f"{cmd.upper()} {sym} @ {entry:.4f}\n"
