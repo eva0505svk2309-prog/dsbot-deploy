@@ -56,6 +56,17 @@ def _tracked_symbols():
     return out
 
 
+def _fmt_price(p):
+    """Цена с разумным числом знаков: >100 — 2, >1 — 4, <1 — 6."""
+    if p is None:
+        return "?"
+    if abs(p) >= 100:
+        return "%.2f" % p
+    if abs(p) >= 1:
+        return "%.4f" % p
+    return "%.6f" % p
+
+
 def _market_levels(sym):
     """Уровни из трекера: поддержка/сопротивление -> линии на графике."""
     for t in _tracked_symbols():
@@ -79,8 +90,7 @@ def build_market_post(sym, title=None):
     chg = q["chg_pct"]
     sign = "+" if chg >= 0 else "\u2212"
     lines = ["<b>%s%s</b>" % (sym.upper(), (" \u2014 " + title) if title else "")]
-    lines.append("Цена: $%s \u00b7 за сутки: %s%.2f%%" % (
-        ("%.4f" % price).rstrip("0").rstrip("."), sign, abs(chg)))
+    lines.append("Цена: $%s \u00b7 за сутки: %s%.2f%%" % (_fmt_price(price), sign, abs(chg)))
     lv = _market_levels(sym)
     rows = []
     for key, label in (("support", "поддержка"), ("support2", "поддержка 2"),
@@ -89,15 +99,14 @@ def build_market_post(sym, title=None):
                        ("short_trigger", "шорт-триггер"), ("bull_trigger", "лонг-триггер")):
         v = lv.get(key)
         if isinstance(v, (int, float)):
-            rows.append("%s: $%s" % (label, ("%.4f" % v).rstrip("0").rstrip(".")))
+            rows.append("%s: $%s" % (label, _fmt_price(v)))
     if rows:
         lines.append("Уровни: " + " \u00b7 ".join(rows[:5]))
     entry, stop, take = lv.get("entry"), lv.get("stop"), lv.get("take")
     if entry and stop:
         lines.append("Вход $%s \u00b7 стоп $%s \u00b7 цель $%s" % (
-            ("%.4f" % entry).rstrip("0").rstrip("."),
-            ("%.4f" % stop).rstrip("0").rstrip("."),
-            ("%.4f" % take).rstrip("0").rstrip(".") if take else "\u2014"))
+            _fmt_price(entry), _fmt_price(stop),
+            _fmt_price(take) if take else "\u2014"))
     lines.append("")
     lines.append("Учебный разбор. Никто не может предсказать, куда пойдёт цена дальше.")
     text = "\n".join(lines) + _footer()
@@ -128,7 +137,7 @@ def build_brief_post():
         chg = q["chg_pct"]
         sign = "+" if chg >= 0 else "\u2212"
         lines.append("<b>%s</b> \u2014 $%s (%s%.2f%% за сутки)" % (
-            sym, ("%.4f" % q["price"]).rstrip("0").rstrip("."), sign, abs(chg)))
+            sym, _fmt_price(q["price"]), sign, abs(chg)))
         any_row = True
     if not any_row:
         return None, None
@@ -192,7 +201,14 @@ def render_slot(slot):
         return build_news_post()
     if kind == "market":
         syms = [t.get("symbol") for t in _tracked_symbols() if t.get("symbol")]
-        for s in syms:
+        # ротация: карточка актива меняется от слота к слоту, а не всегда одна и та же
+        try:
+            hh, mm = [int(x) for x in str(slot.get("time", "09:00")).split(":")]
+            k = (hh * 60 + mm) // 90 % max(1, len(syms))
+        except Exception:
+            k = 0
+        order = syms[k:] + syms[:k]
+        for s in order:
             txt, ch = build_market_post(s)
             if txt:
                 return txt, ch
