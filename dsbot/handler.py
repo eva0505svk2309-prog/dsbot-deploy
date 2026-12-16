@@ -7,7 +7,7 @@ GLOSSARY_URL = "https://domstareishin.ru/dom-stareishin-glossary/"
 LANDING_URL = "https://domstareishin.ru"
 import os, json, datetime, datetime, urllib.request, urllib.parse, sys
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
-import core, guard, giveaway, sim
+import core, guard, giveaway, sim, paywall
 
 CFG = core.CFG
 LEGAL = core.LEGAL
@@ -119,6 +119,29 @@ def t_club(uid):
             "Вход — по промокоду. Промокод выдаётся победителям розыгрыша.\n\n"
             "Если вы уже получили промокод: отправьте его командой <code>/promo КОД</code>.\n\n"
             + LEGAL["disclaimer_short"])
+
+
+def t_room(uid):
+    """Тарифы приватной комнаты."""
+    return paywall.tariffs_text()
+
+def t_myroom(uid):
+    """Текущий доступ в приватную комнату."""
+    return paywall.status_text(uid)
+
+def t_room_buy(uid, tariff_id):
+    """Выставляет счёт на оплату тарифа комнаты."""
+    t = paywall.tariff_by_id(tariff_id)
+    if not t:
+        return "Такого тарифа нет. Отправьте /room — там список."
+    r = paywall.send_invoice(uid, tariff_id)
+    if r.get("ok"):
+        return ("<b>Счёт выставлен.</b>\n\n"
+                "Тариф: %s — %d Stars, доступ на %d ч.\n\n"
+                "После оплаты доступ откроется автоматически, статус — /myroom.\n\n"
+                % (t["title"], t["stars"], t["hours"])
+                + LEGAL.get("disclaimer_short", ""))
+    return "Не удалось открыть платёжный лист. Попробуйте позже или напишите /paysupport."
 
 def t_rules():
     u = rules_url()
@@ -300,6 +323,8 @@ def handle_callback(uid, data):
         return "Не удалось открыть счёт. Попробуйте позже."
     if data == "prizes":
         return giveaway.prize_text()
+    if data.startswith("room_buy:"):
+        return t_room_buy(uid, data.split(":", 1)[1])
     if data == "rules":
         return t_rules()
     if data == "glossary":
@@ -313,6 +338,8 @@ def t_glossary():
             "Все термины, которые мы разбираем в рубрике «Разбор понятий», — простым языком.\n\n"
             "Маржа, плечо, ликвидация, стоп-лосс, тейк-профит, фандинг, перпетуалы, спот, "
             "открытый интерес, ликвидации, поддержка и сопротивление, волатильность, ROI и PnL.\n\n"
+            "Риск-рамка 5% депозита, выход по времени (24 часа), откат, разворот, "
+            "движение цены и результат по позиции, ликвидация шортов (шорт-сквиз).\n\n"
             "Новый разбор одного термина — каждый день в канале.\n\n"
             f"Открыть глоссарий: {GLOSSARY_URL}")
 
@@ -370,6 +397,10 @@ def handle(uid, text):
         return t_paysupport()
     if tl.startswith("/buy"):
         return t_buy(uid)
+    if tl.startswith("/room"):
+        return t_room(uid)
+    if tl.startswith("/myroom"):
+        return t_myroom(uid)
     if tl.startswith("/club"):
         return t_club(uid)
     if tl.startswith("/joinclub"):
