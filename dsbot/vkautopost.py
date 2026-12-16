@@ -2,8 +2,9 @@
 Автопостинг в сообщество ВКонтакте «Дом старейшин».
 
 Площадка ВК разрешает сообществам до 100 публикаций в сутки (до 250 отложенных).
-Мы держим 6 слотов в сутки: этого хватает, чтобы канал жил, и это не выглядит
+Мы держим 8 слотов в сутки: этого хватает, чтобы канал жил, и это не выглядит
 спамом. Правило «1 пост в сутки» остаётся для Telegram-канала.
+Слоты живут в одном месте — vkfeed.SLOTS, чтобы план и планировщик не расходились.
 
 Ротация контента (vk_content.make):
   pool   — готовые посты из posts.json с обложкой рубрики;
@@ -20,6 +21,18 @@ try:
     import vk_content
 except Exception:
     vk_content = None
+try:
+    import vkfeed
+except Exception:
+    vkfeed = None
+
+# Единый источник слотов: 8 постов в сутки (16.12.2026)
+if vkfeed is not None:
+    SLOTS = list(vkfeed.SLOTS)
+    PATTERN = list(vkfeed.PATTERN)
+else:
+    SLOTS = ["09:00", "10:45", "12:15", "13:45", "15:30", "17:15", "19:00", "20:45"]
+    PATTERN = ["pool", "news", "levels", "news", "levels", "brief", "news", "levels"]
 
 try:
     from zoneinfo import ZoneInfo
@@ -36,7 +49,6 @@ STATE_PATH = os.environ.get("DSBOT_VK_STATE_PATH") or os.path.join(BASE, "vk_sta
 GRACE = 45
 
 # 6 слотов в сутки по Europe/Moscow: утро, день, вечер + пиковые часы
-SLOTS = ["09:00", "11:30", "14:00", "16:30", "19:00", "21:30"]
 # Ротация типов контента по слотам
 ROTATION = ["pool", "news", "levels", "pool", "news", "levels"]
 
@@ -212,7 +224,7 @@ def run_once(cover_map=None):
         kind = slot.get("kind", "pool")
         text = None
         photo = None
-        if kind == "pool":
+        if kind in ("post", "pool"):
             p = next((x for x in sorted(POSTS, key=lambda z: z["id"]) if x["id"] == slot.get("post_id")), None)
             if p is None:
                 continue
@@ -229,6 +241,11 @@ def run_once(cover_map=None):
         if not text:
             core.log("SKIP VK: слот", slot.get("time"), "— контент не собрался, пропуск")
             continue
+
+        okg, why = guard.check_vk(text, gid)
+        if not okg:
+            core.log("BLOCKED VK:", why)
+            return None
 
         okp, res = vkpub.post(text, photos=[photo] if photo else None)
         if not okp:
