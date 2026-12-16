@@ -196,14 +196,32 @@ def build_brief_post():
     return text, chart
 
 
+def _closed_merged():
+    """Журнал закрытых сделок: объединение файла в репозитории и файла на томе /data.
+    Том переживает рестарт, но обновление журнала приезжает коммитом в репозиторий —
+    поэтому берём оба и мержим по id."""
+    def _read(path):
+        try:
+            return json.load(open(path, encoding="utf-8"))
+        except Exception:
+            return None
+    repo = _read(os.path.join(BASE, "closed_trades.json")) or {}
+    disk = _read(_data_path("closed_trades.json")) or {}
+    trades = {}
+    for t in list(disk.get("trades") or []) + list(repo.get("trades") or []):
+        tid = t.get("id")
+        if tid:
+            trades[tid] = t
+    published = set(disk.get("published") or []) | set(repo.get("published") or [])
+    return {"trades": sorted(trades.values(), key=lambda x: x.get("closed_at", ""), reverse=True),
+            "published": sorted(published),
+            "updated": repo.get("updated") or disk.get("updated")}
+
+
 def build_closed_post():
     """Разбор закрытой сделки: актив, направление, вход, выход, результат + график.
     Источник — журнал разборов проекта (closed_trades.json), который ведёт код."""
-    path = _data_path("closed_trades.json")
-    try:
-        data = json.load(open(path, encoding="utf-8"))
-    except Exception:
-        return None, None
+    data = _closed_merged()
     trades = data.get("trades") or []
     if not trades:
         return None, None
@@ -215,6 +233,7 @@ def build_closed_post():
             break
     if tr is None:
         return None, None
+    global LAST_CLOSED_ID
     LAST_CLOSED_ID = tr.get("id")
     sym = (tr.get("symbol") or "").upper()
     side = "лонг" if tr.get("side") == "long" else "шорт"
@@ -242,24 +261,24 @@ def build_closed_post():
 
 
 def mark_published(kind, slot=None):
-    """Отметить, что разбор сделки опубликован (чтобы не повторялся)."""
+    """Отметить, что разбор сделки опубликован (в репозитории и на томе /data)."""
     if kind != "closed":
-        return
-    path = _data_path("closed_trades.json")
-    try:
-        data = json.load(open(path, encoding="utf-8"))
-    except Exception:
         return
     tr_id = LAST_CLOSED_ID or (slot or {}).get("trade_id")
     if not tr_id:
         return
-    pub = set(data.get("published") or [])
-    pub.add(tr_id)
-    data["published"] = sorted(pub)
-    try:
-        json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    except Exception:
-        pass
+    for path in (os.path.join(BASE, "closed_trades.json"), _data_path("closed_trades.json")):
+        try:
+            data = json.load(open(path, encoding="utf-8"))
+        except Exception:
+            continue
+        pub = set(data.get("published") or [])
+        pub.add(tr_id)
+        data["published"] = sorted(pub)
+        try:
+            json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        except Exception:
+            pass
 
 
 def build_news_post(hours=12, max_items=5):

@@ -4,6 +4,7 @@ Command and button handlers for the Elders' House bot (English channel).
 import secrets
 import os, json, datetime, secrets, sys
 MINIAPP_URL = "https://domstareishin.ru/ds-sim-en/"
+GLOSSARY_URL = "https://domstareishin.ru/dom-stareishin-glossary-en/"
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
 import core, guard, giveaway, paywall
 
@@ -309,7 +310,21 @@ def handle_callback(uid, data):
         return giveaway.prize_text()
     if data == "rules":
         return t_rules()
+    if data == "glossary":
+        return t_glossary()
     return None
+
+def t_glossary():
+    """Glossary of terms for beginners."""
+    return ("<b>Trader's glossary</b>\n\n"
+            "Every term we use in the \u201cConcept explained\u201d rubric \u2014 in plain language.\n\n"
+            "Margin, leverage, liquidation, stop loss, take profit, funding, perpetuals, spot, "
+            "open interest, liquidations, support and resistance, volatility, ROI and PnL.\n\n"
+            "The 5% risk frame, the 24-hour time exit, pullback, reversal, price movement versus "
+            "the result on a position, short squeeze.\n\n"
+            "A new explanation of one term \u2014 every day in the channel.\n\n"
+            f"Open the glossary: {GLOSSARY_URL}")
+
 
 def t_terms():
     """Terms of use and payment."""
@@ -358,6 +373,8 @@ def handle(uid, text):
         return t_money(uid)
     if tl.startswith("/rules"):
         return t_rules()
+    if tl.startswith("/glossary"):
+        return t_glossary()
     if tl.startswith("/terms"):
         return t_terms()
     if tl.startswith("/paysupport"):
@@ -402,4 +419,4 @@ def handle(uid, text):
     if tl.startswith("/promo"):
         parts = t.split(None, 1)
         return t_promo(uid, parts[1] if len(parts) > 1 else "")
-    return "Unknown command. List: /tools /stats /money /rules /club"
+    return "Unknown command. List: /tools /stats /money /rules /glossary /club"
