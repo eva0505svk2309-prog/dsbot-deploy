@@ -2,6 +2,7 @@
 Ядро бота «Дом старейшин».
 Все исходящие вызовы проходят через guard.check() и guard.daily_post_guard().
 """
+import re
 import os, json, time, urllib.request, urllib.parse, datetime, sys
 
 
@@ -96,6 +97,40 @@ def posts_today():
     return len([p for p in s.get("sent_posts",[]) if p.get("date")==today])
 
 # ---------------- публикация ----------------
+def _split_caption(text, limit):
+    """Делит текст на подпись к фото (не длиннее limit) и остаток.
+    Режем по границе абзаца и балансируем HTML-теги, чтобы Telegram
+    не отверг второе сообщение из-за незакрытого <b> или <i>."""
+    if not text or len(text) <= limit:
+        return text, None
+    cut = text.rfind("\n\n", 0, limit + 1)
+    if cut < limit // 2:
+        cut = text.rfind("\n", 0, limit + 1)
+    if cut < limit // 2:
+        cut = limit
+    head = text[:cut].strip()
+    tail = text[cut:].strip()
+    tags = ("b", "i", "u", "s", "code", "a", "pre")
+    # незакрытые теги в голове -> закрываем в голове и снимаем открытие в хвосте
+    opens = re.findall(r"<(%s)(?:\s[^>]*)?>" % "|".join(tags), head)
+    closes = re.findall(r"</(%s)>" % "|".join(tags), head)
+    stack = []
+    for m in re.finditer(r"<(/?)(%s)(?:\s[^>]*)?>" % "|".join(tags), head):
+        if m.group(1):
+            if stack and stack[-1] == m.group(2):
+                stack.pop()
+            elif m.group(2) in stack:
+                stack.remove(m.group(2))
+        else:
+            stack.append(m.group(2))
+    if stack:
+        head = head + "".join("</%s>" % t for t in reversed(stack))
+        for t in reversed(stack):
+            tail = tail.replace("<%s>" % t, "", 1)
+            tail = re.sub(r"<%s(?:\s[^>]*)?>" % t, "", tail, count=1)
+    return head, tail
+
+
 def publish(text, photo=None, action="autopost", buttons=None):
     """Публикация в собственный канал. Проходит гард и лимит 1 пост/сутки.
     buttons: [{"text": "...", "callback_data": "..."}] — inline-клавиатура под постом."""
@@ -108,14 +143,26 @@ def publish(text, photo=None, action="autopost", buttons=None):
     markup = None
     if buttons:
         markup = json.dumps({"inline_keyboard": [[b] for b in buttons]}, ensure_ascii=False)
-    # Telegram: подпись к фото ограничена 1024 символами. Если текст длиннее,
-    # публикуем текст целиком без обложки — текст важнее картинки.
-    if photo and os.path.exists(photo) and len(text) <= 1024:
-        r = tg_file("sendPhoto", photo, chat_id=CFG["channel_id"], caption=text, parse_mode="HTML",
+    # Telegram: подпись к фото ограничена 1024 символами. Длинный текст
+    # разбиваем: обложка идёт с первой частью, остаток — вторым сообщением.
+    # Так картинка не теряется, а лимит «1 пост в сутки» не нарушается:
+    # в журнал отправок пишется одна запись на публикацию.
+    tail = None
+    if photo and os.path.exists(photo) and len(text) > 1024:
+        caption, tail = _split_caption(text, 1024)
+    else:
+        caption = text
+    if photo and os.path.exists(photo):
+        r = tg_file("sendPhoto", photo, chat_id=CFG["channel_id"], caption=caption, parse_mode="HTML",
                     reply_markup=markup)
     else:
-        r = tg("sendMessage", chat_id=CFG["channel_id"], text=text, parse_mode="HTML",
+        r = tg("sendMessage", chat_id=CFG["channel_id"], text=caption, parse_mode="HTML",
                reply_markup=markup, disable_web_page_preview=False)
+    if r.get("ok") and tail:
+        r2 = tg("sendMessage", chat_id=CFG["channel_id"], text=tail, parse_mode="HTML",
+                disable_web_page_preview=False)
+        if not r2.get("ok"):
+            log("PUBLISH TAIL FAILED:", r2.get("description"))
     if r.get("ok"):
         s = load_state()
         s.setdefault("sent_posts",[]).append({
