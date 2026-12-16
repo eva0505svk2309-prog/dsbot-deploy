@@ -295,10 +295,15 @@ def handle_callback(uid, data):
         return "Could not open the invoice. Please try again later."
     if data.startswith("room_buy:"):
         tid = data.split(":", 1)[1]
-        r = paywall.send_invoice(uid, tid)
+        t = paywall.tariff_by_id(tid)
+        if not t:
+            return "Unknown tariff. Send /room for the list."
+        r = paywall.send_invoice(uid, tid, "en")
         if r.get("ok"):
-            return ("Invoice sent — tariff “%s”. Pay with Telegram Stars, "
-                    "access is granted automatically." % paywall.tariff_by_id(tid)["title"])
+            return ("<b>Invoice sent.</b>\n\nTariff: %s — %d Stars, access for %d h.\n\n"
+                    "After payment the access opens automatically, status — /myroom.\n\n"
+                    % (t.get("title_en", t["title"]), t["stars"], t["hours"])
+                    + LEGAL.get("disclaimer_short", ""))
         return "Could not open the invoice. Please try again later."
     if data == "prizes":
         return giveaway.prize_text()
@@ -360,21 +365,24 @@ def handle(uid, text):
     if tl.startswith("/buy"):
         return t_buy(uid)
     if tl.startswith("/myroom"):
-        return paywall.status_text(uid)
+        return paywall.status_text(uid, "en")
     if tl.startswith("/room"):
         parts = t.split(None, 2)
         sub = parts[1].strip().lower() if len(parts) > 1 else ""
         if sub in ("status", "статус"):
-            return paywall.status_text(uid)
+            return paywall.status_text(uid, "en")
         if sub in ("extend", "продлить"):
-            return paywall.status_text(uid)
+            return paywall.status_text(uid, "en")
         if sub and paywall.tariff_by_id(sub):
-            r = paywall.send_invoice(uid, sub)
+            r = paywall.send_invoice(uid, sub, "en")
             if r.get("ok"):
-                return ("Invoice sent — tariff “%s”. Pay with Telegram Stars, "
-                        "access is granted automatically." % paywall.tariff_by_id(sub)["title"])
+                t = paywall.tariff_by_id(sub)
+                return ("<b>Invoice sent.</b>\n\nTariff: %s — %d Stars, access for %d h.\n\n"
+                        "After payment the access opens automatically, status — /myroom.\n\n"
+                        % (t.get("title_en", t["title"]), t["stars"], t["hours"])
+                        + LEGAL.get("disclaimer_short", ""))
             return "Could not open the invoice. Please try again later."
-        return paywall.tariffs_text()
+        return paywall.tariffs_text("en")
     if tl.startswith("/club"):
         return t_club(uid)
     if tl.startswith("/joinclub"):
