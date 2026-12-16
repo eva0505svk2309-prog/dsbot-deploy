@@ -136,22 +136,16 @@ def _tg_to_vk(text, buttons=None):
 
 
 def build_plan(days=14):
-    """План публикаций в ВК: 6 слотов в сутки, Пн–Пт и Сб–Вс одинаково."""
+    """План публикаций в ВК на N дней. Типы контента и сборку отдаём vkfeed —
+    так план и планировщик всегда работают по одным правилам."""
     st = load_state()
     done = set(st.get("published_ids", []))
-    pending = [p["id"] for p in sorted(POSTS, key=lambda x: x["id"]) if p["id"] not in done]
     plan = {}
     d = msk_now().date()
-    pi = 0
-    limit = msk_now().date() + datetime.timedelta(days=days)
+    limit = d + datetime.timedelta(days=days)
     while d <= limit:
-        for si, t in enumerate(SLOTS):
-            kind = ROTATION[si % len(ROTATION)]
-            slot = {"time": t, "kind": kind}
-            if kind == "pool" and pending:
-                slot["post_id"] = pending[pi % len(pending)]
-                pi += 1
-            plan[d.isoformat() + "|" + t] = slot
+        for slot in vkfeed.build_day_plan(d.isoformat(), done):
+            plan[d.isoformat() + "|" + slot["time"]] = slot
         d += datetime.timedelta(days=1)
     save_plan(plan)
     return plan
@@ -221,9 +215,10 @@ def run_once(cover_map=None):
         if any(x.get("slot") == key for x in st.get("sent", []) if x.get("date") == today):
             continue
 
-        kind = slot.get("kind", "pool")
+        kind = slot.get("kind", "post")
         text = None
         photo = None
+
         if kind in ("post", "pool"):
             p = next((x for x in sorted(POSTS, key=lambda z: z["id"]) if x["id"] == slot.get("post_id")), None)
             if p is None:
@@ -235,8 +230,10 @@ def run_once(cover_map=None):
                 c = cover_map.get(p.get("cover"))
                 if c and os.path.exists(c):
                     photo = c
-        elif vk_content:
-            text, photo = vk_content.make(kind)
+        else:
+            text, photo = vkfeed.render_slot(slot)
+            if text and cover_map is None and kind == "post":
+                pass
 
         if not text:
             core.log("SKIP VK: слот", slot.get("time"), "— контент не собрался, пропуск")
@@ -263,7 +260,7 @@ def run_once(cover_map=None):
                                              "kind": kind, "post_id": slot.get("post_id"),
                                              "group_id": gid})
         save_state(st)
-        core.log("VK: опубликован", kind, "в", slot.get("time"), "-> сообщество", gid)
+        core.log("VK: опубликован", kind, "в", slot.get("time"), "-> сообщество", gid, "| фото:", "да" if photo else "нет")
         return res
     return None
 
