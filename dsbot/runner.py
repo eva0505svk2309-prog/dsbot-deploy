@@ -99,7 +99,7 @@ def handle_successful_payment(u):
                     send(uid, ("<b>Оплата получена.</b>\n\n"
                                "Доступ в приватную комнату открыт до %s.\n\n"
                                "Ссылка на вход: %s\n\n"
-                               % (rec.get("until"), "https://t.me/+IdkSAYo9A_RiZTAy"))
+                               % (rec.get("until"), handler.site().get("group_invite", "")))
                           + core.LEGAL.get("disclaimer_short", ""))
             except Exception as e:
                 core.log("ERR room grant:", e)
