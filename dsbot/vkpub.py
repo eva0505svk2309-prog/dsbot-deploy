@@ -56,8 +56,9 @@ def check_token():
     ok, res = _call("groups.getById", {"group_id": gid, "fields": "name,screen_name,description"})
     if not ok:
         return False, "Ошибка VK: %s (код %s)" % (res.get("error_msg"), res.get("error_code")), {}
-    if isinstance(res, list) and res:
-        g = res[0]
+    groups = res.get("groups") if isinstance(res, dict) else res
+    if isinstance(groups, list) and groups:
+        g = groups[0]
         return True, "Токен рабочий. Сообщество: «%s», короткое имя: %s" % (
             g.get("name", "?"), g.get("screen_name", "?")), g
     return False, "Сообщество не найдено или токен не имеет к нему доступа", {}
@@ -92,7 +93,11 @@ def _upload_photos(token, paths):
                               {"group_id": gid, "photo": updata.get("photo"),
                                "server": updata.get("server"), "hash": updata.get("hash")}, timeout=60)
             if ok2 and isinstance(res2, list) and res2:
-                out.append(res2[0].get("id"))
+                pid = res2[0].get("id")
+                owner = res2[0].get("owner_id") or gid
+                # VK ждёт вложение в формате photo<owner>_<id>, а не голый id
+                if pid is not None:
+                    out.append("photo%s_%s" % (owner, pid))
         except Exception:
             continue
     return out
@@ -124,13 +129,16 @@ def stats():
     if not ok:
         return False, res
     out = {}
-    if isinstance(res, list) and res:
-        g = res[0]
+    groups = res.get("groups") if isinstance(res, dict) else res
+    if isinstance(groups, list) and groups:
+        g = groups[0]
         out["name"] = g.get("name")
         out["screen_name"] = g.get("screen_name")
         out["members"] = g.get("members_count")
         out["activity"] = g.get("activity")
     ok2, res2 = _call("wall.get", {"owner_id": -int(gid), "count": 20})
+    if not ok2 and isinstance(res2, dict) and res2.get("error_code") == 27:
+        out["wall_note"] = "wall.get недоступен с токеном сообщества (нужен токен пользователя)"
     if ok2 and isinstance(res2, dict):
         items = res2.get("items", [])
         out["posts_total"] = res2.get("total_count", len(items))
