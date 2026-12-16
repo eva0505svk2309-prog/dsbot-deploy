@@ -1,21 +1,25 @@
 """
 Автопостинг в сообщество ВКонтакте «Дом старейшин».
 
-Правила Mira: только собственный ресурс, не более 1 поста в СУТКИ НА ПЛОЩАДКУ.
-Телеграм-канал и ВК — разные площадки, поэтому лимит считается отдельно для ВК,
-но суммарно по каналу «Дом старейшин» в сутки выходит 1 пост в Telegram и 1 в ВК.
+Площадка ВК разрешает сообществам до 100 публикаций в сутки (до 250 отложенных).
+Мы держим 6 слотов в сутки: этого хватает, чтобы канал жил, и это не выглядит
+спамом. Правило «1 пост в сутки» остаётся для Telegram-канала.
 
-Требования:
-  * VK_TOKEN   — ключ доступа сообщества (Стена, Фотографии, Управление сообществом, Статистика)
-  * VK_GROUP_ID — ID сообщества (необязателен: если не задан, определяется из токена)
+Ротация контента (vk_content.make):
+  pool   — готовые посты из posts.json с обложкой рубрики;
+  news   — новостная лента по отслеживаемым тикерам + график;
+  levels — разбор уровней по трекеру + график с входом/стопом/целью.
 
-Планировщик отдельный от Telegram: свой план (vk_plan.json) и своё состояние (vk_state.json),
-чтобы не сбивать публикации в Telegram-канале.
+Состояние: vk_plan.json (слоты), vk_state.json (что опубликовано).
 """
 import os, json, datetime, time, sys, re
 
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
 import core, guard, vkpub
+try:
+    import vk_content
+except Exception:
+    vk_content = None
 
 try:
     from zoneinfo import ZoneInfo
@@ -30,7 +34,13 @@ POSTS = json.load(open(os.path.join(BASE, "posts.json"), encoding="utf-8"))
 PLAN_PATH = os.environ.get("DSBOT_VK_PLAN_PATH") or os.path.join(BASE, "vk_plan.json")
 STATE_PATH = os.environ.get("DSBOT_VK_STATE_PATH") or os.path.join(BASE, "vk_state.json")
 GRACE = 45
-MAX_PER_DAY = 1
+
+# 6 слотов в сутки по Europe/Moscow: утро, день, вечер + пиковые часы
+SLOTS = ["09:00", "11:30", "14:00", "16:30", "19:00", "21:30"]
+# Ротация типов контента по слотам
+ROTATION = ["pool", "news", "levels", "pool", "news", "levels"]
+
+MAX_PER_DAY = len(SLOTS)
 
 
 def load_plan():
@@ -41,11 +51,14 @@ def load_plan():
 
 
 def save_plan(p):
+    d = os.path.dirname(PLAN_PATH)
+    if d:
+        os.makedirs(d, exist_ok=True)
     json.dump(p, open(PLAN_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 def load_state():
-    st = {"published_ids": [], "sent": [], "group_id": None}
+    st = {"published_ids": [], "sent": [], "group_id": None, "vk_posts": []}
     try:
         st.update(json.load(open(STATE_PATH, encoding="utf-8")))
     except Exception:
@@ -54,49 +67,13 @@ def load_state():
 
 
 def save_state(st):
-    os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
+    d = os.path.dirname(STATE_PATH)
+    if d:
+        os.makedirs(d, exist_ok=True)
     json.dump(st, open(STATE_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
-def slot_time_for(d):
-    wd = d.weekday()
-    hh, mm = (9, 0) if wd < 5 else (11, 0)
-    return f"{hh:02d}:{mm:02d}"
-
-
-def build_plan(days=14):
-    """План публикаций в ВК: Пн–Пт 09:00, Сб–Вс 11:00 (Europe/Moscow)."""
-    st = load_state()
-    done = set(st.get("published_ids", []))
-    pending = [p["id"] for p in sorted(POSTS, key=lambda x: x["id"]) if p["id"] not in done]
-    plan = {}
-    d = msk_now().date()
-    for pid in pending:
-        if d > msk_now().date() + datetime.timedelta(days=days):
-            break
-        plan[d.isoformat()] = {"time": slot_time_for(d), "post_id": pid}
-        d += datetime.timedelta(days=1)
-    save_plan(plan)
-    return plan
-
-
-def rebuild_plan(start_after=None):
-    st = load_state()
-    done = set(st.get("published_ids", []))
-    pending = [p["id"] for p in sorted(POSTS, key=lambda x: x["id"]) if p["id"] not in done]
-    old = load_plan()
-    base = (start_after or msk_now().date()).isoformat()
-    slots = sorted([d for d in old.keys() if d > base])
-    new = {}
-    for i, d in enumerate(slots):
-        if i < len(pending):
-            new[d] = {"time": slot_time_for(datetime.date.fromisoformat(d)), "post_id": pending[i]}
-    save_plan(new)
-    return new
-
-
 def _group_id():
-    """ID сообщества: из переменной, из состояния или определяем из токена."""
     env = os.environ.get("VK_GROUP_ID", "").strip()
     if not env:
         try:
@@ -114,7 +91,6 @@ def _group_id():
         return str(st["group_id"])
     ok, groups = vkpub.detect_groups()
     if ok and groups:
-        # берём сообщество с нашим названием, иначе — первое доступное
         pick = None
         for g in groups:
             nm = (g.get("name") or "").lower()
@@ -144,8 +120,59 @@ def _tg_to_vk(text, buttons=None):
                 links.append('<a href="%s">%s</a>' % (url, title))
         if links:
             t = t + "\n\n" + " · ".join(links)
-    # «<b>» и «<a>» ВК понимает так же, разметку не трогаем
     return t
+
+
+def build_plan(days=14):
+    """План публикаций в ВК: 6 слотов в сутки, Пн–Пт и Сб–Вс одинаково."""
+    st = load_state()
+    done = set(st.get("published_ids", []))
+    pending = [p["id"] for p in sorted(POSTS, key=lambda x: x["id"]) if p["id"] not in done]
+    plan = {}
+    d = msk_now().date()
+    pi = 0
+    limit = msk_now().date() + datetime.timedelta(days=days)
+    while d <= limit:
+        for si, t in enumerate(SLOTS):
+            kind = ROTATION[si % len(ROTATION)]
+            slot = {"time": t, "kind": kind}
+            if kind == "pool" and pending:
+                slot["post_id"] = pending[pi % len(pending)]
+                pi += 1
+            plan[d.isoformat() + "|" + t] = slot
+        d += datetime.timedelta(days=1)
+    save_plan(plan)
+    return plan
+
+
+def _slots_for(day):
+    """Все слоты дня, отсортированные по времени."""
+    pref = day + "|"
+    out = []
+    for k, v in load_plan().items():
+        if k.startswith(pref):
+            out.append((k, v))
+    out.sort(key=lambda x: x[1].get("time", ""))
+    return out
+
+
+def rebuild_plan(start_after=None):
+    st = load_state()
+    done = set(st.get("published_ids", []))
+    pending = [p["id"] for p in sorted(POSTS, key=lambda x: x["id"]) if p["id"] not in done]
+    old = load_plan()
+    base = (start_after or msk_now().date()).isoformat()
+    slots = sorted([d for d in old.keys() if d.split("|")[0] > base])
+    new = {}
+    pi = 0
+    for d in slots:
+        v = dict(old[d])
+        if v.get("kind") == "pool" and pending:
+            v["post_id"] = pending[pi % len(pending)]
+            pi += 1
+        new[d] = v
+    save_plan(new)
+    return new
 
 
 def run_once(cover_map=None):
@@ -168,50 +195,64 @@ def run_once(cover_map=None):
     plan = load_plan()
     if not plan:
         plan = build_plan(14)
-    slot = plan.get(today)
-    if not slot:
-        core.log("SKIP VK: на сегодня нет поста в плане"); return None
 
     now = msk_now()
-    hh, mm = [int(x) for x in slot["time"].split(":")]
-    due = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
-    if now < due:
-        core.log("SKIP VK: слот сегодня в", slot["time"], "- ждём"); return None
-    late = now - due
-    if late > datetime.timedelta(minutes=GRACE):
-        rebuild_plan(msk_now().date())
-        core.log("SKIP VK: слот", slot["time"], "пропущен (", int(late.total_seconds() // 60),
-                 "мин) — пост", slot["post_id"], "перенесён")
-        return None
+    for key, slot in _slots_for(today):
+        hh, mm = [int(x) for x in slot.get("time", "09:00").split(":")]
+        due = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        if now < due:
+            continue
+        late = now - due
+        if late > datetime.timedelta(minutes=GRACE):
+            continue
+        # слот уже опубликован?
+        if any(x.get("slot") == key for x in st.get("sent", []) if x.get("date") == today):
+            continue
 
-    p = next((x for x in sorted(POSTS, key=lambda z: z["id"]) if x["id"] == slot.get("post_id")), None)
-    if p is None:
-        core.log("SKIP VK: пост не найден"); return None
-    if p["id"] in set(st.get("published_ids", [])):
-        core.log("SKIP VK: пост", p["id"], "уже опубликован"); return None
+        kind = slot.get("kind", "pool")
+        text = None
+        photo = None
+        if kind == "pool":
+            p = next((x for x in sorted(POSTS, key=lambda z: z["id"]) if x["id"] == slot.get("post_id")), None)
+            if p is None:
+                continue
+            if p["id"] in set(st.get("published_ids", [])):
+                continue
+            text = _tg_to_vk(p["text"], p.get("buttons"))
+            if cover_map:
+                c = cover_map.get(p.get("cover"))
+                if c and os.path.exists(c):
+                    photo = c
+        elif vk_content:
+            text, photo = vk_content.make(kind)
 
-    photo = None
-    if cover_map:
-        c = cover_map.get(p.get("cover"))
-        if c and os.path.exists(c):
-            photo = c
+        if not text:
+            core.log("SKIP VK: слот", slot.get("time"), "— контент не собрался, пропуск")
+            continue
 
-    text = _tg_to_vk(p["text"], p.get("buttons"))
-    okp, res = vkpub.post(text, photos=[photo] if photo else None)
-    if not okp:
-        core.log("ERR VK: публикация не удалась —", str(res)[:200])
-        return None
+        okp, res = vkpub.post(text, photos=[photo] if photo else None)
+        if not okp:
+            core.log("ERR VK: публикация не удалась —", str(res)[:200])
+            return None
 
-    st = load_state()
-    st.setdefault("published_ids", []).append(p["id"])
-    st.setdefault("sent", []).append({"date": today, "post_id": p["id"], "group_id": gid})
-    save_state(st)
-    core.log("VK: опубликован пост", p["id"], "-> сообщество", gid)
-    return res
+        st = load_state()
+        st.setdefault("published_ids", []).append(slot.get("post_id")) if (kind == "pool" and slot.get("post_id")) else None
+        st.setdefault("sent", []).append({"date": today, "time": slot.get("time"),
+                                         "slot": key, "kind": kind,
+                                         "post_id": slot.get("post_id"),
+                                         "group_id": gid,
+                                         "photo": bool(photo)})
+        st.setdefault("vk_posts", []).append({"date": today, "time": slot.get("time"),
+                                             "kind": kind, "post_id": slot.get("post_id"),
+                                             "group_id": gid})
+        save_state(st)
+        core.log("VK: опубликован", kind, "в", slot.get("time"), "-> сообщество", gid)
+        return res
+    return None
 
 
 def loop(cover_map=None, interval=300):
-    core.log("Автопостинг ВК запущен. Проверка каждые", interval, "сек")
+    core.log("Автопостинг ВК запущен. Слотов в сутки:", len(SLOTS), ". Проверка каждые", interval, "сек")
     while True:
         try:
             run_once(cover_map)
@@ -221,7 +262,6 @@ def loop(cover_map=None, interval=300):
 
 
 def stats():
-    """Сводка по ВК: подписчики, посты, просмотры."""
     gid = _group_id()
     if not gid:
         return False, {"error_msg": "сообщество не определено"}
@@ -234,5 +274,5 @@ if __name__ == "__main__":
     ok, msg, data = vkpub.check_token()
     core.log("VK токен:", msg)
     if ok:
-        build_plan(14)
+        build_plan(30)
         loop(cm.MAP)
