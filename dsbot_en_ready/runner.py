@@ -22,6 +22,14 @@ def api(method, **params):
     except Exception as e:
         return {"ok": False, "description": str(e)[:300]}
 
+
+def _site():
+    """Читает site.json — единый источник ссылок проекта."""
+    try:
+        return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site.json"), encoding="utf-8"))
+    except Exception:
+        return {}
+
 def send(chat_id, text, buttons=None):
     markup = None
     if buttons:
@@ -90,7 +98,7 @@ def _room_grant_on_payment(u, sp, amount):
         send(uid, ("<b>Payment received.</b>\n\n"
                    "Private room access is open until %s.\n\n"
                    "Entry link: https://t.me/+IdkSAYo9A_RiZTAy\n\n"
-                   % rec.get("until"))
+                   % (rec.get("until"), _site().get("group_invite", "")))
               + core.LEGAL.get("disclaimer_short", ""))
     return True
 
