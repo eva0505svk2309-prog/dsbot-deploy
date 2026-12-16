@@ -47,9 +47,33 @@ def daily_post_guard(chat_id, count_today):
     return True, ""
 
 def daily_post_guard_vk(count_today):
-    """Лимит постов в сутки для площадки ВК (та же норма: не более 1 в сутки)."""
-    if count_today >= 1:
-        return False, "Лимит правил Mira: не более 1 поста в сутки на площадку ВК."
+    """Лимит постов в сутки для площадки ВК.
+
+    16.12.2026: пользователь разрешил до 10 постов в сутки в ВК.
+    Держим 8 — осмысленный поток (разборы, новости, графики), а не спам.
+    ВК технически разрешает сообществам до 100 публикаций в сутки.
+    """
+    if count_today >= 8:
+        return False, "Лимит ВК на сегодня исчерпан: 8 постов."
+    return True, ""
+
+
+def check_vk(text="", group_id=None):
+    """Проверка текста поста ВК перед публикацией.
+
+    Запрещённые сигнатуры (рассылка, сбор данных, обход, ввод в заблуждение)
+    блокируются так же, как для Telegram. Публикация — только в собственное
+    сообщество проекта.
+    """
+    t = (text or "").lower()
+    for pat, why in BANNED:
+        if re.search(pat, t, re.I):
+            return False, "Запрещено правилами Mira: %s." % why
+    env = os.environ.get("VK_GROUP_ID", "").strip().lstrip("-")
+    if env.startswith("club"):
+        env = env[4:]
+    if group_id and env and str(group_id) != env:
+        return False, "Публикация ВК разрешена только в собственное сообщество."
     return True, ""
 
 
