@@ -44,8 +44,16 @@ def msk_now():
     return datetime.datetime.now(MSK)
 
 POSTS = json.load(open(os.path.join(BASE, "posts.json"), encoding="utf-8"))
-PLAN_PATH = os.environ.get("DSBOT_VK_PLAN_PATH") or os.path.join(BASE, "vk_plan.json")
-STATE_PATH = os.environ.get("DSBOT_VK_STATE_PATH") or os.path.join(BASE, "vk_state.json")
+# Планы и состояние ВК должны жить на постоянном томе /data, а не в папке
+# контейнера: иначе рестарт стирает отметки о публикациях и посты дублируются
+# (было: 16.12.2026, пост 10:45 ушёл дважды).
+_DATA = "/data"
+if os.path.isdir(_DATA):
+    _DEFAULT_DIR = _DATA
+else:
+    _DEFAULT_DIR = BASE
+PLAN_PATH = os.environ.get("DSBOT_VK_PLAN_PATH") or os.path.join(_DEFAULT_DIR, "vk_plan.json")
+STATE_PATH = os.environ.get("DSBOT_VK_STATE_PATH") or os.path.join(_DEFAULT_DIR, "vk_state.json")
 GRACE = 45
 
 # 6 слотов в сутки по Europe/Moscow: утро, день, вечер + пиковые часы
