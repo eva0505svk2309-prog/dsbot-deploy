@@ -268,6 +268,10 @@ def run_once(cover_map=None):
                                              "kind": kind, "post_id": slot.get("post_id"),
                                              "group_id": gid})
         save_state(st)
+        try:
+            vkfeed.mark_published(kind, slot)
+        except Exception:
+            pass
         core.log("VK: опубликован", kind, "в", slot.get("time"), "-> сообщество", gid, "| фото:", "да" if photo else "нет")
         return res
     return None
