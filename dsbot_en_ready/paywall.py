@@ -17,11 +17,11 @@ import core
 CFG_ROOM = {"billing_mode": "direct", "currency": "XTR"}
 
 TARIFFS = [
-    {"id": "start",   "stars": 150,  "hours": 2,  "title": "Старт",    "label": "Разбор одной сделки, разбор на 2 часа"},
-    {"id": "review",  "stars": 350,  "hours": 6,  "title": "Разбор",   "label": "Полный разбор, 6 часов доступа"},
-    {"id": "halfday", "stars": 600,  "hours": 12, "title": "Полдня",   "label": "Полдня в закрытой группе, 12 часов"},
-    {"id": "day",     "stars": 900,  "hours": 24, "title": "День",     "label": "Сутки доступа и все материалы"},
-    {"id": "week",    "stars": 2000, "hours": 168, "title": "Неделя",   "label": "Неделя доступа: тренажёр, разборы, материалы"},
+    {"id": "start",   "stars": 150,  "hours": 2,  "title": "Старт",    "title_en": "Start",     "label": "Разбор одной сделки, разбор на 2 часа"},
+    {"id": "review",  "stars": 350,  "hours": 6,  "title": "Разбор",   "title_en": "Review",    "label": "Полный разбор, 6 часов доступа"},
+    {"id": "halfday", "stars": 600,  "hours": 12, "title": "Полдня",   "title_en": "Half-day",  "label": "Полдня в закрытой группе, 12 часов"},
+    {"id": "day",     "stars": 900,  "hours": 24, "title": "День",     "title_en": "Day",       "label": "Сутки доступа и все материалы"},
+    {"id": "week",    "stars": 2000, "hours": 168, "title": "Неделя",   "title_en": "Week",      "label": "Неделя доступа: тренажёр, разборы, материалы"},
 ]
 
 def _now():
@@ -34,7 +34,7 @@ def tariffs_text(lang="en"):
                  "and materials not published in the open channel.", "",
                  "<b>Tariffs</b>"]
         for t in TARIFFS:
-            lines.append(f"• {t['title']} — {t['stars']} Stars / {t['hours']} h — {t['label']}")
+            lines.append(f"• {t.get('title_en', t['title'])} — {t['stars']} Stars / {t['hours']} h")
         lines += ["", "Pay with Telegram Stars — the button below opens the payment sheet.",
                   "Access is granted automatically after payment and removed when it expires.",
                   "", core.LEGAL.get("disclaimer_short", "")]
@@ -135,7 +135,7 @@ def status_text(uid, lang="en"):
                     "Send /room to see the tariffs.")
         t = tariff_by_id(rec.get("tariff", "")) or {}
         return ("<b>Private room — access</b>\n\n"
-                f"Tariff: {t.get('title', rec.get('tariff'))}\n"
+                f"Tariff: {t.get('title_en', t.get('title'))}\n"
                 f"Valid until: {rec.get('until')}\n\n"
                 + core.LEGAL.get("disclaimer_short", ""))
     if not rec:
@@ -153,9 +153,9 @@ def send_invoice(uid, tariff_id, lang="en"):
     if not t:
         return {"ok": False, "description": "unknown tariff"}
     if lang == "en":
-        title = f"Room {t['title']}"
+        title = f"Room {t.get('title_en', t['title'])}"
         desc = f"Private room access, {t['hours']} h. Materials and simulator of the Dom Stareishin project."
-        label = f"Room {t['title']}"
+        label = f"Room {t.get('title_en', t['title'])}"
     else:
         title = f"Room {t['title']}"
         desc = f"Private room access for {t['hours']} h: simulator, trade reviews, materials."
