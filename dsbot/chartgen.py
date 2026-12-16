@@ -212,6 +212,10 @@ def review_chart(sym, entry=None, stop=None, target=None, out_dir="charts", name
     if target:
         levels.append({"price": float(target), "color": GOLD, "dashed": True})
     fname = name or ("%s_%d.png" % (sym.upper().replace("-", "_"), int(time.time())))
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+    except Exception:
+        pass
     path = os.path.join(out_dir, fname)
     return candles_png(cs, levels, path)
 

@@ -38,7 +38,7 @@ def _autopost():
 def _vkautopost():
     """Автопостинг в сообщество ВК. Работает, только если задан VK_TOKEN."""
     try:
-        vkautopost.loop()
+        vkautopost.loop(cm.MAP)
     except Exception as e:
         core.log("ERR vkautopost:", e)
         time.sleep(30)

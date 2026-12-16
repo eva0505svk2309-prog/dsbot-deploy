@@ -246,15 +246,17 @@ def run_once(cover_map=None):
             photo = photos
         else:
             text, photo = vkfeed.render_slot(slot)
-            # render_slot отдаёт имя обложки (rub_analysis), а нужен путь к файлу
-            if photo and cover_map:
-                resolved = cover_map.get(photo)
-                if resolved and os.path.exists(resolved):
-                    photo = resolved
+            # render_slot может вернуть либо готовый путь к файлу (график),
+            # либо имя обложки (rub_analysis) — приводим к пути в любом случае
+            if photo:
+                if os.path.exists(photo):
+                    pass
+                elif cover_map:
+                    resolved = cover_map.get(os.path.splitext(os.path.basename(photo))[0]) \
+                        or cover_map.get(photo)
+                    photo = resolved if (resolved and os.path.exists(resolved)) else None
                 else:
                     photo = None
-            elif photo and not os.path.exists(photo):
-                photo = None
 
         if not text:
             core.log("SKIP VK: слот", slot.get("time"), "— контент не собрался, пропуск")
