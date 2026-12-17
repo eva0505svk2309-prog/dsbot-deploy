@@ -24,6 +24,7 @@ os.environ[TOKEN_ENV] = tok
 
 import core, runner, autopost
 import cover_map as cm
+import events_watch
 
 
 def _autopost():
@@ -34,10 +35,20 @@ def _autopost():
         time.sleep(10)
 
 
+def _events():
+    try:
+        events_watch.loop(900)
+    except Exception as e:
+        core.log("ERR events_watch:", e)
+        time.sleep(15)
+
+
 def main():
     core.log("Railway: start, BASE =", BASE)
     t = threading.Thread(target=_autopost, daemon=True)
     t.start()
+    te = threading.Thread(target=_events, daemon=True)
+    te.start()
     runner.main()
 
 
