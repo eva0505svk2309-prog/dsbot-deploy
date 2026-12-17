@@ -25,6 +25,7 @@ os.environ[TOKEN_ENV] = tok
 import core, runner, autopost
 import cover_map as cm
 import vkautopost
+import events_watch
 
 
 def _autopost():
@@ -44,10 +45,21 @@ def _vkautopost():
         time.sleep(30)
 
 
+def _events():
+    """Наблюдение за листингами, новостями и арбитражными разрывами по рынкам Walt."""
+    try:
+        events_watch.loop(900)
+    except Exception as e:
+        core.log("ERR events_watch:", e)
+        time.sleep(15)
+
+
 def main():
     core.log("Railway: start, BASE =", BASE)
     t = threading.Thread(target=_autopost, daemon=True)
     t.start()
+    te = threading.Thread(target=_events, daemon=True)
+    te.start()
     tv = threading.Thread(target=_vkautopost, daemon=True)
     tv.start()
     runner.main()
