@@ -317,11 +317,13 @@ def next_post_id(published_ids):
     return None
 
 
-def build_day_plan(date_iso, published_ids=None):
+def build_day_plan(date_iso, published_ids=None, reserved=None):
     """План постов на день: список слотов с типом контента."""
     pub = set(published_ids or [])
     slots = []
-    used = set()
+    # reserved — id, уже занятые слотами предыдущих дней: один пост не должен
+    # попасть в план дважды (иначе термин уходит в каждый день подряд).
+    used = set(reserved or [])
     def pick(term_first):
         cands = [p for p in POSTS if p["id"] not in pub and p["id"] not in used]
         if not cands:

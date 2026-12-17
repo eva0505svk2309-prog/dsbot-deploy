@@ -151,9 +151,12 @@ def build_plan(days=14):
     plan = {}
     d = msk_now().date()
     limit = d + datetime.timedelta(days=days)
+    reserved = set()
     while d <= limit:
-        for slot in vkfeed.build_day_plan(d.isoformat(), done):
+        for slot in vkfeed.build_day_plan(d.isoformat(), done, reserved=reserved):
             plan[d.isoformat() + "|" + slot["time"]] = slot
+            if slot.get("post_id") is not None:
+                reserved.add(slot["post_id"])
         d += datetime.timedelta(days=1)
     save_plan(plan)
     return plan
@@ -275,7 +278,12 @@ def run_once(cover_map=None):
             return None
 
         st = load_state()
-        st.setdefault("published_ids", []).append(slot.get("post_id")) if (kind == "pool" and slot.get("post_id")) else None
+        # публикуемый пост засчитываем в учёте: иначе следующая сборка плана
+        # снова выдаст тот же id и пост уйдёт в стену дважды
+        if slot.get("post_id") is not None and kind in ("post", "pool"):
+            pid = slot.get("post_id")
+            if pid not in set(st.get("published_ids", [])):
+                st.setdefault("published_ids", []).append(pid)
         st.setdefault("sent", []).append({"date": today, "time": slot.get("time"),
                                          "slot": key, "kind": kind,
                                          "post_id": slot.get("post_id"),
