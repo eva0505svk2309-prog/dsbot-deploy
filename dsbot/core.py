@@ -228,3 +228,45 @@ def send_stars_invoice(chat_id, amount=None, title=None, description=None, paylo
     return tg("sendInvoice", chat_id=chat_id, title=title[:32], description=description[:255],
               payload=str(payload)[:128], provider_token="", currency="XTR",
               prices=json.dumps([{"label": "Поддержка канала", "amount": amount}]))
+
+
+# ---------------- Видео ----------------
+VIDEO_DIR = os.environ.get("DSBOT_VIDEO_DIR") or "/data/videos"
+
+def video_dir():
+    try:
+        os.makedirs(VIDEO_DIR, exist_ok=True)
+    except Exception:
+        pass
+    return VIDEO_DIR
+
+def download_file(file_id, dest_name):
+    """Скачивает файл Telegram по file_id в VIDEO_DIR. Возвращает путь или None."""
+    tok = os.environ.get(CFG["bot_token_env"], "")
+    if not tok:
+        return None
+    try:
+        r = tg("getFile", file_id=file_id)
+        if not r.get("ok"):
+            return None
+        path = r["result"]["file_path"]
+        url = f"https://api.telegram.org/file/bot{tok}/{path}"
+        d = os.path.join(video_dir(), dest_name)
+        with urllib.request.urlopen(url, timeout=180) as resp, open(d, "wb") as f:
+            f.write(resp.read())
+        return d
+    except Exception as e:
+        log("ERR download_file:", e)
+        return None
+
+def video_for_post(post_id):
+    """Путь к видео для поста: из state.video_map. None — видео нет."""
+    try:
+        s = load_state()
+    except Exception:
+        return None
+    vm = s.get("video_map") or {}
+    p = vm.get(str(post_id))
+    if p and os.path.exists(p):
+        return p
+    return None

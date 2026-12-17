@@ -111,6 +111,15 @@ def run_once(cover_map=None):
         c = cover_map.get(p.get("cover"))
         if c and os.path.exists(c):
             photo = c
+    # Видео-пост: если к посту привязан видеофайл — публикуем видео (обложка не идёт).
+    vpath = core.video_for_post(p["id"])
+    if vpath:
+        r = core.publish_video(vpath, p["text"], buttons=p.get("buttons"))
+        if r.get("ok"):
+            st = core.load_state()
+            st.setdefault("published_ids", []).append(p["id"])
+            core.save_state(st)
+        return r
     r = core.publish(p["text"], photo=photo, buttons=p.get("buttons"))
     if r.get("ok"):
         st = core.load_state()
