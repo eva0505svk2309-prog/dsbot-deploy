@@ -83,6 +83,14 @@ def load_state():
         st.update(json.load(open(STATE_PATH, encoding="utf-8")))
     except Exception:
         pass
+    # чистим учёт от id, которых нет в posts.json (технические пробы),
+    # иначе план считает их опубликованными и рубрика сдвигается
+    valid = set(p["id"] for p in POSTS)
+    pub = [x for x in (st.get("published_ids") or []) if x in valid]
+    if len(pub) != len(st.get("published_ids") or []):
+        core.log("VK STATE: вычищены несуществующие id",
+                 [x for x in (st.get("published_ids") or []) if x not in valid])
+        st["published_ids"] = pub
     return st
 
 
