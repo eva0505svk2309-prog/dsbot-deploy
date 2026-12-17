@@ -50,9 +50,11 @@ def tg_file(method, path, **params):
     body = b""
     for k,v in fields.items():
         body += f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
-    fname = os.path.basename(path)
-    ctype = "image/jpeg" if fname.lower().endswith((".jpg",".jpeg")) else "image/png"
-    body += f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"{fname}\"\r\nContent-Type: {ctype}\r\n\r\n".encode()
+        fname = os.path.basename(path)
+    is_video = fname.lower().endswith((".mp4", ".mov", ".webm", ".mkv"))
+    field = "video" if is_video else "photo"
+    ctype = "video/mp4" if is_video else ("image/jpeg" if fname.lower().endswith((".jpg", ".jpeg")) else "image/png")
+    body += ("--%s\r\nContent-Disposition: form-data; name=\"%s\"; filename=\"%s\"\r\nContent-Type: %s\r\n\r\n" % (boundary, field, fname, ctype)).encode()
     body += open(path,"rb").read() + b"\r\n"
     body += f"--{boundary}--\r\n".encode()
     req = urllib.request.Request(url, data=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
@@ -173,6 +175,33 @@ def publish(text, photo=None, action="autopost", buttons=None):
         log("PUBLISHED:", r["result"]["message_id"])
     else:
         log("PUBLISH FAILED:", r.get("description"))
+    return r
+
+def publish_video(path, text, action="publish_channel", buttons=None):
+    """Публикация видео в собственный канал. Гард и лимит 1 пост/сутки — как у фото."""
+    if not os.path.exists(path):
+        return {"ok": False, "description": "видеофайл не найден"}
+    ok, why = guard.check(action, text, chat_id=CFG["channel_id"])
+    if not ok:
+        log("BLOCKED:", why); return {"ok": False, "blocked": True, "reason": why}
+    ok2, why2 = guard.daily_post_guard(CFG["channel_id"], posts_today())
+    if not ok2:
+        log("BLOCKED:", why2); return {"ok": False, "blocked": True, "reason": why2}
+    markup = None
+    if buttons:
+        markup = json.dumps({"inline_keyboard": [[b] for b in buttons]}, ensure_ascii=False)
+    r = tg_file("sendVideo", path, chat_id=CFG["channel_id"], caption=(text or "")[:1024],
+                parse_mode="HTML", supports_streaming="true", reply_markup=markup)
+    if r.get("ok"):
+        s = load_state()
+        s.setdefault("sent_posts", []).append({
+            "date": msk_now().date().isoformat(),
+            "time": msk_now().strftime("%H:%M"),
+            "msg_id": r["result"]["message_id"]})
+        save_state(s)
+        log("PUBLISHED VIDEO:", r["result"]["message_id"])
+    else:
+        log("PUBLISH VIDEO FAILED:", r.get("description"))
     return r
 
 def set_description(desc):
