@@ -22,11 +22,48 @@ PLAN = os.environ.get("DSBOT_PLAN_PATH") or os.path.join(BASE, "plan.json")
 # Допуск опоздания слота: если публикация опаздывает больше, чем на GRACE минут,
 # слот считается пропущенным и пост переносится на следующий день.
 GRACE = 45
+_last_sync = None
+
+def _seed_plan():
+    p = os.path.join(BASE, "plan.json")
+    if not os.path.exists(p):
+        return None
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return None
+
 
 def load_plan():
-    try: return json.load(open(PLAN, encoding="utf-8"))
-    except Exception: pass
-    seed = os.path.join(BASE, "plan.json")
+    """План живёт на томе, но версию держит репозиторий.
+
+    Если том пережил старый план (смена расписания, сдвиг слотов), а в
+    репозитории лежит более новая версия — план обновляется, иначе бот
+    публикует старую очередь постов.
+    """
+    seed = _seed_plan()
+    try:
+        cur = json.load(open(PLAN, encoding="utf-8"))
+    except Exception:
+        cur = None
+    if seed and (not cur or cur.get("_version") != seed.get("_version")):
+        try:
+            os.makedirs(os.path.dirname(PLAN), exist_ok=True)
+            json.dump(seed, open(PLAN, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            core.log("PLAN: обновлён из репозитория, версия", seed.get("_version"))
+            return seed
+        except Exception:
+            pass
+    if cur:
+        return cur
+    if seed:
+        try:
+            os.makedirs(os.path.dirname(PLAN), exist_ok=True)
+            json.dump(seed, open(PLAN, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            return seed
+        except Exception:
+            return seed
+    return {}
     if os.path.exists(seed):
         try:
             pl = json.load(open(seed, encoding="utf-8"))
@@ -78,7 +115,28 @@ def rebuild_plan(start_after=None):
     save_plan(newplan)
     return newplan
 
+def _sync_channel():
+    """Сверяем учёт публикаций с публичной лентой канала (раз в 30 минут)."""
+    global _last_sync
+    try:
+        if _last_sync is not None and (msk_now() - _last_sync) < datetime.timedelta(minutes=30):
+            return
+    except Exception:
+        pass
+    try:
+        import channelsync
+    except Exception as e:
+        core.log("CHANNEL SYNC import err:", str(e)[:120]); return
+    try:
+        channelsync.apply(core)
+    except Exception as e:
+        core.log("CHANNEL SYNC ERR:", str(e)[:200])
+    finally:
+        _last_sync = msk_now()
+
+
 def run_once(cover_map=None):
+    _sync_channel()
     s = core.load_state()
     today = msk_now().date().isoformat()
     posted_today = len([x for x in s.get("sent_posts", []) if x.get("date") == today])
@@ -138,13 +196,20 @@ def loop(cover_map=None, interval=300):
         time.sleep(interval)
 
 def plan_is_valid():
-    """Ручной план (с датой розыгрыша) не должен затираться автоперестроением."""
-    try: pl = load_plan()
-    except Exception: return False
-    if not pl: return False
-    # слот розыгрыша (пост №10) должен стоять на 2026-12-15
-    giveaway = [d for d, v in pl.items() if v.get("post_id") == 10]
-    return bool(giveaway) and giveaway[0] == "2026-12-15"
+    """План рабочий, если в нём есть слот на сегодня или позже.
+
+    Старая проверка (розыгрыш 15.12) больше не годится: пост №10 давно
+    опубликован, и проверка обнуляла живой план при каждом старте.
+    """
+    try:
+        pl = load_plan()
+    except Exception:
+        return False
+    if not pl:
+        return False
+    today = msk_now().date().isoformat()
+    return bool([d for d in pl if d >= today])
+
 
 if __name__ == "__main__":
     import cover_map as cm
