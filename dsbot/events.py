@@ -213,6 +213,32 @@ def fetch_binance_announcements(hours=36):
 
 
 # --------------------------------- 3. новости по каждому рынку Walt (RSS)
+def _parse_pubdate(pub):
+    """Дата RSS в разных форматах: 'GMT' не понимается %z, поэтому через email.utils."""
+    pub = (pub or "").strip()
+    if not pub:
+        return None
+    for fmt in ("%a, %d %b %Y %H:%M:%S %z", "%a, %d %b %Y %H:%M:%S GMT",
+                "%a, %d %b %Y %H:%M:%S", "%Y-%m-%d %H:%M:%S"):
+        try:
+            dt = datetime.datetime.strptime(pub, fmt)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=datetime.timezone.utc)
+            return dt.timestamp()
+        except Exception:
+            continue
+    try:
+        import email.utils as _eu
+        dt = _eu.parsedate_to_datetime(pub)
+        if dt is not None:
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=datetime.timezone.utc)
+            return dt.timestamp()
+    except Exception:
+        pass
+    return None
+
+
 def fetch_news(sym, query, hours=12, lang="ru"):
     hl, gl, ceid = ("ru", "RU", "RU:ru") if lang == "ru" else ("en-US", "US", "US:en")
     cutoff = time.time() - hours * 3600
@@ -229,9 +255,8 @@ def fetch_news(sym, query, hours=12, lang="ru"):
         link = (item.findtext("link") or "").strip()
         pub = item.findtext("pubDate") or ""
         src = re.sub(r"<[^>]+>", "", item.findtext("source") or "").strip()
-        try:
-            t = datetime.datetime.strptime(pub, "%a, %d %b %Y %H:%M:%S %z").timestamp()
-        except Exception:
+        t = _parse_pubdate(pub)
+        if not t:
             continue
         if t < cutoff:
             continue

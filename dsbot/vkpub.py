@@ -6,7 +6,7 @@
   VK_TOKEN    - ключ доступа сообщества (создаётся в Управление -> Работа с API)
   VK_GROUP_ID - числовой ID сообщества (положительный) или clubXXXX
 """
-import os, json, time, urllib.request, urllib.parse, urllib.error
+import os, json, time, re, urllib.request, urllib.parse, urllib.error
 
 API = "https://api.vk.com/method/"
 V = "5.199"
@@ -63,6 +63,54 @@ def check_token():
             g.get("name", "?"), g.get("screen_name", "?")), g
     return False, "Сообщество не найдено или токен не имеет к нему доступа", {}
 
+def _vk_links(s):
+    """Telegram-ссылки -> VK [|label|url]. Без регулярок: разбор по частям,
+    чтобы не споткнуться на '|' внутри текста."""
+    out = []
+    i = 0
+    while True:
+        j = s.find("[", i)
+        if j < 0:
+            out.append(s[i:])
+            break
+        out.append(s[i:j])
+        k = s.find("]", j)
+        if k < 0:
+            out.append(s[j:])
+            break
+        inner = s[j + 1:k]
+        parts = inner.split("|")
+        if len(parts) == 3:
+            kind, label, url = parts
+            if kind in ("#alias", "alias"):
+                out.append("[|" + label.strip() + "|" + url.strip() + "]")
+            else:
+                out.append(s[j:k + 1])
+        elif len(parts) == 2 and "|" in parts[0]:
+            out.append(s[j:k + 1])
+        else:
+            out.append(s[j:k + 1])
+        i = k + 1
+    return "".join(out)
+
+
+def to_vk_text(text):
+    """Telegram-разметка -> текст VK.
+    VK не понимает HTML-теги: <b>XAU</b> выводился на стене как есть.
+    Теги снимаем, ссылки Telegram приводим к формату VK [|label|url].
+    """
+    if not text:
+        return ""
+    s = text
+    # <a href="url">text</a> -> [|text|url]
+    s = re.sub(r'<a\s+href="([^"]+)"[^>]*>(.*?)</a>',
+               lambda m: "[|" + m.group(2) + "|" + m.group(1) + "]", s, flags=re.S)
+    s = _vk_links(s)
+    # снимаем прочие теги, сохраняя содержимое
+    s = re.sub(r"</?(b|i|s|u|code|pre)(\s[^>]*)?>", "", s)
+    return s
+
+
 def _upload_photos(token, paths):
     """Загрузка фото на стену. Возвращает список attachment-строк."""
     gid = _group()
@@ -94,7 +142,7 @@ def _upload_photos(token, paths):
                                "server": updata.get("server"), "hash": updata.get("hash")}, timeout=60)
             if ok2 and isinstance(res2, list) and res2:
                 pid = res2[0].get("id")
-                owner = res2[0].get("owner_id") or gid
+                owner = res2[0].get("owner_id") or (-int(gid) if str(gid).isdigit() else gid)
                 # VK ждёт вложение в формате photo<owner>_<id>, а не голый id
                 if pid is not None:
                     out.append("photo%s_%s" % (owner, pid))
@@ -112,13 +160,30 @@ def post(text, photos=None, dry_run=False):
         return False, {"error_msg": "VK_TOKEN не задан"}
     if dry_run:
         return True, {"dry_run": True, "chars": len(text or ""), "photos": len(photos or [])}
-    params = {"owner_id": -int(gid), "message": text or ""}
+    params = {"owner_id": -int(gid), "message": to_vk_text(text)}
     if photos:
         ids = _upload_photos(_token(), photos)
         if ids:
             params["attachments"] = ",".join(str(i) for i in ids)
     ok, res = _call("wall.post", params, timeout=60)
     return ok, res
+
+def edit_post(post_id, text=None, photos=None):
+    """Редактирование уже опубликованного поста на стене (без новой публикации)."""
+    gid = _group()
+    if not gid:
+        return False, {"error_msg": "VK_GROUP_ID ne zadan"}
+    if not _token():
+        return False, {"error_msg": "VK_TOKEN ne zadan"}
+    params = {"owner_id": -int(gid), "post_id": post_id}
+    if text is not None:
+        params["message"] = to_vk_text(text)
+    if photos:
+        ids = _upload_photos(_token(), photos)
+        if ids:
+            params["attachments"] = ",".join(str(i) for i in ids)
+    return _call("wall.edit", params, timeout=60)
+
 
 def stats():
     """Краткая статистика сообщества: подписчики и посты за неделю."""
