@@ -130,6 +130,7 @@ def _msk(ts):
 
 # ------------------------------------------------------- 1. OKX: листинги/делистинги
 OKX_ANN = "https://www.okx.com/api/v5/support/announcements"
+OKX_INSTR = "https://www.okx.com/api/v5/public/instruments"
 
 # заголовки, по которым понимаем тип события
 RE_LISTING = re.compile(r"(will (list|support|launch|introduce)|lists?|listings?|add(?:s|ing)? (?:the )?"
@@ -142,33 +143,43 @@ RE_PAUSE = re.compile(r"(suspends? (?:deposits?|withdrawals?)|deposit.{0,20}paus
 
 
 def fetch_okx_announcements(hours=36):
+    """Листинги OKX.
+
+    Прежний эндпоинт /api/v5/support/announcements отдаёт 404 (HTML), поэтому
+    берём официальный публичный список инструментов: у новых пар есть listTime.
+    Фильтр по времени отсекает всё, что старше окна.
+    """
     out = []
-    data = _json(OKX_ANN, timeout=20, params={"announcementType": "0"})
+    try:
+        data = _json(OKX_INSTR, timeout=25, params={"instType": "SPOT"})
+    except Exception:
+        return out
     if not data:
         return out
     cutoff = time.time() - hours * 3600
-    for group in data.get("data", []):
-        for d in group.get("details", []):
-            try:
-                t = int(d.get("pTime", 0)) / 1000
-            except Exception:
-                continue
-            if t < cutoff:
-                continue
-            title = (d.get("title") or "").strip()
-            if not title:
-                continue
-            kind = None
-            if RE_DELIST.search(title):
-                kind = "delisting"
-            elif RE_LISTING.search(title):
-                kind = "listing"
-            elif RE_PAUSE.search(title):
-                kind = "pause"
-            if not kind:
-                continue
-            out.append({"kind": kind, "title": title, "ts": t,
-                        "link": d.get("url", ""), "source": "OKX"})
+    for x in data.get("data", []) or []:
+        try:
+            t = int(x.get("listTime") or 0) / 1000
+        except Exception:
+            continue
+        if not t or t < cutoff:
+            continue
+        inst = (x.get("instId") or "").upper()
+        if not inst:
+            continue
+        base = (x.get("baseCcy") or inst.split("-")[0]).upper()
+        quote = (x.get("quoteCcy") or "").upper()
+        state = (x.get("state") or "").lower()
+        if quote not in ("USDT", "USDC", "USD"):
+            continue
+        kind = "listing"
+        if state in ("preopen", "pre-open"):
+            kind = "listing"
+        out.append({"kind": kind,
+                    "title": "OKX: листинг %s (%s)" % (inst, base),
+                    "ts": t, "sym": base,
+                    "link": "https://www.okx.com/trade-spot/%s-%s" % (base.lower(), quote.lower()),
+                    "source": "OKX"})
     return out
 
 
