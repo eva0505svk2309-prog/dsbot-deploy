@@ -326,7 +326,10 @@ def build_day_plan(date_iso, published_ids=None):
         cands = [p for p in POSTS if p["id"] not in pub and p["id"] not in used]
         if not cands:
             return None
-        cands.sort(key=lambda p: (0 if (term_first and p.get("rub") == "term") else (1 if p.get("rub") == "term" else 0), p["id"]))
+        if term_first:
+            cands.sort(key=lambda p: (0 if p.get("rub") == "term" else 1, p["id"]))
+        else:
+            cands.sort(key=lambda p: (1 if p.get("rub") == "term" else 0, p["id"]))
         pid = cands[0]["id"]
         used.add(pid)
         return pid

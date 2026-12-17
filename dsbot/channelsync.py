@@ -92,11 +92,24 @@ def apply(core):
         new.append(pid)
         if pid not in known:
             sent.append({"date": date, "post_id": pid, "msg_id": mid, "source": "channel_sync"})
+    # чистим учёт от несуществующих в posts.json id (технические записи, пробы)
+    valid = set(p["id"] for p in POSTS)
+    junk_pub = [x for x in pub if x not in valid]
+    junk_sent = [x for x in sent if x.get("post_id") not in valid]
+    if junk_pub or junk_sent:
+        pub = [x for x in pub if x in valid]
+        sent = [x for x in sent if x.get("post_id") in valid]
+        s["published_ids"] = pub
+        s["sent_posts"] = sent
+        core.save_state(s)
+        core.log("CHANNEL SYNC: вычищены несуществующие id", junk_pub, [x.get("post_id") for x in junk_sent])
+        new = new + junk_pub
     if new:
         s["published_ids"] = pub
         s["sent_posts"] = sent
         core.save_state(s)
         core.log("CHANNEL SYNC: восстановлены публикации", new)
+    core.log("CHANNEL SYNC: в ленте найдено", len(found), "| в учёте", len(pub))
     return new
 
 
