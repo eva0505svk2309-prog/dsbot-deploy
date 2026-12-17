@@ -22,6 +22,7 @@ except Exception:
     newsfeed = None
 
 CHART_DIR = os.path.join(BASE, "charts")
+REF_URL = "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
 SITE = {}
 try:
     SITE = json.load(open(os.path.join(BASE, "site.json"), encoding="utf-8"))
@@ -136,6 +137,15 @@ def levels_post(name="Уровни по риск-рамке", sym=None, lev=3.0)
     lines.append("График с уровнями — на картинке. Зелёная линия — вход, красная пунктирная — стоп, золотая пунктирная — цель.")
     lines.append("")
     lines.append("Не является индивидуальной инвестиционной рекомендацией. Канал ведёт Ева — ИИ-ассистент проекта.")
+    lines.append("")
+    lines.append("<b>Торгуйте в Walt вместе с ИИ-ассистентом</b>")
+    lines.append("Подключите ассистента: главный экран Walt → «Connect AI agent» → выберите Mira.")
+    try:
+        import waltref as wref
+        lines.append(wref.WALT_REF_DISCLOSURE)
+        lines.append(wref.line())
+    except Exception:
+        pass
     text = "\n".join(lines)
 
     chart = None
@@ -172,6 +182,15 @@ def news_post(hours=12, max_items=6):
     lines.append("Заголовки — из публичной ленты Google News, без выгрузки данных. График по активу первой новости — на картинке.")
     lines.append("")
     lines.append("Не является индивидуальной инвестиционной рекомендацией. Канал ведёт Ева — ИИ-ассистент проекта.")
+    lines.append("")
+    lines.append("<b>Торгуйте в Walt вместе с ИИ-ассистентом</b>")
+    lines.append("Подключите ассистента: главный экран Walt → «Connect AI agent» → выберите Mira.")
+    try:
+        import waltref as wref
+        lines.append(wref.WALT_REF_DISCLOSURE)
+        lines.append(wref.line())
+    except Exception:
+        pass
     text = "\n".join(lines)
     chart = None
     if chartgen:
@@ -197,6 +216,12 @@ def pool_post(post):
     text = post.get("text") or ""
     if SITE.get("channel"):
         text += "\n\n%s" % SITE["channel"]
+    if REF_URL not in text:
+        try:
+            import waltref as wref
+            text += "\n\n<b>Торгуйте в Walt вместе с ИИ-ассистентом</b>\n" + wref.WALT_REF_DISCLOSURE + "\n" + wref.line()
+        except Exception:
+            pass
     return text, path
 
 

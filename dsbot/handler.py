@@ -8,6 +8,7 @@ LANDING_URL = "https://domstareishin.ru"
 import os, json, datetime, datetime, urllib.request, urllib.parse, sys
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
 import core, guard, giveaway, sim, paywall
+import waltref as wref
 
 CFG = core.CFG
 LEGAL = core.LEGAL
@@ -157,7 +158,7 @@ def t_rules():
 def t_start(uid, param):
     if param == "sim":
         from runner import send as _send
-        _send(uid, "<b>Тренажёр «Дом старейшин»</b>\n\nВиртуальные 100 000 баллов, реальные котировки, лонг/шорт, плечо до 5x. После закрытия — разбор сделки.\n\nОткройте кнопкой ниже.", buttons=[{"text": "🎮 Открыть тренажёр", "web_app": {"url": MINIAPP_URL}}])
+        _send(uid, "<b>Тренажёр «Дом старейшин»</b>\n\nВиртуальные 100 000 баллов, реальные котировки, лонг/шорт, плечо до 5x. После закрытия — разбор сделки.\n\nОткрыть тренажёр кнопкой ниже.", buttons=[{"text": "🎮 Открыть тренажёр", "web_app": {"url": MINIAPP_URL}}, wref.button()])
         return ""
     if param and param.startswith("sim_"):
         # разбор сделки из Mini App: sim_SYM_RESULT(напр. sim_BTC_-12.34)
@@ -199,7 +200,11 @@ def t_start(uid, param):
             "и о дисциплине в трейдинге.\n\n"
             "Здесь: разборы вместо новостей, воспроизводимые примеры, риск-менеджмент без сигналов.\n\n"
             "Команды: /tools /aff /stats /money /rules /buy /club /promo /sim\n\n"
-            "Канал: @dom_stareishin")
+            "Канал: @dom_stareishin\n\n"
+            "<b>Торгуйте в Walt вместе с ИИ-ассистентом</b>\n"
+            "Подключите ассистента: главный экран Walt → «Connect AI agent» → выберите Mira.\n"
+            + wref.WALT_REF_DISCLOSURE + "\n"
+            + wref.line())
 
 def t_stats(uid):
     s = core.load_state()
@@ -224,6 +229,9 @@ def t_tools(uid):
             "• Разбор сделки: где ошибся, почему проиграл, правильно ли подобрал плечо\n"
             "• Чек-лист риск-менеджмента: 12 пунктов перед каждой сделкой\n"
             "• Журнал решений: вход, стоп, цель и обоснование по каждой сделке\n\n"
+            + "\n\n<b>Торгуйте в Walt вместе с ассистентом</b>\n"
+            + wref.WALT_REF_DISCLOSURE + "\n"
+            + wref.line() + "\n\n"
             + LEGAL["ai_disclosure"])
 
 def t_buy(uid):

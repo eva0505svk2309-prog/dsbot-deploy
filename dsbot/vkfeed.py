@@ -69,6 +69,17 @@ def _footer():
     return ("\n\n" + LEGAL.get("disclaimer_short", "") + "\n" + LEGAL.get("ai_disclosure", ""))
 
 
+def _walt_footer():
+    """Подвал ВК-постов: рефералка Walt + раскрытие партнёрской ссылки."""
+    try:
+        import waltref as wref
+    except Exception:
+        return ""
+    return ("\n\n<b>Торгуйте в Walt вместе с ИИ-ассистентом</b>\n"
+            "Подключите ассистента: главный экран Walt → «Connect AI agent» → выберите Mira.\n"
+            + wref.WALT_REF_DISCLOSURE + "\n" + wref.line())
+
+
 def _tracked_symbols():
     out = []
     for t in TRACKER.get("tracked", []):
@@ -138,7 +149,7 @@ def build_market_post(sym, title=None):
             _fmt_price(take) if take else "\u2014"))
     lines.append("")
     lines.append("Учебный разбор. Никто не может предсказать, куда пойдёт цена дальше.")
-    text = "\n".join(lines) + _footer()
+    text = "\n".join(lines) + _footer() + _walt_footer()
     chart = None
     try:
         chart = chartgen.review_chart(sym, entry=entry, stop=stop, target=take,
@@ -172,7 +183,7 @@ def build_brief_post():
         return None, None
     lines.append("")
     lines.append("Направление по каждому имени \u2014 в трекере проекта.")
-    text = "\n".join(lines) + _footer()
+    text = "\n".join(lines) + _footer() + _walt_footer()
     # график к сводке: актив с наибольшим дневным движением
     chart = None
     try:
@@ -248,7 +259,7 @@ def build_closed_post():
         lines.append(tr["note"])
     lines.append("")
     lines.append("Учебный разбор. Никто не может предсказать, куда пойдёт цена дальше.")
-    text = "\n".join(lines) + _footer()
+    text = "\n".join(lines) + _footer() + _walt_footer()
     chart = None
     try:
         chart = chartgen.review_chart(sym, entry=tr.get("entry"), stop=tr.get("stop"),
