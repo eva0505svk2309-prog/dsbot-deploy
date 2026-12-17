@@ -54,7 +54,7 @@ POSTS_BY_ID = {p["id"]: p for p in POSTS}
 # слоты публикации в сутки (МСК). 8 постов.
 SLOTS = ["09:00", "10:45", "12:15", "13:45", "15:30", "17:15", "19:00", "20:45"]
 # порядок типов контента по слотам
-PATTERN = ["post", "news", "market", "closed", "news", "market", "brief", "market"]
+PATTERN = ["post", "news", "market", "closed", "post", "news", "market", "brief"]
 
 
 def _msk_now():
@@ -304,9 +304,14 @@ def build_news_post(hours=12, max_items=5):
 
 
 def next_post_id(published_ids):
-    """Следующий неопубликованный пост из posts.json."""
+    """Следующий неопубликованный пост из posts.json.
+
+    Приоритет: рубрика «Разбор терминов» идёт первой, затем остальные посты.
+    """
     done = set(published_ids or [])
-    for p in sorted(POSTS, key=lambda x: x["id"]):
+    def prio(p):
+        return (0 if p.get("rub") == "term" else 1, p["id"])
+    for p in sorted(sorted(POSTS, key=lambda x: x["id"]), key=prio):
         if p["id"] not in done:
             return p["id"]
     return None
@@ -316,17 +321,27 @@ def build_day_plan(date_iso, published_ids=None):
     """План постов на день: список слотов с типом контента."""
     pub = set(published_ids or [])
     slots = []
-    next_id = next_post_id(pub)
+    used = set()
+    def pick(term_first):
+        cands = [p for p in POSTS if p["id"] not in pub and p["id"] not in used]
+        if not cands:
+            return None
+        cands.sort(key=lambda p: (0 if (term_first and p.get("rub") == "term") else (1 if p.get("rub") == "term" else 0), p["id"]))
+        pid = cands[0]["id"]
+        used.add(pid)
+        return pid
+    post_no = 0
     for i, t in enumerate(SLOTS):
         kind = PATTERN[i % len(PATTERN)]
         slot = {"time": SLOTS[i], "kind": kind}
         if kind == "post":
-            if next_id is None:
-                kind = "news"
+            # первый «post»-слот дня — рубрика «Разбор терминов», второй — остальные посты
+            pid = pick(term_first=(post_no == 0))
+            post_no += 1
+            if pid is None:
                 slot["kind"] = "news"
             else:
-                slot["post_id"] = next_id
-                next_id = next_post_id(pub | {next_id})
+                slot["post_id"] = pid
         slots.append(slot)
     return slots
 

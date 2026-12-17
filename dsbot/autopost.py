@@ -98,20 +98,42 @@ def slot_time_for(d):
 
 def rebuild_plan(start_after=None):
     """Пересобрать план из ещё не опубликованных постов.
-    Слоты: Пн–Пт 09:00, Сб–Вс 11:00 (Europe/Moscow)."""
+
+    Порядок приоритетов: сперва рубрика «Разбор терминов», затем остальные посты.
+    Если пост из плана уже опубликован, он заменяется следующим неопубликованным
+    в том же приоритете — рубрика не разрывается на другие рубрики.
+    """
     s = core.load_state()
     done = set(s.get("published_ids", []))
-    pending = [p["id"] for p in sorted(POSTS, key=lambda x: x["id"]) if p["id"] not in done]
     plan = load_plan()
     base = start_after or msk_now().date()
-    keep = {d: v for d, v in plan.items() if d > base.isoformat()}
-    slots = sorted(keep.keys())
-    ids = list(pending)
+    slots = sorted([d for d in plan.keys() if not d.startswith("_") and d > base.isoformat()])
+
+    def prio(pid):
+        p = next((x for x in POSTS if x["id"] == pid), None)
+        if not p:
+            return (2, pid)
+        return (0 if p.get("rub") == "term" else 1, pid)
+
+    pending = [p["id"] for p in sorted(POSTS, key=lambda z: z["id"]) if p["id"] not in done]
+    pending.sort(key=prio)
+    used = set()
     newplan = {}
-    for i, d in enumerate(slots):
-        if i < len(ids):
-            newplan[d] = {"time": slot_time_for(datetime.date.fromisoformat(d)),
-                          "post_id": ids[i]}
+    for d in slots:
+        old = plan.get(d) or {}
+        pid = old.get("post_id")
+        if pid is not None and pid not in done and pid not in used:
+            newplan[d] = {"time": slot_time_for(datetime.date.fromisoformat(d)), "post_id": pid}
+            used.add(pid)
+        else:
+            nxt = next((x for x in pending if x not in used), None)
+            if nxt is None:
+                continue
+            newplan[d] = {"time": slot_time_for(datetime.date.fromisoformat(d)), "post_id": nxt}
+            used.add(nxt)
+    for k, v in plan.items():
+        if k.startswith("_"):
+            newplan[k] = v
     save_plan(newplan)
     return newplan
 
