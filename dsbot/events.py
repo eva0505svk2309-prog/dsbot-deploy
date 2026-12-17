@@ -189,7 +189,12 @@ def fetch_binance_announcements(hours=36):
                 t = int(t)
             except Exception:
                 t = 0
-            if not t or t < cutoff:
+            if not t:
+                continue
+            # releaseDate приходит в миллисекундах — приводим к секундам один раз
+            if t > 10 ** 11:
+                t = t / 1000.0
+            if t < cutoff:
                 continue
             title = (art.get("title") or "").strip()
             if not title:
@@ -200,7 +205,7 @@ def fetch_binance_announcements(hours=36):
             elif re.search(r"will list|new listing|listing|launch", title, re.I):
                 kind = "listing"
             if kind:
-                out.append({"kind": kind, "title": title, "ts": t / 1000,
+                out.append({"kind": kind, "title": title, "ts": t,
                             "link": art.get("code", "") and
                             "https://www.binance.com/en/support/announcement/" + art["code"],
                             "source": "Binance"})
