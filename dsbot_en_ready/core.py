@@ -199,3 +199,6 @@ def send_stars_invoice(chat_id, amount=None, title=None, description=None, paylo
     return tg("sendInvoice", chat_id=chat_id, title=title[:32], description=description[:255],
               payload=str(payload)[:128], provider_token="", currency="XTR",
               prices=json.dumps([{"label": "Поддержка канала", "amount": amount}]))
+
+
+

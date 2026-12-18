@@ -1,0 +1,32 @@
+{
+ "203323": {
+  "grants": "Access to the closed group of the project (owner's personal code)",
+  "total": 1,
+  "used": [],
+  "note": "owner's code"
+ },
+ "777122026": {
+  "grants": "Access to the closed group of the project (1 month)",
+  "total": 1,
+  "used": [],
+  "note": "1 month"
+ },
+ "2033230123": {
+  "grants": "Access to the closed group of the project (lifetime)",
+  "total": 2,
+  "used": [],
+  "note": "two lifetime passes"
+ },
+ "DOMSTAR": {
+  "grants": "Access to the closed group of the project (1 month)",
+  "total": 10,
+  "used": [],
+  "note": "giveaway prize, 10 winners"
+ },
+ "PARTNER-TBYGL": {
+  "grants": "Access to the closed group of the project (1 month) via the partner programme",
+  "total": 20,
+  "used": [],
+  "note": "partner code"
+ }
+}

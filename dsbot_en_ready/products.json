@@ -1,0 +1,16 @@
+{
+ "checklist_risk": {
+  "title": "Risk-management checklist (PDF)",
+  "desc": "12 points: risk calculation, leverage, stop, trade journal, common mistakes",
+  "command": "/buy",
+  "price": "250 Stars",
+  "active": true
+ },
+ "simulator": {
+  "title": "Simulator with a trade review",
+  "desc": "Real quotes, virtual balance, long/short, review after the trade",
+  "command": "/club",
+  "price": "in the closed group",
+  "active": true
+ }
+}
