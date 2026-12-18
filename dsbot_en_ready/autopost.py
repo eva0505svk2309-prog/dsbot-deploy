@@ -87,15 +87,14 @@ def next_post(cover_map=None):
             return p
     return None
 
-def mark_published(pid, msg_id):
-    s = core.load_state()
-    s.setdefault("published_ids", []).append(pid)
-    s.setdefault("sent_posts", []).append({
-        "date": msk_now().date().isoformat(),
-        "time": msk_now().strftime("%H:%M"),
-        "msg_id": msg_id, "post_id": pid})
-    core.save_state(s)
-
+def _mark_published(pid, msg_id):
+    """Отметка публикации — транзакционно, вместе с дневным счётчиком."""
+    def mutator(st):
+        # sent_posts уже дописан самой публикацией (core.publish) —
+        # здесь только отметка published_ids, чтобы не задваивать счётчик.
+        if pid not in set(st.get("published_ids", [])):
+            st.setdefault("published_ids", []).append(pid)
+    core.update_state(mutator)
 def run_once(cover_map=None):
     s = core.load_state()
     today = msk_now().date().isoformat()
@@ -131,10 +130,22 @@ def run_once(cover_map=None):
     if cover_map:
         c = cover_map.get(p.get("cover"))
         if c and os.path.exists(c): photo = c
-    r = core.publish(p["text"], photo=photo, buttons=p.get("buttons"))
+    # Публикация и отметка published_ids/sent_posts — под одной блокировкой:
+    # второй процесс не сможет опубликовать тот же пост дважды.
+    def _pub():
+        return core.publish(p["text"], photo=photo, buttons=p.get("buttons"))
+
+    res = core.publish_once(p["id"], _pub)
+    if res.get("skipped"):
+        core.log("SKIP: post", p["id"], "already published (race)"); return None
+    r = res.get("result") or {"ok": False}
     if r.get("ok"):
-        mark_published(p["id"], r["result"]["message_id"])
-        return r
+        try:
+            msg_id = (r.get("result") or {}).get("message_id")
+        except Exception:
+            msg_id = None
+        _mark_published(p["id"], msg_id)
+        core.log("OK: published post", p["id"])
     return r
 
 def loop(cover_map=None, interval=300):

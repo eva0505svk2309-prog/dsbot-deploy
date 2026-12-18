@@ -109,6 +109,9 @@ def save_state(s):
         os.fsync(f.fileno())
     os.replace(tmp, STATE_PATH)
 
+_STATE_LOCK_DEPTH = 0
+
+
 def update_state(mutator):
     """Транзакционное изменение состояния.
 
@@ -130,11 +133,20 @@ def update_state(mutator):
     with open(lock_path, "a+", encoding="utf-8") as lf:
         if fcntl:
             fcntl.flock(lf, fcntl.LOCK_EX)
+        global _STATE_LOCK_DEPTH
+        if _STATE_LOCK_DEPTH:
+            # уже держим блокировку — вложенный вызов выполняем без flock
+            s = load_state()
+            mutator(s)
+            save_state(s)
+            return s
+        _STATE_LOCK_DEPTH += 1
         try:
             s = load_state()
             mutator(s)
             save_state(s)
         finally:
+            _STATE_LOCK_DEPTH -= 1
             if fcntl:
                 fcntl.flock(lf, fcntl.LOCK_UN)
     return s
@@ -143,22 +155,26 @@ def update_state(mutator):
 def publish_once(post_id, publish_fn):
     """Публикует пост ровно один раз.
 
-    Проверка published_ids и его запись happen под одной блокировкой,
-    поэтому два процесса не опубликуют один пост дважды.
+    Проверка published_ids и его запись идут под одной блокировкой,
+    поэтому два процесса не опубликуют один пост дважды. После публикации
+    состояние перечитывается с диска: публикация сама дописывает
+    sent_posts, и эти записи не должны потеряться.
     """
     result = {"ok": False, "skipped": False, "reason": ""}
 
     def mutator(st):
-        done = set(st.get("published_ids", []))
-        if post_id in done:
+        if post_id in set(st.get("published_ids", [])):
             result["skipped"] = True
             result["reason"] = "уже опубликован"
             return
-        # слот занят — публикуем и сразу фиксируем
         r = publish_fn()
         result["result"] = r
         if r.get("ok"):
-            st.setdefault("published_ids", []).append(post_id)
+            # перечитываем: публикация дописала sent_posts
+            fresh = load_state()
+            if post_id not in set(fresh.get("published_ids", [])):
+                fresh.setdefault("published_ids", []).append(post_id)
+            save_state(fresh)
             result["ok"] = True
 
     update_state(mutator)
@@ -236,12 +252,7 @@ def publish(text, photo=None, action="autopost", buttons=None):
         if not r2.get("ok"):
             log("PUBLISH TAIL FAILED:", r2.get("description"))
     if r.get("ok"):
-        s = load_state()
-        s.setdefault("sent_posts",[]).append({
-            "date": msk_now().date().isoformat(),
-            "time": msk_now().strftime("%H:%M"),
-            "msg_id": r["result"]["message_id"]})
-        save_state(s)
+        append_sent_post(r["result"]["message_id"])
         log("PUBLISHED:", r["result"]["message_id"])
     else:
         log("PUBLISH FAILED:", r.get("description"))
@@ -340,3 +351,21 @@ def video_for_post(post_id):
     if p and os.path.exists(p):
         return p
     return None
+
+def append_sent_post(msg_id, post_id=None):
+    """Дописывает запись о публикации в журнал отправок.
+
+    Если блокировка уже держится (мы внутри publish_once), пишем напрямую —
+    иначе получим вложенный flock и deadlock.
+    """
+    def mutator(s):
+        s.setdefault("sent_posts", []).append({
+            "date": msk_now().date().isoformat(),
+            "time": msk_now().strftime("%H:%M"),
+            "msg_id": msg_id, "post_id": post_id})
+    if _STATE_LOCK_DEPTH:
+        s = load_state()
+        mutator(s)
+        save_state(s)
+        return s
+    return update_state(mutator)

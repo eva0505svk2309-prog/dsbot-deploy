@@ -191,21 +191,21 @@ def run_once(cover_map=None):
         c = cover_map.get(p.get("cover"))
         if c and os.path.exists(c):
             photo = c
-    # Видео-пост: если к посту привязан видеофайл — публикуем видео (обложка не идёт).
+    # Публикация и отметка published_ids/sent_posts — под одной блокировкой:
+    # второй процесс не сможет опубликовать тот же пост дважды.
     vpath = core.video_for_post(p["id"])
-    if vpath:
-        r = core.publish_video(vpath, p["text"], buttons=p.get("buttons"))
-        if r.get("ok"):
-            st = core.load_state()
-            st.setdefault("published_ids", []).append(p["id"])
-            core.save_state(st)
-        return r
-    r = core.publish(p["text"], photo=photo, buttons=p.get("buttons"))
+
+    def _pub():
+        if vpath:
+            return core.publish_video(vpath, p["text"], buttons=p.get("buttons"))
+        return core.publish(p["text"], photo=photo, buttons=p.get("buttons"))
+
+    res = core.publish_once(p["id"], _pub)
+    if res.get("skipped"):
+        core.log("SKIP: пост", p["id"], "уже опубликован (гонка)"); return None
+    r = res.get("result") or {"ok": False}
     if r.get("ok"):
-        st = core.load_state()
-        st.setdefault("published_ids", []).append(p["id"])
-        core.save_state(st)
-        return r
+        core.log("OK: опубликован пост", p["id"])
     return r
 
 def loop(cover_map=None, interval=300):
