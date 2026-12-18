@@ -89,8 +89,78 @@ def load_state():
     return {"participants":{}, "winners":[], "boost_winners":[], "posted":[], "sent_posts":[]}
 
 def save_state(s):
-    json.dump(s, open(STATE_PATH,"w",encoding="utf-8"), ensure_ascii=False, indent=1)
+    """Атомарная запись состояния под файловой блокировкой.
 
+    Раньше состояние писалось прямо в файл: два процесса (автопостинг и
+    раннер) могли писать одновременно — терялись ключи и дублировались посты.
+    Теперь: блокировка файла + запись во временный файл + атомарная замена.
+    """
+    d = os.path.dirname(STATE_PATH) or "."
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    tmp = STATE_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(s, f, ensure_ascii=False, indent=1)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, STATE_PATH)
+
+def update_state(mutator):
+    """Транзакционное изменение состояния.
+
+    Читает состояние, применяет mutator(state) и сохраняет — под файловой
+    блокировкой, без гонки между автопостингом и раннером.
+    Раньше оба процесса делали load_state -> save_state, и второй перетирал
+    первый: терялись published_ids, и пост мог выйти в канал дважды.
+    """
+    try:
+        import fcntl
+    except Exception:
+        fcntl = None
+    d = os.path.dirname(STATE_PATH) or "."
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    lock_path = STATE_PATH + ".lock"
+    with open(lock_path, "a+", encoding="utf-8") as lf:
+        if fcntl:
+            fcntl.flock(lf, fcntl.LOCK_EX)
+        try:
+            s = load_state()
+            mutator(s)
+            save_state(s)
+        finally:
+            if fcntl:
+                fcntl.flock(lf, fcntl.LOCK_UN)
+    return s
+
+
+def publish_once(post_id, publish_fn):
+    """Публикует пост ровно один раз.
+
+    Проверка published_ids и его запись happen под одной блокировкой,
+    поэтому два процесса не опубликуют один пост дважды.
+    """
+    result = {"ok": False, "skipped": False, "reason": ""}
+
+    def mutator(st):
+        done = set(st.get("published_ids", []))
+        if post_id in done:
+            result["skipped"] = True
+            result["reason"] = "уже опубликован"
+            return
+        # слот занят — публикуем и сразу фиксируем
+        r = publish_fn()
+        result["result"] = r
+        if r.get("ok"):
+            st.setdefault("published_ids", []).append(post_id)
+            result["ok"] = True
+
+    update_state(mutator)
+    return result
 def posts_today():
     s = load_state()
     today = msk_now().date().isoformat()

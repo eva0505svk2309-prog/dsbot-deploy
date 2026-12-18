@@ -72,61 +72,67 @@ def grant(uid, tariff_id, hours=None):
     if not t:
         return None
     hours = hours or t["hours"]
-    until = _now() + datetime.timedelta(hours=hours)
-    s = core.load_state()
-    room = s.setdefault("room", {})
-    old = room.get(str(uid)) or {}
-    # продление: если доступ ещё живой — добавляем срок, иначе — от текущего момента
-    base = _now()
-    if old.get("until"):
-        try:
-            ob = datetime.datetime.fromisoformat(old["until"])
-            if ob > base:
-                base = ob
-        except Exception:
-            pass
-    until = base + datetime.timedelta(hours=hours)
-    rec = {"tariff": tariff_id, "stars": t["stars"], "until": until.isoformat(),
-           "granted_at": _now().isoformat(), "granted": True}
-    room[str(uid)] = rec
-    # доступ в закрытую группу — тем же ключом, что ждёт /joinclub
-    club = s.setdefault("club", {})
-    club[str(uid)] = ("room:Access to the project's private group: tariff \u201c%s\u201d" % t["title"])
-    s.setdefault("room_revenue", {"total": 0, "count": 0})
-    s["room_revenue"]["total"] = int(s["room_revenue"].get("total", 0)) + t["stars"]
-    s["room_revenue"]["count"] = int(s["room_revenue"].get("count", 0)) + 1
-    core.save_state(s)
-    core.log("ROOM GRANT:", uid, tariff_id, "until", rec["until"])
-    return rec
+    rec = {}
 
+    def mutator(st):
+        room = st.setdefault("room", {})
+        old = room.get(str(uid)) or {}
+        # продление: если доступ ещё живой — добавляем срок, иначе — от текущего момента
+        base = _now()
+        if old.get("until"):
+            try:
+                ob = datetime.datetime.fromisoformat(old["until"])
+                if ob > base:
+                    base = ob
+            except Exception:
+                pass
+        until = base + datetime.timedelta(hours=hours)
+        rec.update({"tariff": tariff_id, "stars": t["stars"], "until": until.isoformat(),
+                    "granted_at": _now().isoformat(), "granted": True})
+        room[str(uid)] = rec
+        # доступ в закрытую группу — тем же ключом, что ждёт /joinclub
+        club = st.setdefault("club", {})
+        # помечаем, что запись выдана оплатой комнаты (чтобы revoke мог её снять)
+        club[str(uid)] = ("room:Доступ в закрытую группу проекта: тариф «%s»" % t["title"])
+        st.setdefault("room_revenue", {"total": 0, "count": 0})
+        st["room_revenue"]["total"] = int(st["room_revenue"].get("total", 0)) + t["stars"]
+        st["room_revenue"]["count"] = int(st["room_revenue"].get("count", 0)) + 1
+
+    # транзакционно: без блокировки два параллельных платежа теряли друг друга
+    core.update_state(mutator)
+    core.log("ROOM GRANT:", uid, tariff_id, "until", rec.get("until"))
+    return rec
 def revoke_expired():
     """Снимает истёкший доступ. Вызывается фоновым циклом."""
-    s = core.load_state()
-    room = s.get("room", {})
     changed = False
-    for uid, rec in list(room.items()):
-        until = rec.get("until")
-        if not until:
-            continue
-        try:
-            if _now() > datetime.datetime.fromisoformat(until):
-                rec["granted"] = False
-                rec["revoked_at"] = _now().isoformat()
-                changed = True
-        except Exception:
-            continue
-    if changed:
-        # drop the club entry too, when it came from a paid tariff
-        club = s.get("club", {})
+
+    def mutator(st):
+        nonlocal changed
+        room = st.get("room", {})
         for uid, rec in list(room.items()):
-            if rec.get("granted") is False:
-                val = club.get(str(uid))
-                if isinstance(val, str) and val.startswith("room:"):
-                    club.pop(str(uid), None)
-        core.save_state(s)
+            until = rec.get("until")
+            if not until:
+                continue
+            try:
+                if _now() > datetime.datetime.fromisoformat(until):
+                    rec["granted"] = False
+                    rec["revoked_at"] = _now().isoformat()
+                    changed = True
+            except Exception:
+                continue
+        if changed:
+            # снимаем и запись в club, если её выдал оплаченный тариф
+            club = st.get("club", {})
+            for uid, rec in list(room.items()):
+                if rec.get("granted") is False:
+                    val = club.get(str(uid))
+                    if isinstance(val, str) and val.startswith("room:"):
+                        club.pop(str(uid), None)
+
+    core.update_state(mutator)
+    if changed:
         core.log("ROOM: истёкшие доступы сняты")
     return changed
-
 def status_text(uid, lang="en"):
     rec = access(uid)
     if lang == "en":
