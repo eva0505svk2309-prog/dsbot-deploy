@@ -1,4 +1,4 @@
-"""Railway-тоchka vхода dlya bota «Дом старейшин».
+"""Railway-tochka vhoda dlya bota «Дом старейшин».
 
 Zapuskayet dva protsessa v odnom konteynere:
   * avtoposting (publikatsiya postov v svoj kanal);
@@ -55,6 +55,8 @@ def _events():
 
 
 def main():
+    th = threading.Thread(target=_http_server, daemon=True)
+    th.start()
     core.log("Railway: start, BASE =", BASE)
     t = threading.Thread(target=_autopost, daemon=True)
     t.start()
@@ -63,6 +65,65 @@ def main():
     tv = threading.Thread(target=_vkautopost, daemon=True)
     tv.start()
     runner.main()
+
+
+# ---------------- HTTP: health-check + webhook ----------------
+import http.server, socketserver, urllib.request, urllib.parse, json as _json
+
+
+def _make_handler():
+    import runner as _runner
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def _send(self, code, body=b"", ctype="application/json"):
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except Exception:
+                pass
+
+        def do_GET(self):
+            if self.path.rstrip("/") in ("/health", ""):
+                self._send(200, _json.dumps({"ok": True, "bot": "dom_stareishin"}).encode())
+            else:
+                self._send(404, b'{"ok": false}')
+
+        def do_POST(self):
+            path = self.path.split("?")[0].rstrip("/")
+            if not path.startswith("/webhook"):
+                self._send(404, b'{"ok": false}')
+                return
+            n = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(n) if n else b""
+            try:
+                upd = _json.loads(raw.decode())
+            except Exception:
+                self._send(400, b'{"ok": false}')
+                return
+            try:
+                _runner.handle_update(upd)
+            except Exception as e:
+                core.log("ERR webhook:", e)
+            self._send(200, b'{"ok": true}')
+
+        def log_message(self, *a):
+            pass
+
+    return H
+
+
+def _http_server():
+    port = int(os.environ.get("PORT") or 8080)
+    try:
+        srv = socketserver.ThreadingTCPServer(("0.0.0.0", port), _make_handler())
+        srv.daemon_threads = True
+        core.log("HTTP: health/webhook on :%d" % port)
+        srv.serve_forever()
+    except Exception as e:
+        core.log("ERR http server:", e)
 
 
 if __name__ == "__main__":
