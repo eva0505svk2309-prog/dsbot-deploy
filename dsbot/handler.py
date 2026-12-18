@@ -156,6 +156,14 @@ def t_rules():
             + LEGAL["disclaimer_short"])
 
 def t_start(uid, param):
+    if param == "support":
+        r = core.send_stars_invoice(uid, amount=25,
+            title="Поддержка канала",
+            description="Поддержать «Дом старейшин»: все материалы бесплатны, ваша помощь оплачивает разборы и инструменты.",
+            payload="support_ru")
+        if r.get("ok"):
+            return "<b>Счёт на поддержку отправлен.</b>\n\n25 Stars — оплата идёт прямо проекту. Спасибо!"
+        return "Не удалось открыть счёт. Попробуйте позже или напишите /paysupport."
     if param == "sim":
         from runner import send as _send
         _send(uid, "<b>Тренажёр «Дом старейшин»</b>\n\nВиртуальные 100 000 баллов, реальные котировки, лонг/шорт, плечо до 5x. После закрытия — разбор сделки.\n\nОткрыть тренажёр кнопкой ниже.", buttons=[{"text": "🎮 Открыть тренажёр", "web_app": {"url": MINIAPP_URL}}, wref.button()])
@@ -322,13 +330,19 @@ def handle_callback(uid, data):
                     + LEGAL["disclaimer_short"])
         return "Вы уже участвуете. Билетов: " + str(r.get("tickets", 1)) + "."
     if data == "support":
-        r = core.send_stars_invoice(uid, amount=25,
-            title="Поддержка канала",
-            description="Поддержать «Дом старейшин»: все материалы бесплатны, ваша помощь оплачивает разборы и инструменты.",
-            payload="support_ru")
-        if r.get("ok"):
-            return "Счёт на поддержку отправлен. Спасибо!"
-        return "Не удалось открыть счёт. Попробуйте позже."
+        # Бот не может написать человеку первым, пока тот его не запустил.
+        # Поэтому отдаём кнопку-ссылку в личку: там /start=support выставит счёт.
+        try:
+            from runner import send as _send
+            _send(uid, "<b>Поддержать «Дом старейшин»</b>\n\n"
+                       "Нажмите кнопку ниже — откроется счёт на 25 Stars. "
+                       "Все материалы проекта бесплатны, ваша помощь оплачивает "
+                       "разборы сделок и инструменты.",
+                   buttons=[{"text": "⭐ Поддержать — 25 Stars",
+                             "url": "https://t.me/dom_stareishin_ai?start=support"}])
+        except Exception as e:
+            core.log("ERR support link:", e)
+        return None
     if data == "prizes":
         return giveaway.prize_text()
     if data.startswith("room_buy:"):

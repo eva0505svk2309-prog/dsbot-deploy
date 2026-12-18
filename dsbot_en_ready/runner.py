@@ -55,6 +55,9 @@ def handle_update(u):
             if out:
                 answer(cq["id"], out[:180])
                 send(uid, out)
+            else:
+                # кнопка могла уже отправить своё сообщение — снимаем ожидание
+                answer(cq["id"])
             return
         m = u.get("message") or u.get("edited_message")
         if not m:

@@ -49,6 +49,14 @@ def rules_url():
     return site().get("rules") or site().get("url", "")
 
 def t_start(uid, param):
+    if param == "support":
+        r = core.send_stars_invoice(uid, amount=25,
+            title="Support the channel",
+            description="Support the Elders' House: all materials are free, your help pays for the post-mortems and tools.",
+            payload="support_en")
+        if r.get("ok"):
+            return "<b>The support invoice is on its way.</b>\n\n25 Stars go straight to the project. Thank you!"
+        return "Could not open the invoice. Please try again later or write /paysupport."
     if param == "sim":
         from runner import send as _send
         _send(uid, "<b>The simulator — Elders' House</b>\n\nVirtual 100,000 points, real quotes, long/short, leverage up to 5x. A review after every closed trade.\n\nOpen it with the button below.", buttons=[{"text": "🎮 Open simulator", "web_app": {"url": MINIAPP_URL}}])
@@ -287,13 +295,19 @@ def handle_callback(uid, data):
                     + LEGAL["disclaimer_short"])
         return "You are already taking part. Tickets: " + str(r.get("tickets", 1)) + "."
     if data == "support":
-        r = core.send_stars_invoice(uid, amount=25,
-            title="Support the channel",
-            description="Support the Elders' House: all materials are free, your help pays for the post-mortems and tools.",
-            payload="support_en")
-        if r.get("ok"):
-            return "The support invoice is on its way. Thank you!"
-        return "Could not open the invoice. Please try again later."
+        # A bot cannot message someone who has not started it yet, so send a
+        # link button: /start=support in private opens the invoice.
+        try:
+            from runner import send as _send
+            _send(uid, "<b>Support the Elders' House</b>\n\n"
+                       "Tap the button below to open a 25 Stars invoice. "
+                       "All project materials are free — your support pays for "
+                       "the post-mortems and the tools.",
+                   buttons=[{"text": "⭐ Support — 25 Stars",
+                             "url": "https://t.me/dom_stareishin_en_ai?start=support"}])
+        except Exception as e:
+            core.log("ERR support link:", e)
+        return None
     if data.startswith("room_buy:"):
         tid = data.split(":", 1)[1]
         t = paywall.tariff_by_id(tid)
