@@ -5,6 +5,7 @@ import secrets
 import os, json, datetime, secrets, sys
 MINIAPP_URL = "https://domstareishin.ru/ds-sim-en/"
 GLOSSARY_URL = "https://domstareishin.ru/dom-stareishin-glossary-en/"
+LANDING_URL = "https://domstareishin.ru"
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
 import core, guard, giveaway, paywall
 
