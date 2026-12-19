@@ -1,21 +1,21 @@
 # -*- coding: utf-8 -*-
-"""Pravka zagruzki fotografij v VK dlya soobščestva «Дом старейшин».
+"""Diagnostika vkladov v VK + ispravlenie zagruzki fotografij.
 
-Istorija problemy:
-  * soobščestvam nedostupen photos.getWallUploadServer (oshibka 27 —
-    "Group authorization failed"), rabočij put — photos.getMessagesUploadServer
-    -> photos.saveMessagesPhoto;
-  * vklad stroilsja vručnuyu: photo<owner_id>_<id> s minusom, no realnyj owner
-    iz otveta VK mog okazatsja drugim — VK otvergal post, no vklad ne pokazyval;
-  * staryj log pisal «foto: da», proverjaja tolko fajl na diske.
+Chto vyjasnili logi:
+  * soobščestvam nedostupen photos.getWallUploadServer (oshibka 27);
+  * rabočij put — photos.getMessagesUploadServer -> photos.saveMessagesPhoto,
+    VK vozvraщaet owner_id = -244189077, album_id = -64, access_key;
+  * wall.post vozvraщaet tolko post_id, poetomu schitat vklady iz ego otveta
+    bessmyslenno — nadobrat ih cherez wall.getById s extended=1;
+  * wall.edit s community-tokenom ne proshyol — значит post uzhhe ne pravilsya.
 
 Zdes:
-  1) realnyj owner_id i id berutsja iz otveta VK;
-  2) format vklada — JSON-opisanie foto (podderzhivaetsja VK 5.199);
-  3) posle wall.post otvet proverjaetsja: esli vkladov net — post doedel
-     čerez wall.edit s drugim formatom vklada;
-  4) pošagnyj log VK-FOTO: — vidno, gde imenno obryv;
-  5) probnaja publikacija s kartinkoj odin raz (marker-fajl na /data).
+  1) diagnostika: wall.getById po poslednim postam — skolko realno vkladov;
+  2) publikacija s klassičeskim vkladom 'photo<owner>_<id>' pervym variantom
+     (owner iz otveta VK), zapasnoj — JSON-opisanie foto;
+  3) esli posle wall.post vkladov net — probaem wall.edit s access_key
+     ('photo<owner>_<id>_<access_key>');
+  4) pošagnyj log VK-FOTO:.
 
 Podklyučaetsja v start-komande servisa:
   python -c "import vkpatch, railway_main; railway_main.main()"
@@ -30,7 +30,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
-MARKER = "/data/vk_test_done3"
+MARKER = "/data/vk_test_done4"
 
 
 def _say(msg):
@@ -47,65 +47,83 @@ def _say(msg):
 
 def _short(obj):
     try:
-        return json.dumps(obj, ensure_ascii=False)[:300]
+        return json.dumps(obj, ensure_ascii=False)[:600]
     except Exception:
-        return str(obj)[:300]
+        return str(obj)[:600]
 
 
-def _attachments(res):
-    """Skolko realno vkladov u otvete wall.post."""
+def _atts_of(res):
+    """Vklady iz otveta wall.getById/wall.edit."""
     try:
-        atts = res.get("attachments") or []
-        return len(atts)
+        return res.get("attachments") or []
     except Exception:
-        return 0
+        return []
+
+
+def _diag(vkpub, gid):
+    """Smotret poslednie posty soobščestva i skolko u nih vkladov."""
+    ok, res = vkpub._call("wall.get", {"owner_id": -int(gid), "count": 6, "extended": 1}, timeout=45)
+    if not ok:
+        _say("wall.get ne udalsya: %s" % _short(res))
+        return
+    items = res.get("items", []) if isinstance(res, dict) else []
+    for it in items:
+        atts = it.get("attachments") or []
+        kinds = []
+        for a in atts:
+            if isinstance(a, dict):
+                kinds.append(a.get("type"))
+        _say("post %s: vkladov=%d %s | %s" % (it.get("id"), len(atts), kinds,
+                                              (it.get("text") or "")[:60]))
 
 
 def _post_with_photo(vkpub, text, cover):
-    """Publikuet post s fото. Esli VK ne pokazal vklad — doedelivaet čerez wall.edit."""
+    """Publikuet post s foto; esli vkladov net — doedelivaet čerez wall.edit."""
     gid = vkpub._group()
     params = {"owner_id": -int(gid), "message": vkpub.to_vk_text(text)}
     item = _upload_photo(vkpub, cover, gid)
     if not item:
         _say("foto ne zagruzilos, idut tolko tekst")
-        ok, res = vkpub._call("wall.post", params, timeout=60)
-        return ok, res
+        return vkpub._call("wall.post", params, timeout=60)
+
     pid = item["id"]
     owner = item["owner_id"]
+    akey = item.get("access_key")
     variants = []
-    variants.append(json.dumps({"type": "photo", "owner_id": owner, "id": pid}, ensure_ascii=False))
     variants.append("photo%d_%d" % (owner, pid))
+    if akey:
+        variants.append("photo%d_%d_%s" % (owner, pid, akey))
+    variants.append(json.dumps({"type": "photo", "owner_id": owner, "id": pid}, ensure_ascii=False))
     if gid.isdigit():
         variants.append("photo-%s_%d" % (gid, pid))
-    # pervyj variant — v JSON
+
     p = dict(params)
     p["attachments"] = variants[0]
     ok, res = vkpub._call("wall.post", p, timeout=60)
-    _say("wall.post: ok=%s vkladov=%s %s" % (ok, _attachments(res), _short(res)))
-    if ok and _attachments(res) > 0:
-        return ok, res
-    post_id = None
-    try:
-        post_id = res.get("post_id")
-    except Exception:
-        pass
-    if not post_id:
-        return ok, res
-    # vklada net — probuem drugie formaty čerez wall.edit
-    for v in variants[1:]:
-        pe = dict(params)
-        pe["post_id"] = post_id
-        pe["attachments"] = v
-        ok2, res2 = vkpub._call("wall.edit", pe, timeout=60)
-        _say("wall.edit (%s): ok=%s vkladov=%s" % (v[:40], ok2, _attachments(res2)))
-        if ok2 and _attachments(res2) > 0:
-            return ok2, res2
-    _say("VNEDRENIE: vklad ne pokazalsja ni v odnom variante")
+    _say("wall.post vklad=%s: ok=%s %s" % (variants[0], ok, _short(res)))
+    post_id = res.get("post_id") if isinstance(res, dict) else None
+    if ok and post_id:
+        ok2, res2 = vkpub._call("wall.getById",
+                                 {"owner_id": -int(gid), "post_id": post_id, "extended": 1}, timeout=45)
+        if ok2 and _atts_of(res2):
+            _say("post %s: vkladov=%d — KARTINKA PRIKREPLENA" % (post_id, len(_atts_of(res2))))
+            return ok, res
+        _say("post %s: vkladov=0, probaem wall.edit" % post_id)
+        for v in variants[1:]:
+            pe = dict(params)
+            pe["post_id"] = post_id
+            pe["attachments"] = v
+            ok2, res2 = vkpub._call("wall.edit", pe, timeout=60)
+            _say("wall.edit vklad=%s: ok=%s %s" % (v[:50], ok2, _short(res2)))
+            if ok2 and _atts_of(res2):
+                _say("wall.edit uspešen, vkladov=%d" % len(_atts_of(res2)))
+                return ok2, res2
+        _say("VNEDRENIE: vklad ne pokazalsja")
     return ok, res
 
 
 def _upload_photo(vkpub, path, gid):
-    """Zagruzit fajl v VK i vernut {'id':..., 'owner_id':...} iz otveta."""
+    """Zagruzit fajl v VK i vernut {'id','owner_id','access_key'}."""
     if not path or not os.path.exists(path):
         _say("net fayla: %s" % path)
         return None
@@ -128,7 +146,7 @@ def _upload_photo(vkpub, path, gid):
         with urllib.request.urlopen(req, timeout=90) as r:
             updata = json.loads(r.read().decode("utf-8", "replace"))
     except Exception as e:
-        _say("zagruzka fajla ne udelasya: %s" % str(e)[:200])
+        _say("zagruzka fayla ne udelasya: %s" % str(e)[:200])
         return None
 
     ok, res2 = vkpub._call("photos.saveMessagesPhoto",
@@ -152,9 +170,13 @@ def _upload_photo(vkpub, path, gid):
     if not item:
         _say("photos.saveMessagesPhoto vernul pusto: %s" % _short(res2))
         return None
-    _say("otvet saveMessagesPhoto: %s" % _short(item))
+    _say("otvet saveMessagesPhoto: id=%s owner_id=%s album_id=%s access_key=%s" % (
+        item.get("id"), item.get("owner_id"), item.get("album_id"), item.get("access_key")))
     try:
-        return {"id": int(item["id"]), "owner_id": int(item.get("owner_id", gid))}
+        out = {"id": int(item["id"]), "owner_id": int(item.get("owner_id", gid))}
+        if item.get("access_key"):
+            out["access_key"] = item["access_key"]
+        return out
     except Exception:
         return None
 
@@ -170,9 +192,9 @@ def _install():
 
 
 def _test_publish():
-    """Probnaja publikacija s kartinkoj — odin raz (marker-fajl na /data)."""
     try:
         if os.path.exists(MARKER):
+            _diag_early()
             return
     except Exception:
         pass
@@ -186,6 +208,7 @@ def _test_publish():
         _say("probnyj post: VK_GROUP_ID ne zadan")
         return
     os.environ["VK_GROUP_ID"] = str(gid)
+    _diag(vkpub, gid)
     covers = os.path.join(BASE, "covers")
     cover = None
     for name in ("vk_banner_channel", "rub_analysis", "elder_banner"):
@@ -200,13 +223,22 @@ def _test_publish():
             "крепится к посту. Дальше — разборы сделок и работа с риском.")
     try:
         ok, res = _post_with_photo(vkpub, text, cover)
-        _say("probnyj post: %s vkladov=%s %s" % ("OK" if ok else "NE OK",
-                                                  _attachments(res), _short(res)))
+        _say("probnyj post: ok=%s %s" % (ok, _short(res)))
     except Exception as e:
         _say("probnyj post: isklučenie %s" % str(e)[:200])
     try:
         os.makedirs(os.path.dirname(MARKER), exist_ok=True)
         open(MARKER, "w").write(str(int(time.time())))
+    except Exception:
+        pass
+
+
+def _diag_early():
+    try:
+        import vkpub
+        gid = vkpub._group()
+        if gid:
+            _diag(vkpub, gid)
     except Exception:
         pass
 
