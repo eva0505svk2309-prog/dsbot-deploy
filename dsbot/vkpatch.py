@@ -1,30 +1,26 @@
 # -*- coding: utf-8 -*-
-"""Zagruzka fotografij v VK — finalnaja versija s točnym MIME i čistkoy testov.
+"""Zagruzka fotografij v VK — final: podderzhka personal'nogo tokena i čistka.
 
-Chto vyjasnili logi (19.12.2026):
-  * u nas token soobščestva. S nim VK otdaet oshibku 27 (Group authorization
-    failed) na photos.getWallUploadServer, photos.getUploadServer, wall.get,
-    wall.edit — to značit, čto STENU soobščestva token ne čitaet i ne pravit;
-  * photos.getMessagesUploadServer + photos.saveMessagesPhoto — rabotaet: foto
-    sohranjaetsja, owner_id=-244189077, album_id=-64, est access_key;
-  * wall.post s takim vkladem vozvraщает post_id, no proverit' vklady
-    nevozmožno: wall.get / posts.getById tože zakryty dlya group-token;
-  * VAŽNO: pochti vse fajly obložek ležat s расширением .png, no realno eto
-    JPEG (сигнатура FF D8 FF). My otpraVlali ih kak image/png — сервер VK
-    мог sokhranit' kartinku, no privyazat' kak vkladenie ne vosmos';
-  * walt_cup.jpg — voobše ne kartinka, a tekstovyj fajl «placeholder».
+Kornevaja problema (vyyavleno 19.12.2026):
+  * VK_TOKEN u nas — token soobščestva. S takim tokenom VK otdaet oshibku 27
+    (Group authorization failed) na vse metody, kotorye NUZHNY dlja steny:
+      photos.getWallUploadServer, photos.getUploadServer, wall.get, wall.edit,
+      wall.getById;
+  * edinstvennyj dostupnyj put — photos.getMessagesUploadServer +
+    photos.saveMessagesPhoto: foto sohranjaetsja (owner_id=-244189077,
+    album_id=-64, est access_key), wall.post prinimaet vklad 'photo<owner>_<id>'
+    i vozvraщает post_id BEZ oshibki;
+  * no proverit' rezul'tat group-token ne možet: wall.getById zakryt.
+  * VMESTO TOGO sluchajno byli fajly obložek s扩展ением .png, realno JPEG —
+    teper tip opredelyaetsja po signaturam fajla.
 
-Zdes:
-  1) MIME opredelyaetsja po realnym signaturam fajla, a ne po расширению;
-  2) osnovnoj put — photos.getMessagesUploadServer + photos.saveMessagesPhoto,
-     vklad 'photo<owner>_<id>_<access_key>';
-  3) proverka — esli u gruppy est tol'ko group-token, проверяем не otvetom VK,
-     a tem, что публикуем с raznymi formatami vklada i smotrim, kakoj otvečaet
-     uspehom; istochnyj istina — stena soobščestva;
-  4) čistka testovyh postov (wall.delete), čtoby ne ostavit 10 odinakovyx
-     «Proverka publikacii» na stene;
-  5) esli budet zadan personal'nyj (user) token — vkpub сам peredajet ego
-     i poluchajut vse zakrytye metody (wall.getWallUploadServer, wall.get).
+VJOD: esli zadan VK_USER_TOKEN (personal'nyj kljuch pol'zovatelya so pravami
+photos, wall, groups) — ispol'zuetsja on: otkryvaetsja wall.getWallUploadServer
+(zakladka v al'bom soobščestva), wall.get, wall.edit. V etom sluchae kartinka
+krepitsya cherez klassičeskij put i verificruetsya.
+
+Esli VK_USER_TOKEN ne zadan — rabotaem na group-token (zaglushka), no ТOGДА
+nadezhnyj proverki net, i čistka testovyh postov tože nevozmožna.
 
 Podklyučaetsja v start-komande servisa:
   python -c "import vkpatch, railway_main; railway_main.main()"
@@ -39,8 +35,8 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
-MARKER = "/data/vk_test_done7"
-TEST_MARK = "Proverka publikacii «Дом старейшин»"
+MARKER = "/data/vk_test_done8"
+TEST_MARK = "Proverka publikacii"
 
 
 def _say(msg):
@@ -63,7 +59,6 @@ def _short(obj):
 
 
 def _mime_of(path):
-    """Real'nyj tip fajla po signaturam, a ne po расширению."""
     try:
         with open(path, "rb") as fh:
             head = fh.read(16)
@@ -81,7 +76,6 @@ def _mime_of(path):
 
 
 def _is_image(path):
-    """Otkazyvaetsja ot fajlov, kotorye ne javljajutsja kartinkami."""
     try:
         with open(path, "rb") as fh:
             head = fh.read(16)
@@ -99,8 +93,28 @@ def _atts_of(res):
         return []
 
 
+def _user_token():
+    return os.environ.get("VK_USER_TOKEN", "").strip()
+
+
+def _call_with(method, params, token, timeout=45):
+    """Odin vycall VK API s ukazannym tokenom."""
+    import urllib.parse
+    p = {"access_token": token, "v": "5.199"}
+    p.update({k: v for k, v in params.items() if v is not None})
+    url = "https://api.vk.com/method/" + method + "?" + urllib.parse.urlencode(p)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:
+        return False, {"error_code": -1, "error_msg": str(e)[:200]}
+    if "error" in data:
+        return False, data["error"]
+    return True, data.get("response")
+
+
 def _send_file(upload_url, path, tries=3):
-    """Zalivaet fajl na server VK s retry: VK otvečaet 405 (trotting)."""
     ctype, ext = _mime_of(path)
     for attempt in range(1, tries + 1):
         try:
@@ -117,26 +131,53 @@ def _send_file(upload_url, path, tries=3):
             req = urllib.request.Request(upload_url, data=body,
                                          headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
             with urllib.request.urlopen(req, timeout=90) as r:
-                _say("zalivka fajla %s, tip %s: OK" % (fname, ctype))
+                _say("zalivka %s (%s): OK" % (fname, ctype))
                 return json.loads(r.read().decode("utf-8", "replace"))
         except Exception as e:
-            _say("zalivka ne udelasya (popytka %d/%d): %s" % (attempt, tries, str(e)[:120]))
+            _say("zalivka ne udelasya (%d/%d): %s" % (attempt, tries, str(e)[:110]))
             if attempt < tries:
                 time.sleep(4 * attempt)
     return None
 
 
-def _upload(vkpub, path, gid):
-    """Zagruzit kartinku v VK, vernut {'id','owner_id','access_key','album_id'}."""
-    if not path or not os.path.exists(path):
-        _say("net fayla: %s" % path)
+def _upload_user(vkpub, path, gid):
+    """Zagruzka čerez personal'nyj token: al'bom soobščestva + photos.save."""
+    tok = _user_token()
+    ok, res = _call_with("photos.getWallUploadServer", {"group_id": gid}, tok)
+    if not ok or not isinstance(res, dict) or not res.get("upload_url"):
+        _say("USER-PUT: getWallUploadServer net: %s" % _short(res))
         return None
-    if not _is_image(path):
-        _say("fajl ne javlyaetsja kartinkoj, propusk: %s" % path)
+    up = _send_file(res["upload_url"], path)
+    if not up:
         return None
+    ok2, res2 = _call_with("photos.saveWallPhoto",
+                            {"group_id": gid, "photo": up.get("photo"),
+                             "server": up.get("server"), "hash": up.get("hash")}, tok)
+    if not ok2:
+        _say("USER-PUT: saveWallPhoto net: %s" % _short(res2))
+        return None
+    item = res2.get("photo") if isinstance(res2, dict) else None
+    if isinstance(res2, list) and res2:
+        item = res2[0]
+    if not item:
+        _say("USER-PUT: saveWallPhoto vernul pusto: %s" % _short(res2))
+        return None
+    _say("USER-PUT: foto sohraneno id=%s owner_id=%s album_id=%s" % (
+        item.get("id"), item.get("owner_id"), item.get("album_id")))
+    try:
+        out = {"id": int(item["id"]), "owner_id": int(item.get("owner_id", gid))}
+        if item.get("access_key"):
+            out["access_key"] = item["access_key"]
+        return out
+    except Exception:
+        return None
+
+
+def _upload_group(vkpub, path, gid):
+    """Zagruzka tokenom soobščestva: soobščenija + saveMessagesPhoto."""
     ok, res = vkpub._call("photos.getMessagesUploadServer", {"group_id": gid}, timeout=45)
     if not ok or not isinstance(res, dict) or not res.get("upload_url"):
-        _say("getMessagesUploadServer: %s" % _short(res))
+        _say("GROUP-PUT: getMessagesUploadServer net: %s" % _short(res))
         return None
     up = _send_file(res["upload_url"], path)
     if not up:
@@ -145,15 +186,15 @@ def _upload(vkpub, path, gid):
                             {"group_id": gid, "photo": up.get("photo"),
                              "server": up.get("server"), "hash": up.get("hash")}, timeout=60)
     if not ok2:
-        _say("saveMessagesPhoto: %s" % _short(res2))
+        _say("GROUP-PUT: saveMessagesPhoto net: %s" % _short(res2))
         return None
     item = res2.get("photo") if isinstance(res2, dict) else None
     if isinstance(res2, list) and res2:
         item = res2[0]
     if not item:
-        _say("saveMessagesPhoto vernul pusto: %s" % _short(res2))
+        _say("GROUP-PUT: saveMessagesPhoto vernul pusto: %s" % _short(res2))
         return None
-    _say("foto sohraneno: id=%s owner_id=%s album_id=%s access_key=%s" % (
+    _say("GROUP-PUT: foto sohraneno id=%s owner_id=%s album_id=%s access_key=%s" % (
         item.get("id"), item.get("owner_id"), item.get("album_id"), item.get("access_key")))
     try:
         out = {"id": int(item["id"]), "owner_id": int(item.get("owner_id", gid)),
@@ -177,45 +218,70 @@ def _variants(item, gid):
     return v
 
 
+def _verify_user(gid, post_id):
+    """Proverka personal'nym tokenom: skolko realno vkladov u poste."""
+    tok = _user_token()
+    ok, res = _call_with("wall.getById", {"owner_id": -int(gid), "post_id": post_id,
+                                          "extended": 1}, tok)
+    if ok and _atts_of(res):
+        _say("PROVERKA (user-token): vkladov=%d — KARTINKA EST" % len(_atts_of(res)))
+        return True
+    _say("PROVERKA (user-token): net vkladov %s" % _short(res))
+    return False
+
+
 def _publish(vkpub, text, cover):
-    """Publikuet post s kartinkoj; probaet vse formaty vklada podryad."""
+    """Publikuet post s kartinkoj. Esli est personal'nyj token — probuem snachala
+    klassičeskij put cherez nego, inače gruppovoj."""
     gid = vkpub._group()
     params = {"owner_id": -int(gid), "message": vkpub.to_vk_text(text)}
-    item = _upload(vkpub, cover, gid)
-    if not item:
-        _say("kartinka ne zagruzilas — idet tolko tekst")
-        return vkpub._call("wall.post", params, timeout=60)
-    for v in _variants(item, gid):
-        p = dict(params)
-        p["attachments"] = v
-        ok, res = vkpub._call("wall.post", p, timeout=60)
-        pid = res.get("post_id") if isinstance(res, dict) else None
-        _say("vklad %s: ok=%s post_id=%s %s" % (v[:60], ok, pid, _short(res)))
-        if ok and pid:
-            ok2, res2 = vkpub._call("wall.getById", {"owner_id": -int(gid), "post_id": pid,
-                                                    "extended": 1}, timeout=45)
-            if ok2 and _atts_of(res2):
-                _say("USPEH: post %s s KARTINKOJ, vklad %s" % (pid, v[:60]))
+    paths = []
+    if _user_token():
+        paths.append(("USER", lambda: _upload_user(vkpub, cover, gid)))
+    paths.append(("GROUP", lambda: _upload_group(vkpub, cover, gid)))
+    for name, fn in paths:
+        item = fn()
+        if not item:
+            continue
+        for v in _variants(item, gid):
+            p = dict(params)
+            p["attachments"] = v
+            if name == "USER":
+                ok, res = _call_with("wall.post", p, _user_token(), timeout=60)
+            else:
+                ok, res = vkpub._call("wall.post", p, timeout=60)
+            pid = res.get("post_id") if isinstance(res, dict) else None
+            _say("%s, vklad %s: ok=%s post_id=%s %s" % (name, v[:55], ok, pid, _short(res)))
+            if not ok or not pid:
+                continue
+            if _user_token() and _verify_user(gid, pid):
+                _say("USPEH: post %s s KARTINKOJ (put %s)" % (pid, name))
                 return ok, res
-        # wall.getById zakryt dlya group-token — eto ne otkaz, a ogranichenie
-    _say("VNEDRENIE: vklady ne udalos podtverdit' (group-token ne čitaet stenu)")
+        _say("%s: vklad ne podtveržden" % name)
+    _say("VNEDRENIE: kartinka ne prikrylas")
     return vkpub._call("wall.post", params, timeout=60)
 
 
-def _cleanup_tests(vkpub, gid, keep=0):
-    """Udalyaet testovye posty «Proverka publikacii» so steny soobščestva."""
-    ok, res = vkpub._call("wall.get", {"owner_id": -int(gid), "count": 30}, timeout=45)
+def _cleanup_tests(gid):
+    """Udalyaet testovye posty so steny (nuzhen personal'nyj token)."""
+    tok = _user_token()
+    if not tok:
+        _say("čistka: VK_USER_TOKEN ne zadan — čistka nedostupna")
+        return 0
+    ok, res = _call_with("wall.get", {"owner_id": -int(gid), "count": 40}, tok)
     if not ok:
-        _say("čistka: wall.get nedostupen, propusk: %s" % _short(res))
-        return
+        _say("čistka: wall.get net %s" % _short(res))
+        return 0
     items = res.get("items", []) if isinstance(res, dict) else []
     n = 0
     for it in items:
         if TEST_MARK in (it.get("text") or ""):
-            ok2, res2 = vkpub._call("wall.delete", {"owner_id": -int(gid), "post_id": it.get("id")}, timeout=45)
-            _say("čistka: post %s udalen=%s %s" % (it.get("id"), ok2, _short(res2)))
+            ok2, res2 = _call_with("wall.delete",
+                                    {"owner_id": -int(gid), "post_id": it.get("id")}, tok)
+            _say("čistka: post %s udalen=%s" % (it.get("id"), ok2))
             n += 1
     _say("čistka testovyh postov: %d" % n)
+    return n
 
 
 def _install_vk(vkpub):
@@ -234,7 +300,8 @@ def _install_vk(vkpub):
     vkpub.post = post
     vkpub._post_with_photo = _publish
     vkpub._cleanup_tests = _cleanup_tests
-    _say("patch zagruzki foto u VK ustanovlen")
+    _say("patch zagruzki foto u VK ustanovlen (personal'nyj token: %s)" % (
+        "est" if _user_token() else "net"))
 
 
 def _install_core():
@@ -243,6 +310,7 @@ def _install_core():
     except Exception as e:
         _say("ne udalos importirovat core: %s" % str(e)[:120])
         return
+
     def save_state(s):
         path = core.STATE_PATH
         d = os.path.dirname(path) or "."
