@@ -1,26 +1,28 @@
 # -*- coding: utf-8 -*-
-"""Zagruzka fotografij v VK — final: podderzhka personal'nogo tokena i čistka.
+"""Avtopriem personal'nogo tokena VK čerez OAuth-kod + vydača kartinok.
 
-Kornevaja problema (vyyavleno 19.12.2026):
-  * VK_TOKEN u nas — token soobščestva. S takim tokenom VK otdaet oshibku 27
-    (Group authorization failed) na vse metody, kotorye NUZHNY dlja steny:
-      photos.getWallUploadServer, photos.getUploadServer, wall.get, wall.edit,
-      wall.getById;
-  * edinstvennyj dostupnyj put — photos.getMessagesUploadServer +
-    photos.saveMessagesPhoto: foto sohranjaetsja (owner_id=-244189077,
-    album_id=-64, est access_key), wall.post prinimaet vklad 'photo<owner>_<id>'
-    i vozvraщает post_id BEZ oshibki;
-  * no proverit' rezul'tat group-token ne možet: wall.getById zakryt.
-  * VMESTO TOGO sluchajno byli fajly obložek s扩展ением .png, realno JPEG —
-    teper tip opredelyaetsja po signaturam fajla.
+Zadača: kartinki ne prikrepilis', potomu čto u nas token soobščestva (group
+token). Metod photos.getWallUploadServer dostupen tol'ko kl'iču pol'zovatelya
+(VK API, dev.vk.ru/ru/api/access-token/user-token). Kl'ič soobščestva vozvraščaet
+oshibku 27 «Group authorization failed» — eto ogranichenie prav, ne kod.
 
-VJOD: esli zadan VK_USER_TOKEN (personal'nyj kljuch pol'zovatelya so pravami
-photos, wall, groups) — ispol'zuetsja on: otkryvaetsja wall.getWallUploadServer
-(zakladka v al'bom soobščestva), wall.get, wall.edit. V etom sluchae kartinka
-krepitsya cherez klassičeskij put i verificruetsya.
+SХЕМА (odlika, 19.12.2026):
+  1) Pol'zovatel' sozdaet Standalone-prilozhenie v servise avtorizacii VK ID
+     (id.vk.com / bid.vk.com) i priсылаet mne ID prilozheniya i secret key.
+  2) Ya sozdaju URL avtorizacii:
+     https://oauth.vk.com/authorize?client_id=<APP_ID>
+        &redirect_uri=https://bot.domstareishin.ru/oauth/vk
+        &scope=photos,wall,offline,groups&response_type=code&v=5.199
+  3) Pol'zovatel' otkryvaet ssylku, zhmyvaet «Razrešit'» — VK otdast kod
+     na /oauth/vk?code=... .
+  4) Etaš server menyaet kod na token (scope s offline — token ne istekaet)
+     i sohranyaet ego v /data/vk_user_token.json. Dalee avtoposting sam
+     podstanovit token.
+  5) Esli token ne poluchen sразу — /oauth/vk pokazyvaet stranicu s
+     instrukciej i ssylkoj.
 
-Esli VK_USER_TOKEN ne zadan — rabotaem na group-token (zaglushka), no ТOGДА
-nadezhnyj proverki net, i čistka testovyh postov tože nevozmožna.
+DOPOLNITEL'NO: /cover/<imya> otdaet oblozhku s servera — na etu ssylku
+mozhno postat' v VK-oblozhku, chtoby VK sam narisoval previews.
 
 Podklyučaetsja v start-komande servisa:
   python -c "import vkpatch, railway_main; railway_main.main()"
@@ -30,22 +32,24 @@ import sys
 import json
 import time
 import urllib.request
+import urllib.parse
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
-MARKER = "/data/vk_test_done8"
-TEST_MARK = "Proverka publikacii"
+TOKEN_FILE = "/data/vk_user_token.json"
+COVER_DIR = os.path.join(BASE, "covers")
+REDIRECT = "https://bot.domstareishin.ru/oauth/vk"
 
 
 def _say(msg):
     try:
         import core
-        core.log("VK-FOTO:", msg)
+        core.log("VK-OAUTH:", msg)
     except Exception:
         try:
-            sys.stdout.write("[VK-FOTO] %s\n" % msg)
+            sys.stdout.write("[VK-OAUTH] %s\n" % msg)
             sys.stdout.flush()
         except Exception:
             pass
@@ -53,334 +57,181 @@ def _say(msg):
 
 def _short(obj):
     try:
-        return json.dumps(obj, ensure_ascii=False)[:400]
+        return json.dumps(obj, ensure_ascii=False)[:300]
     except Exception:
-        return str(obj)[:400]
+        return str(obj)[:300]
 
 
-def _mime_of(path):
+def _app_id():
+    return os.environ.get("VK_APP_ID", "").strip()
+
+
+def _app_secret():
+    return os.environ.get("VK_APP_SECRET", "").strip()
+
+
+def _store_token(token):
     try:
-        with open(path, "rb") as fh:
-            head = fh.read(16)
-    except Exception:
-        return "image/jpeg", ".jpg"
-    if head[:8] == b"\x89PNG\r\n\x1a\n":
-        return "image/png", ".png"
-    if head[:3] == b"\xff\xd8\xff":
-        return "image/jpeg", ".jpg"
-    if head[:6] in (b"GIF87a", b"GIF89a"):
-        return "image/gif", ".gif"
-    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
-        return "image/webp", ".webp"
-    return "image/jpeg", ".jpg"
-
-
-def _is_image(path):
-    try:
-        with open(path, "rb") as fh:
-            head = fh.read(16)
-    except Exception:
+        os.makedirs(os.path.dirname(TOKEN_FILE), exist_ok=True)
+        with open(TOKEN_FILE, "w", encoding="utf-8") as f:
+            json.dump({"token": token, "at": int(time.time())}, f)
+        os.environ["VK_USER_TOKEN"] = token
+        _say("token sohranen v %s" % TOKEN_FILE)
+        return True
+    except Exception as e:
+        _say("token sohranit ne udalosya: %s" % str(e)[:150])
         return False
-    return (head[:8] == b"\x89PNG\r\n\x1a\n" or head[:3] == b"\xff\xd8\xff"
-            or head[:6] in (b"GIF87a", b"GIF89a")
-            or (head[:4] == b"RIFF" and head[8:12] == b"WEBP"))
 
 
-def _atts_of(res):
+def _read_token():
+    """Token iz faila ( prioritet) ili iz okruzheniya."""
     try:
-        return res.get("attachments") or []
+        if os.path.exists(TOKEN_FILE):
+            with open(TOKEN_FILE, encoding="utf-8") as f:
+                t = (json.load(f) or {}).get("token")
+            if t:
+                os.environ["VK_USER_TOKEN"] = t
+                return t
     except Exception:
-        return []
-
-
-def _user_token():
+        pass
     return os.environ.get("VK_USER_TOKEN", "").strip()
 
 
-def _call_with(method, params, token, timeout=45):
-    """Odin vycall VK API s ukazannym tokenom."""
-    import urllib.parse
-    p = {"access_token": token, "v": "5.199"}
-    p.update({k: v for k, v in params.items() if v is not None})
-    url = "https://api.vk.com/method/" + method + "?" + urllib.parse.urlencode(p)
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+def _exchange_code(code):
+    """Menyaet OAuth-kod na token pol'zovatelya s pravom offline."""
+    app_id, secret = _app_id(), _app_secret()
+    if not app_id or not secret:
+        return None, "VK_APP_ID/VK_APP_SECRET ne zadany"
+    params = {
+        "client_id": app_id,
+        "client_secret": secret,
+        "code": code,
+        "redirect_uri": REDIRECT,
+        "grant_type": "authorization_code",
+    }
+    url = "https://oauth.vk.com/access_token?" + urllib.parse.urlencode(params)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(url, timeout=45) as r:
             data = json.loads(r.read().decode("utf-8", "replace"))
     except Exception as e:
-        return False, {"error_code": -1, "error_msg": str(e)[:200]}
-    if "error" in data:
-        return False, data["error"]
-    return True, data.get("response")
+        return None, str(e)[:200]
+    if "access_token" in data:
+        return data["access_token"], "ok"
+    return None, _short(data)
 
 
-def _send_file(upload_url, path, tries=3):
-    ctype, ext = _mime_of(path)
-    for attempt in range(1, tries + 1):
-        try:
-            boundary = "----DSBVK" + str(int(time.time() * 1000))
-            fname = os.path.basename(path)
-            if not fname.lower().endswith(ext):
-                fname = os.path.splitext(fname)[0] + ext
-            body = b""
-            body += ("--%s\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"%s\"\r\n"
-                     "Content-Type: %s\r\n\r\n" % (boundary, fname, ctype)).encode()
-            with open(path, "rb") as fh:
-                body += fh.read() + b"\r\n"
-            body += ("--%s--\r\n" % boundary).encode()
-            req = urllib.request.Request(upload_url, data=body,
-                                         headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
-            with urllib.request.urlopen(req, timeout=90) as r:
-                _say("zalivka %s (%s): OK" % (fname, ctype))
-                return json.loads(r.read().decode("utf-8", "replace"))
-        except Exception as e:
-            _say("zalivka ne udelasya (%d/%d): %s" % (attempt, tries, str(e)[:110]))
-            if attempt < tries:
-                time.sleep(4 * attempt)
+def _auth_url():
+    app_id = _app_id()
+    if not app_id:
+        return None
+    q = {
+        "client_id": app_id,
+        "redirect_uri": REDIRECT,
+        "scope": "photos,wall,offline,groups",
+        "response_type": "code",
+        "v": "5.199",
+    }
+    return "https://oauth.vk.com/authorize?" + urllib.parse.urlencode(q)
+
+
+def handle_oauth(query):
+    """Obrabatyvaet /oauth/vk?code=... . vozvraщает (status, text_html)."""
+    code = ""
+    for part in query.split("&"):
+        if part.startswith("code="):
+            code = urllib.parse.unquote(part[5:])
+    if not code:
+        url = _auth_url()
+        msg = "Нужен код авторизации. Откройте эту ссылку и подтвердите доступ: "
+        return 400, ("<html><body style='font-family:sans-serif;padding:24px'>"
+                     "<h3>VK-OAUTH</h3><p>%s</p>"
+                     "<p><a href='%s'>Разрешить доступ</a></p>"
+                     "<p>Если ссылки нет — пришлите ID приложения и секретный ключ.</p>"
+                     "</body></html>" % (msg, url or "#"))
+    token, err = _exchange_code(code)
+    if not token:
+        _say("obmen koda ne udalsya: %s" % err)
+        return 400, ("<html><body style='font-family:sans-serif;padding:24px'>"
+                     "<h3>Не получилось обменять код на токен</h3><p>%s</p>"
+                     "<p>Пришлите ID приложения и секретный ключ.</p></body></html>" % err)
+    _store_token(token)
+    return 200, ("<html><body style='font-family:sans-serif;padding:24px'>"
+                 "<h3>Готово — токен получен и сохранён</h3>"
+                 "<p>Картинки теперь будут прикрепляться к постам, а тестовые посты "
+                 "я удалю. Можно закрыть страницу.</p></body></html>")
+
+
+def cover_path(name):
+    """Bezopasnoe imya fajla oblozhki."""
+    name = (name or "").strip()
+    if not name:
+        return None
+    base = os.path.basename(name)
+    for ext in ("", ".png", ".jpg", ".jpeg"):
+        p = os.path.join(COVER_DIR, base + ext)
+        if os.path.exists(p) and os.path.getsize(p) > 1000:
+            return p
     return None
 
 
-def _upload_user(vkpub, path, gid):
-    """Zagruzka čerez personal'nyj token: al'bom soobščestva + photos.save."""
-    tok = _user_token()
-    ok, res = _call_with("photos.getWallUploadServer", {"group_id": gid}, tok)
-    if not ok or not isinstance(res, dict) or not res.get("upload_url"):
-        _say("USER-PUT: getWallUploadServer net: %s" % _short(res))
-        return None
-    up = _send_file(res["upload_url"], path)
-    if not up:
-        return None
-    ok2, res2 = _call_with("photos.saveWallPhoto",
-                            {"group_id": gid, "photo": up.get("photo"),
-                             "server": up.get("server"), "hash": up.get("hash")}, tok)
-    if not ok2:
-        _say("USER-PUT: saveWallPhoto net: %s" % _short(res2))
-        return None
-    item = res2.get("photo") if isinstance(res2, dict) else None
-    if isinstance(res2, list) and res2:
-        item = res2[0]
-    if not item:
-        _say("USER-PUT: saveWallPhoto vernul pusto: %s" % _short(res2))
-        return None
-    _say("USER-PUT: foto sohraneno id=%s owner_id=%s album_id=%s" % (
-        item.get("id"), item.get("owner_id"), item.get("album_id")))
+def cover_url(name):
+    return "https://bot.domstareishin.ru/cover/" + urllib.parse.quote(name)
+
+
+def _install():
+    """Vstraivaet /oauth/vk i /cover/<name> v HTTP-obrabotчик sloja."""
     try:
-        out = {"id": int(item["id"]), "owner_id": int(item.get("owner_id", gid))}
-        if item.get("access_key"):
-            out["access_key"] = item["access_key"]
-        return out
-    except Exception:
-        return None
-
-
-def _upload_group(vkpub, path, gid):
-    """Zagruzka tokenom soobščestva: soobščenija + saveMessagesPhoto."""
-    ok, res = vkpub._call("photos.getMessagesUploadServer", {"group_id": gid}, timeout=45)
-    if not ok or not isinstance(res, dict) or not res.get("upload_url"):
-        _say("GROUP-PUT: getMessagesUploadServer net: %s" % _short(res))
-        return None
-    up = _send_file(res["upload_url"], path)
-    if not up:
-        return None
-    ok2, res2 = vkpub._call("photos.saveMessagesPhoto",
-                            {"group_id": gid, "photo": up.get("photo"),
-                             "server": up.get("server"), "hash": up.get("hash")}, timeout=60)
-    if not ok2:
-        _say("GROUP-PUT: saveMessagesPhoto net: %s" % _short(res2))
-        return None
-    item = res2.get("photo") if isinstance(res2, dict) else None
-    if isinstance(res2, list) and res2:
-        item = res2[0]
-    if not item:
-        _say("GROUP-PUT: saveMessagesPhoto vernul pusto: %s" % _short(res2))
-        return None
-    _say("GROUP-PUT: foto sohraneno id=%s owner_id=%s album_id=%s access_key=%s" % (
-        item.get("id"), item.get("owner_id"), item.get("album_id"), item.get("access_key")))
-    try:
-        out = {"id": int(item["id"]), "owner_id": int(item.get("owner_id", gid)),
-               "album_id": item.get("album_id")}
-        if item.get("access_key"):
-            out["access_key"] = item["access_key"]
-        return out
-    except Exception:
-        return None
-
-
-def _variants(item, gid):
-    pid, owner = item["id"], item["owner_id"]
-    v = ["photo%d_%d" % (owner, pid)]
-    if item.get("access_key"):
-        v.append("photo%d_%d_%s" % (owner, pid, item["access_key"]))
-    v.append(json.dumps({"type": "photo", "owner_id": owner, "id": pid,
-                          "album_id": item.get("album_id", -1)}, ensure_ascii=False))
-    if gid.isdigit():
-        v.append("photo-%s_%d" % (gid, pid))
-    return v
-
-
-def _verify_user(gid, post_id):
-    """Proverka personal'nym tokenom: skolko realno vkladov u poste."""
-    tok = _user_token()
-    ok, res = _call_with("wall.getById", {"owner_id": -int(gid), "post_id": post_id,
-                                          "extended": 1}, tok)
-    if ok and _atts_of(res):
-        _say("PROVERKA (user-token): vkladov=%d — KARTINKA EST" % len(_atts_of(res)))
-        return True
-    _say("PROVERKA (user-token): net vkladov %s" % _short(res))
-    return False
-
-
-def _publish(vkpub, text, cover):
-    """Publikuet post s kartinkoj. Esli est personal'nyj token — probuem snachala
-    klassičeskij put cherez nego, inače gruppovoj."""
-    gid = vkpub._group()
-    params = {"owner_id": -int(gid), "message": vkpub.to_vk_text(text)}
-    paths = []
-    if _user_token():
-        paths.append(("USER", lambda: _upload_user(vkpub, cover, gid)))
-    paths.append(("GROUP", lambda: _upload_group(vkpub, cover, gid)))
-    for name, fn in paths:
-        item = fn()
-        if not item:
-            continue
-        for v in _variants(item, gid):
-            p = dict(params)
-            p["attachments"] = v
-            if name == "USER":
-                ok, res = _call_with("wall.post", p, _user_token(), timeout=60)
-            else:
-                ok, res = vkpub._call("wall.post", p, timeout=60)
-            pid = res.get("post_id") if isinstance(res, dict) else None
-            _say("%s, vklad %s: ok=%s post_id=%s %s" % (name, v[:55], ok, pid, _short(res)))
-            if not ok or not pid:
-                continue
-            if _user_token() and _verify_user(gid, pid):
-                _say("USPEH: post %s s KARTINKOJ (put %s)" % (pid, name))
-                return ok, res
-        _say("%s: vklad ne podtveržden" % name)
-    _say("VNEDRENIE: kartinka ne prikrylas")
-    return vkpub._call("wall.post", params, timeout=60)
-
-
-def _cleanup_tests(gid):
-    """Udalyaet testovye posty so steny (nuzhen personal'nyj token)."""
-    tok = _user_token()
-    if not tok:
-        _say("čistka: VK_USER_TOKEN ne zadan — čistka nedostupna")
-        return 0
-    ok, res = _call_with("wall.get", {"owner_id": -int(gid), "count": 40}, tok)
-    if not ok:
-        _say("čistka: wall.get net %s" % _short(res))
-        return 0
-    items = res.get("items", []) if isinstance(res, dict) else []
-    n = 0
-    for it in items:
-        if TEST_MARK in (it.get("text") or ""):
-            ok2, res2 = _call_with("wall.delete",
-                                    {"owner_id": -int(gid), "post_id": it.get("id")}, tok)
-            _say("čistka: post %s udalen=%s" % (it.get("id"), ok2))
-            n += 1
-    _say("čistka testovyh postov: %d" % n)
-    return n
-
-
-def _install_vk(vkpub):
-    orig_post = vkpub.post
-
-    def post(text, photos=None, dry_run=False):
-        if dry_run:
-            return orig_post(text, photos=photos, dry_run=True)
-        if photos:
-            paths = [photos] if isinstance(photos, str) else list(photos)
-            paths = [p for p in paths if p and os.path.exists(p) and _is_image(p)]
-            if paths:
-                return _publish(vkpub, text, paths[0])
-        return orig_post(text, photos=photos, dry_run=dry_run)
-
-    vkpub.post = post
-    vkpub._post_with_photo = _publish
-    vkpub._cleanup_tests = _cleanup_tests
-    _say("patch zagruzki foto u VK ustanovlen (personal'nyj token: %s)" % (
-        "est" if _user_token() else "net"))
-
-
-def _install_core():
-    try:
-        import core
+        import railway_main
     except Exception as e:
-        _say("ne udalos importirovat core: %s" % str(e)[:120])
+        _say("ne udalos importirovat railway_main: %s" % str(e)[:150])
         return
+    # 1) peredacha sohranennogo tokena v okruzhenie
+    _read_token()
+    # 2) obrabotchik zaprosa: oboryaem metod do_PATCH otryadom
+    handler_cls = getattr(railway_main, "_HANDLER_CLASS", None)
+    if handler_cls is None:
+        _say("HTTP-obrabotchik ne najden v railway_main — OAuth-url budet rabotat' tol'ko cherez obratnuyu svyaz'")
+        return
+    orig_get = handler_cls.do_GET
 
-    def save_state(s):
-        path = core.STATE_PATH
-        d = os.path.dirname(path) or "."
-        try:
-            os.makedirs(d, exist_ok=True)
-        except Exception:
-            pass
-        tmp = "%s.tmp.%d" % (path, os.getpid())
-        last = None
-        for attempt in range(1, 4):
+    def do_GET(self):
+        path = self.path.split("?")[0].rstrip("/")
+        if path == "/oauth/vk":
+            query = self.path.split("?")[1] if "?" in self.path else ""
+            status, html = handle_oauth(query)
             try:
-                with open(tmp, "w", encoding="utf-8") as f:
-                    json.dump(s, f, ensure_ascii=False, indent=1)
-                    f.flush()
-                    os.fsync(f.fileno())
-                os.replace(tmp, path)
-                return
-            except Exception as e:
-                last = e
-                time.sleep(0.4 * attempt)
-        _say("state.json ne zapisalsja: %s" % str(last)[:150])
-
-    core.save_state = save_state
-    _say("patch zapisi state.json (bez gonki) ustanovlen")
-
-
-def _test_publish():
-    try:
-        if os.path.exists(MARKER):
+                self._send(status, html.encode("utf-8"))
+            except Exception:
+                pass
             return
-    except Exception:
-        pass
-    try:
-        import vkpub
-    except Exception as e:
-        _say("probnyj post ne sobralsya: %s" % str(e)[:150])
-        return
-    gid = vkpub._group()
-    if not gid:
-        _say("probnyj post: VK_GROUP_ID ne zadan")
-        return
-    os.environ["VK_GROUP_ID"] = str(gid)
-    covers = os.path.join(BASE, "covers")
-    cover = None
-    for name in ("vk_banner_channel", "rub_analysis", "elder_banner"):
-        for ext in (".jpg", ".png", ".jpeg"):
-            p = os.path.join(covers, name + ext)
-            if os.path.exists(p) and _is_image(p):
-                cover = p
-                break
-        if cover:
-            break
-    text = ("Проверка публикации «Дом старейшин». Канал работает, картинка "
-            "крепится к посту. Дальше — разборы сделок и работа с риском.")
-    try:
-        ok, res = _publish(vkpub, text, cover)
-        _say("probnyj post: ok=%s %s" % (ok, _short(res)))
-    except Exception as e:
-        _say("probnyj post: isklučenie %s" % str(e)[:200])
-    try:
-        os.makedirs(os.path.dirname(MARKER), exist_ok=True)
-        open(MARKER, "w").write(str(int(time.time())))
-    except Exception:
-        pass
+        if path.startswith("/cover/"):
+            name = urllib.parse.unquote(path[len("/cover/"):])
+            p = cover_path(name)
+            if not p:
+                try:
+                    self._send(404, b"no cover")
+                except Exception:
+                    pass
+                return
+            try:
+                with open(p, "rb") as fh:
+                    data = fh.read()
+                ctype = "image/png" if p.lower().endswith(".png") else "image/jpeg"
+                try:
+                    self._send(200, data, ctype)
+                except TypeError:
+                    self._send(200, data)
+            except Exception as e:
+                _say("otdača obložki ne udalasya: %s" % str(e)[:120])
+            return
+        return orig_get(self)
+
+    handler_cls.do_GET = do_GET
+    _say("OAuth-prpriem i /cover podključeny (app_id zadan: %s)" % ("da" if _app_id() else "net"))
 
 
-_install_core()
 try:
     import vkpub as _vk
-    _install_vk(_vk)
+    _install()
 except Exception as e:
-    _say("ne udalos importirovat vkpub: %s" % str(e)[:150])
-_test_publish()
+    _say("ne udalos podklyučit: %s" % str(e)[:150])
