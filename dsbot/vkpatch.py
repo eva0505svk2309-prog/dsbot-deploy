@@ -1,25 +1,25 @@
 # -*- coding: utf-8 -*-
-"""Zagruzka fotografij v VK dlya soobščestva «Дом старейшин» — okončatelno.
+"""Zagruzka fotografij v VK + čin gonski zapisi sostoyaniya.
 
 Chto vyjasnili logi (19.12.2026):
-  * tokens u nas — token soobščestva; s nim nedostupny:
-      - photos.getWallUploadServer (oshibka 27),
-      - wall.get, wall.edit (oshibka 27);
+  * u nas token soobščestva; s nim nedostupny photos.getWallUploadServer,
+    photos.getUploadServer, wall.get, wall.edit (oshibka 27);
   * photos.getMessagesUploadServer + photos.saveMessagesPhoto — rabotaet, no foto
     kladyatsja v al'bom -64 (bez al'boma), i wall.post takoe vkladenie ignoriruet:
     post vyhodit s tekstom, kartinki net;
-  * itog: dlja steny nuzhna zalivka čerez photos.getUploadServer (al'bom
-    soobščestva) + photos.save, a vkladenie — 'photo<owner>_<id>'.
+  * zalivka fayla inogda otvečaet 405 Not Allowed — eto trotting VK, nado
+    povtorjat' s pauzoj;
+  * parallel'naja zapis state.json iz dvuh processov (avtoposting + events)
+    padaet s oshibkoj '/data/state.json.tmp' — oba processa pishut v odin
+    vremennyj fajl.
 
 Zdes:
-  1) put A: photos.getUploadServer (al'bom soobščestva) -> photos.save,
-     vklad klassičeskoj strokoj 'photo<owner>_<id>';
-  2) put B: photos.getMessagesUploadServer -> photos.saveMessagesPhoto,
-     vklad s al'bom_id -64 v JSON-opisanii;
-  3) zapasnoj variant vklada s access_key;
-  4) proverka otveta čerez wall.getById / posts.getById;
-  5) pošagnyj log VK-FOTO: — vidno, gde imenno obryv;
-  6) probnaja publikacija s kartinkoj odin raz (marker-fajl na /data).
+  1) zalivka s retry (3 popytki, pauza) na 405 i drugih oshibkah;
+  2) vklad stroitsja iz realnogo otveta VK (owner_id + id + access_key);
+  3) proverka rezul'tata čerez wall.getById / posts.getById;
+  4) avtoposting VK idet čerez novyj put, a ne čerez staruyu zagruzku;
+  5) state.json pishetsja v unikal'nyj vremennyj fajl processa — bez gonki;
+  6) pošagnyj log VK-FOTO:.
 
 Podklyučaetsja v start-komande servisa:
   python -c "import vkpatch, railway_main; railway_main.main()"
@@ -34,7 +34,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
-MARKER = "/data/vk_test_done5"
+MARKER = "/data/vk_test_done6"
 
 
 def _say(msg):
@@ -63,25 +63,28 @@ def _atts_of(res):
         return []
 
 
-def _send_file(upload_url, path):
-    """Zalivaet fajl na server VK, vozvraщaet slovar s photo/server/hash."""
-    try:
-        boundary = "----DSBVK" + str(int(time.time()))
-        fname = os.path.basename(path)
-        ctype = "image/jpeg" if fname.lower().endswith((".jpg", ".jpeg")) else "image/png"
-        body = b""
-        body += ("--%s\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"%s\"\r\n"
-                 "Content-Type: %s\r\n\r\n" % (boundary, fname, ctype)).encode()
-        with open(path, "rb") as fh:
-            body += fh.read() + b"\r\n"
-        body += ("--%s--\r\n" % boundary).encode()
-        req = urllib.request.Request(upload_url, data=body,
-                                     headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
-        with urllib.request.urlopen(req, timeout=90) as r:
-            return json.loads(r.read().decode("utf-8", "replace"))
-    except Exception as e:
-        _say("zagruzka fayla ne udelasya: %s" % str(e)[:200])
-        return None
+def _send_file(upload_url, path, tries=3):
+    """Zalivaet fajl na server VK s retry: VK otvečaet 405 (trotting)."""
+    for attempt in range(1, tries + 1):
+        try:
+            boundary = "----DSBVK" + str(int(time.time() * 1000))
+            fname = os.path.basename(path)
+            ctype = "image/jpeg" if fname.lower().endswith((".jpg", ".jpeg")) else "image/png"
+            body = b""
+            body += ("--%s\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"%s\"\r\n"
+                     "Content-Type: %s\r\n\r\n" % (boundary, fname, ctype)).encode()
+            with open(path, "rb") as fh:
+                body += fh.read() + b"\r\n"
+            body += ("--%s--\r\n" % boundary).encode()
+            req = urllib.request.Request(upload_url, data=body,
+                                         headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except Exception as e:
+            _say("zalivka fayla ne udelasya (popytka %d/%d): %s" % (attempt, tries, str(e)[:120]))
+            if attempt < tries:
+                time.sleep(4 * attempt)
+    return None
 
 
 def _try_path_a(vkpub, path, gid):
@@ -174,7 +177,7 @@ def _verify(vkpub, gid, post_id):
 
 
 def _publish(vkpub, text, cover):
-    """Publikuet post s foto: probaet put A, zatem put B, vse varianty vklada."""
+    """Publikuet post s foto: put A, zatem put B, vse varianty vklada."""
     gid = vkpub._group()
     params = {"owner_id": -int(gid), "message": vkpub.to_vk_text(text)}
     for name, fn in (("A", _try_path_a), ("B", _try_path_b)):
@@ -197,14 +200,58 @@ def _publish(vkpub, text, cover):
     return vkpub._call("wall.post", params, timeout=60)
 
 
-def _install():
-    try:
-        import vkpub
-    except Exception as e:
-        _say("ne udalos importirovat vkpub: %s" % str(e)[:150])
-        return
+def _install_vk(vkpub):
+    """Perekryvaet zakruzku foto tak, čtoby oba puti i proverka ušli v post."""
+    orig_post = vkpub.post
+
+    def post(text, photos=None, dry_run=False):
+        if dry_run:
+            return orig_post(text, photos=photos, dry_run=True)
+        if photos:
+            paths = [photos] if isinstance(photos, str) else list(photos)
+            paths = [p for p in paths if p and os.path.exists(p)]
+            if paths:
+                return _publish(vkpub, text, paths[0])
+        return orig_post(text, photos=photos, dry_run=dry_run)
+
+    vkpub.post = post
     vkpub._post_with_photo = _publish
     _say("patch zagruzki foto u VK ustanovlen")
+
+
+def _install_core():
+    """Ustranyaet gonku za state.json: u kazhdogo processa svoj vremennyj fajl."""
+    try:
+        import core
+    except Exception as e:
+        _say("ne udalos importirovat core: %s" % str(e)[:120])
+        return
+    orig_save = core.save_state
+
+    def save_state(s):
+        path = core.STATE_PATH
+        d = os.path.dirname(path) or "."
+        try:
+            os.makedirs(d, exist_ok=True)
+        except Exception:
+            pass
+        tmp = "%s.tmp.%d" % (path, os.getpid())
+        last = None
+        for attempt in range(1, 4):
+            try:
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump(s, f, ensure_ascii=False, indent=1)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp, path)
+                return
+            except Exception as e:
+                last = e
+                time.sleep(0.4 * attempt)
+        _say("state.json ne zapisalsja: %s" % str(last)[:150])
+
+    core.save_state = save_state
+    _say("patch zapisi state.json (bez gonki) ustanovlen")
 
 
 def _test_publish():
@@ -247,5 +294,10 @@ def _test_publish():
         pass
 
 
-_install()
+_install_core()
+try:
+    import vkpub as _vk
+    _install_vk(_vk)
+except Exception as e:
+    _say("ne udalos importirovat vkpub: %s" % str(e)[:150])
 _test_publish()
