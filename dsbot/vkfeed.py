@@ -22,6 +22,10 @@ try:
     import chartgen
 except Exception:
     chartgen = None
+try:
+    import links as dslinks
+except Exception:
+    dslinks = None
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 LAST_CLOSED_ID = None
