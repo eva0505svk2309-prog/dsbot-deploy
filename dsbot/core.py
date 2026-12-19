@@ -18,6 +18,7 @@ def msk_now():
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 import guard
+import links as dslinks
 
 CFG = json.load(open(os.path.join(BASE,"config.json"), encoding="utf-8"))
 LEGAL = json.load(open(os.path.join(BASE,"legal.json"), encoding="utf-8"))
@@ -51,9 +52,16 @@ def tg_file(method, path, **params):
     for k,v in fields.items():
         body += f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
         fname = os.path.basename(path)
-    is_video = fname.lower().endswith((".mp4", ".mov", ".webm", ".mkv"))
-    field = "video" if is_video else "photo"
-    ctype = "video/mp4" if is_video else ("image/jpeg" if fname.lower().endswith((".jpg", ".jpeg")) else "image/png")
+    low = fname.lower()
+    is_video = low.endswith((".mp4", ".mov", ".webm", ".mkv"))
+    is_audio = low.endswith((".mp3", ".ogg", ".oga", ".m4a", ".opus"))
+    field = "video" if is_video else ("voice" if is_audio else "photo")
+    if is_video:
+        ctype = "video/mp4"
+    elif is_audio:
+        ctype = "audio/mpeg"
+    else:
+        ctype = "image/jpeg" if low.endswith((".jpg", ".jpeg")) else "image/png"
     body += ("--%s\r\nContent-Disposition: form-data; name=\"%s\"; filename=\"%s\"\r\nContent-Type: %s\r\n\r\n" % (boundary, field, fname, ctype)).encode()
     body += open(path,"rb").read() + b"\r\n"
     body += f"--{boundary}--\r\n".encode()
@@ -222,6 +230,7 @@ def _split_caption(text, limit):
 def publish(text, photo=None, action="autopost", buttons=None):
     """Публикация в собственный канал. Проходит гард и лимит 1 пост/сутки.
     buttons: [{"text": "...", "callback_data": "..."}] — inline-клавиатура под постом."""
+    text = dslinks.append(text, html=True)
     ok, why = guard.check(action, text, chat_id=CFG["channel_id"])
     if not ok:
         log("BLOCKED:", why); return {"ok": False, "blocked": True, "reason": why}
@@ -254,12 +263,24 @@ def publish(text, photo=None, action="autopost", buttons=None):
     if r.get("ok"):
         append_sent_post(r["result"]["message_id"])
         log("PUBLISHED:", r["result"]["message_id"])
+        try:
+            import voice as dsv
+            mp = r["result"]["message_id"]
+            vp = dsv.voice_for_post("tg_%s" % mp, text)
+            if vp:
+                rv = tg_file("sendVoice", vp, chat_id=CFG["channel_id"])
+                log("VOICE:", "ok" if rv.get("ok") else rv.get("description"))
+            else:
+                log("VOICE: synth failed")
+        except Exception as e:
+            log("VOICE FAILED:", str(e)[:200])
     else:
         log("PUBLISH FAILED:", r.get("description"))
     return r
 
 def publish_video(path, text, action="publish_channel", buttons=None):
     """Публикация видео в собственный канал. Гард и лимит 1 пост/сутки — как у фото."""
+    text = dslinks.append(text, html=True)
     if not os.path.exists(path):
         return {"ok": False, "description": "видеофайл не найден"}
     ok, why = guard.check(action, text, chat_id=CFG["channel_id"])
