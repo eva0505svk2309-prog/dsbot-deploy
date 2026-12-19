@@ -11,10 +11,11 @@ Zdes:
   2) zapasnoj put: photos.getMessagesUploadServer -> photos.saveMessagesPhoto;
   3) owner_id v vklade vsegda ID soobščestva so znakom minus;
   4) pošagnyj log VK-FOTO: — vidno, gde imenno obryv;
-  5) odno razovaja probnaja publikacija s kartinkoj (DSBOT_VK_TEST=1),
-     čtoby srazu proverit, čto foto i video realno doeždjat do steny.
+  5) probnaja publikacija s kartinkoj pri pervom starte (marker-fajl),
+     čtoby srazu proverit, čto foto realno doeždjat do steny.
 
-Podklyučaetsja v start-komande servisa: python -c "import vkpatch, railway_main; railway_main.main()"
+Podklyučaetsja v start-komande servisa:
+  python -c "import vkpatch, railway_main; railway_main.main()"
 """
 import os
 import sys
@@ -25,6 +26,8 @@ import urllib.request
 BASE = os.path.dirname(os.path.abspath(__file__))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
+
+MARKER = "/data/vk_test_done"
 
 
 def _say(msg):
@@ -135,13 +138,14 @@ def _install():
 
 
 def _test_publish():
-    """Odno razovaja probnaja publikacija s kartinkoj — proverka pered tem, kak
-    avtoposting pustit zastegnutaja na realny grafik. KLIK: DSBOT_VK_TEST=1."""
-    if os.environ.get("DSBOT_VK_TEST", "").strip() != "1":
-        return
+    """Probnaja publikacija s kartinkoj — odin raz, c marker-fajlom na /data."""
+    try:
+        if os.path.exists(MARKER):
+            return
+    except Exception:
+        pass
     try:
         import vkpub
-        import cover_map as cm
     except Exception as e:
         _say("probnyj post ne sobralsya: %s" % str(e)[:150])
         return
@@ -150,19 +154,28 @@ def _test_publish():
         _say("probnyj post: VK_GROUP_ID ne zadan")
         return
     os.environ["VK_GROUP_ID"] = str(gid)
+    covers = os.path.join(BASE, "covers")
     cover = None
     for name in ("vk_banner_channel", "rub_analysis", "elder_banner"):
-        p = os.path.join(BASE, "covers", name + (".jpg" if os.path.exists(os.path.join(BASE, "covers", name + ".jpg")) else ".png"))
-        if os.path.exists(p):
-            cover = p
+        for ext in (".jpg", ".png", ".jpeg"):
+            p = os.path.join(covers, name + ext)
+            if os.path.exists(p):
+                cover = p
+                break
+        if cover:
             break
     text = ("Проверка публикации «Дом старейшин». Канал работает, картинка "
-            "крепится к посту. Следите за разборами сделок и работой с риском.")
+            "крепится к посту. Дальше — разборы сделок и работа с риском.")
     try:
         ok, res = vkpub.post(text, photos=[cover] if cover else None)
         _say("probnyj post: %s %s" % ("OK" if ok else "NE OK", _short(res)))
     except Exception as e:
         _say("probnyj post: isklučenie %s" % str(e)[:200])
+    try:
+        os.makedirs(os.path.dirname(MARKER), exist_ok=True)
+        open(MARKER, "w").write(str(int(time.time())))
+    except Exception:
+        pass
 
 
 _install()
