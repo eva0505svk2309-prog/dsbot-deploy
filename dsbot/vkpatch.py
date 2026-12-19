@@ -5,7 +5,7 @@ Chto vyjasnili logi (19.12.2026):
   * tokens u nas — token soobščestva; s nim nedostupny:
       - photos.getWallUploadServer (oshibka 27),
       - wall.get, wall.edit (oshibka 27);
-  * photos.getMessagesUploadServer + photos.saveMessagesPhoto — rABOTAET, no foto
+  * photos.getMessagesUploadServer + photos.saveMessagesPhoto — rabotaet, no foto
     kladyatsja v al'bom -64 (bez al'boma), i wall.post takoe vkladenie ignoriruet:
     post vyhodit s tekstom, kartinki net;
   * itog: dlja steny nuzhna zalivka čerez photos.getUploadServer (al'bom
@@ -16,9 +16,8 @@ Zdes:
      vklad klassičeskoj strokoj 'photo<owner>_<id>';
   2) put B: photos.getMessagesUploadServer -> photos.saveMessagesPhoto,
      vklad s al'bom_id -64 v JSON-opisanii;
-  3) put C: to že, no vklad 'photo<owner>_<id>_<access_key>';
-  4) proverka otveta wall.post čerez wall.getById, a esli on nedostupen —
-     sverka čerez 'posts.getById' (metod tolko dlja členov gruppy, inoče net);
+  3) zapasnoj variant vklada s access_key;
+  4) proverka otveta čerez wall.getById / posts.getById;
   5) pošagnyj log VK-FOTO: — vidno, gde imenno obryv;
   6) probnaja publikacija s kartinkoj odin raz (marker-fajl na /data).
 
@@ -36,7 +35,6 @@ if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
 MARKER = "/data/vk_test_done5"
-API_VER = "5.199"
 
 
 def _say(msg):
@@ -66,7 +64,7 @@ def _atts_of(res):
 
 
 def _send_file(upload_url, path):
-    """Zalivaet fajl na server VK, vozvraщaet slovar' s photo/server/hash."""
+    """Zalivaet fajl na server VK, vozvraщaet slovar s photo/server/hash."""
     try:
         boundary = "----DSBVK" + str(int(time.time()))
         fname = os.path.basename(path)
@@ -82,7 +80,7 @@ def _send_file(upload_url, path):
         with urllib.request.urlopen(req, timeout=90) as r:
             return json.loads(r.read().decode("utf-8", "replace"))
     except Exception as e:
-        _say("zagruzka fajla ne udelasya: %s" % str(e)[:200])
+        _say("zagruzka fayla ne udelasya: %s" % str(e)[:200])
         return None
 
 
@@ -164,6 +162,17 @@ def _attachment_variants(item, gid):
     return variants
 
 
+def _verify(vkpub, gid, post_id):
+    """Proverjaet, est li u poste realno vklady."""
+    for meth in ("wall.getById", "posts.getById"):
+        ok, res = vkpub._call(meth, {"owner_id": -int(gid), "post_id": post_id, "extended": 1}, timeout=45)
+        if ok and _atts_of(res):
+            _say("PROVERKA %s: vkladov=%d — kartinka EST" % (meth, len(_atts_of(res))))
+            return True
+        _say("PROVERKA %s: net vkladov %s" % (meth, _short(res)))
+    return False
+
+
 def _publish(vkpub, text, cover):
     """Publikuet post s foto: probaet put A, zatem put B, vse varianty vklada."""
     gid = vkpub._group()
@@ -181,22 +190,11 @@ def _publish(vkpub, text, cover):
             if not ok or not post_id:
                 continue
             if _verify(vkpub, gid, post_id):
-                _say("USPEH: post %s s KARTINKOJ (put %s)" % (post_id, name партия))
+                _say("USPEH: post %s s KARTINKOJ, put %s" % (post_id, name))
                 return ok, res
         _say("PUT %s: ni odin vklad ne pokazalsja" % name)
     _say("VNEDRENIE: kartinka ne prikrylas")
     return vkpub._call("wall.post", params, timeout=60)
-
-
-def _verify(vkpub, gid, post_id):
-    """Proverjaet, est li u poste realno vklady."""
-    for meth in ("wall.getById", "posts.getById"):
-        ok, res = vkpub._call(meth, {"owner_id": -int(gid), "post_id": post_id, "extended": 1}, timeout=45)
-        if ok and _atts_of(res):
-            _say("PROVERKA %s: vkladov=%d — kartinka EST" % (meth, len(_atts_of(res))))
-            return True
-        _say("PROVERKA %s: net vkladov %s" % (meth, _short(res)))
-    return False
 
 
 def _install():
