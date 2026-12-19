@@ -20,11 +20,11 @@ ROOM_SECRET = os.environ.get("ROOM_SECRET", "").strip()
 CFG_ROOM = {"billing_mode": "direct", "currency": "XTR"}
 
 TARIFFS = [
-    {"id": "start",   "stars": 150,  "hours": 2,   "reviews": 1,  "per_day": 1,  "title": "Старт",    "label": "1 разбор сделки, доступ на 2 часа"},
-    {"id": "review",  "stars": 350,  "hours": 6,   "reviews": 4,  "per_day": 2,  "title": "Разбор",   "label": "4 разбора, доступ на 6 часов"},
-    {"id": "halfday", "stars": 600,  "hours": 12,  "reviews": 8,  "per_day": 3,  "title": "Полдня",   "label": "8 разборов, доступ на 12 часов"},
-    {"id": "day",     "stars": 900,  "hours": 24,  "reviews": 12, "per_day": 5,  "title": "День",     "label": "12 разборов за сутки, до 5 в сутки"},
-    {"id": "week",    "stars": 2000, "hours": 168, "reviews": 40, "per_day": 10, "title": "Неделя",   "label": "40 разборов за неделю, до 10 в сутки, все материалы"},
+    {"id": "start",   "stars": 150,  "hours": 2,   "reviews": 3,   "per_day": 2,  "title": "Старт",    "label": "3 разбора сделки, доступ на 2 часа"},
+    {"id": "review",  "stars": 350,  "hours": 6,   "reviews": 8,   "per_day": 3,  "title": "Разбор",   "label": "8 разборов, доступ на 6 часов"},
+    {"id": "halfday", "stars": 600,  "hours": 12,  "reviews": 16,  "per_day": 5,  "title": "Полдня",   "label": "16 разборов, доступ на 12 часов"},
+    {"id": "day",     "stars": 900,  "hours": 24,  "reviews": 30,  "per_day": 8,  "title": "День",     "label": "30 разборов за сутки, до 8 в сутки"},
+    {"id": "week",    "stars": 2000, "hours": 168, "reviews": 80,  "per_day": 15, "title": "Неделя",   "label": "80 разборов за неделю, до 15 в сутки, все материалы"},
 ]
 
 

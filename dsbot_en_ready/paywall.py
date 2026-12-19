@@ -20,11 +20,11 @@ ROOM_SECRET = os.environ.get("ROOM_SECRET", "").strip()
 CFG_ROOM = {"billing_mode": "direct", "currency": "XTR"}
 
 TARIFFS = [
-    {"id": "start",   "stars": 150,  "hours": 2,   "reviews": 1,  "per_day": 1,  "title": "Старт",    "title_en": "Start",     "label": "1 разбор сделки, доступ на 2 часа", "label_en": "1 trade review, 2 h of access"},
-    {"id": "review",  "stars": 350,  "hours": 6,   "reviews": 4,  "per_day": 2,  "title": "Разбор",   "title_en": "Review",    "label": "4 разбора, доступ на 6 часов", "label_en": "4 reviews, 6 h of access"},
-    {"id": "halfday", "stars": 600,  "hours": 12,  "reviews": 8,  "per_day": 3,  "title": "Полдня",   "title_en": "Half-day",  "label": "8 разборов, доступ на 12 часов", "label_en": "8 reviews, 12 h of access"},
-    {"id": "day",     "stars": 900,  "hours": 24,  "reviews": 12, "per_day": 5,  "title": "День",     "title_en": "Day",       "label": "12 разборов за сутки, до 5 в сутки", "label_en": "12 reviews over 24 h, up to 5 per day"},
-    {"id": "week",    "stars": 2000, "hours": 168, "reviews": 40, "per_day": 10, "title": "Неделя",   "title_en": "Week",      "label": "40 разборов за неделю, до 10 в сутки, все материалы", "label_en": "40 reviews over a week, up to 10 per day, all materials"},
+    {"id": "start",   "stars": 150,  "hours": 2,   "reviews": 3,   "per_day": 2,  "title": "Старт",    "title_en": "Start",     "label": "3 разбора сделки, доступ на 2 часа", "label_en": "3 trade reviews, 2 h of access"},
+    {"id": "review",  "stars": 350,  "hours": 6,   "reviews": 8,   "per_day": 3,  "title": "Разбор",   "title_en": "Review",    "label": "8 разборов, доступ на 6 часов", "label_en": "8 reviews, 6 h of access"},
+    {"id": "halfday", "stars": 600,  "hours": 12,  "reviews": 16,  "per_day": 5,  "title": "Полдня",   "title_en": "Half-day",  "label": "16 разборов, доступ на 12 часов", "label_en": "16 reviews, 12 h of access"},
+    {"id": "day",     "stars": 900,  "hours": 24,  "reviews": 30,  "per_day": 8,  "title": "День",     "title_en": "Day",       "label": "30 разборов за сутки, до 8 в сутки", "label_en": "30 reviews over 24 h, up to 8 per day"},
+    {"id": "week",    "stars": 2000, "hours": 168, "reviews": 80,  "per_day": 15, "title": "Неделя",   "title_en": "Week",      "label": "80 разборов за неделю, до 15 в сутки, все материалы", "label_en": "80 reviews over a week, up to 15 per day, all materials"},
 ]
 
 
