@@ -1,4 +1,5 @@
-"""Railway-tochka vhoda dlya bota «Дом старейшин».
+"""
+Railway-tochka vhoda dlya bota «Дом старейшин».
 
 Zapuskayet dva protsessa v odnom konteynere:
   * avtoposting (publikatsiya postov v svoj kanal);
@@ -25,6 +26,7 @@ os.environ[TOKEN_ENV] = tok
 import core, runner, autopost
 import cover_map as cm
 import events_watch
+import enrich
 
 
 def _autopost():
@@ -44,6 +46,7 @@ def _events():
 
 
 def main():
+    enrich.install()
     th = threading.Thread(target=_http_server, daemon=True)
     th.start()
     core.log("Railway: start, BASE =", BASE)
