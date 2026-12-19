@@ -1,7 +1,7 @@
 """
 Voice-over for every post of the EN channel "House of Elders".
 
-Edge TTS (neural voice, no keys) with Google Translate TTS as a fallback.
+Edge TTS (neural voice, no API keys) with Google Translate TTS as a fallback.
 The MP3 is sent to the channel as a separate voice message right after the post.
 Cache: /data/voice_cache/<post_id>.mp3
 """
