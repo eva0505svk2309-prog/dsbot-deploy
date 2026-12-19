@@ -103,10 +103,17 @@ def handle_successful_payment(u):
             try:
                 rec = paywall.handle_successful_payment(uid, payload, int(amount or 0))
                 if rec:
+                    tok = paywall.mint_token(uid, rec)
+                    left = rec.get("reviews_left")
+                    line = ("Разборы: без ограничения." if rec.get("unlimited")
+                            else "Осталось разборов: %s." % left)
                     send(uid, ("<b>Оплата получена.</b>\n\n"
                                "Доступ в приватную комнату открыт до %s.\n\n"
+                               "%s\n\n"
+                               "Токен для тренажёра:\n<code>%s</code>\n\n"
                                "Ссылка на вход: %s\n\n"
-                               % (rec.get("until"), handler.site().get("group_invite", "")))
+                               % (rec.get("until"), line, tok,
+                                  handler.site().get("group_invite", "")))
                           + core.LEGAL.get("disclaimer_short", ""))
             except Exception as e:
                 core.log("ERR room grant:", e)
@@ -150,6 +157,7 @@ def _set_commands():
         "glossary",
         "room",
         "myroom",
+        "roomtoken",
         "partner"
         ]
         api("setMyCommands", commands=json.dumps(cmds, ensure_ascii=False))

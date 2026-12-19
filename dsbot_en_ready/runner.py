@@ -98,10 +98,16 @@ def _room_grant_on_payment(u, sp, amount):
     uid = str((u.get("message", {}).get("from") or {}).get("id"))
     rec = paywall.handle_successful_payment(uid, payload, int(amount or 0))
     if rec:
+        tok = paywall.mint_token(uid, rec)
+        left = rec.get("reviews_left")
+        line = ("Reviews: unlimited." if rec.get("unlimited")
+                else "Reviews left: %s." % left)
         send(uid, ("<b>Payment received.</b>\n\n"
                    "Private room access is open until %s.\n\n"
-                   "Entry link: https://t.me/+IdkSAYo9A_RiZTAy\n\n"
-                   % (rec.get("until"), _site().get("group_invite", "")))
+                   "%s\n\n"
+                   "Token for the simulator:\n<code>%s</code>\n\n"
+                   "Entry link: %s\n\n"
+                   % (rec.get("until"), line, tok, _site().get("group_invite", "")))
               + core.LEGAL.get("disclaimer_short", ""))
     return True
 
@@ -155,6 +161,7 @@ def _set_commands():
         "sim",
         "room",
         "myroom",
+        "roomtoken",
         "partner"
         ]
         api("setMyCommands", commands=json.dumps(cmds, ensure_ascii=False))

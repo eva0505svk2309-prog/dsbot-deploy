@@ -90,6 +90,11 @@ def t_promo(uid, code):
         core.save_state(s)
     except Exception as e:
         return "Промокод принят, но доступ не записался. Напишите боту ещё раз."
+    # промокод открывает и комнату: безлимит разборов на 31 день
+    try:
+        paywall.grant_promo_access(uid, p.get("grants", "Доступ в закрытую группу проекта"))
+    except Exception as e:
+        core.log("ERR promo room access:", e)
     try:
         if code.startswith("PARTNER-"):
             partner_mark_used(code)
@@ -130,6 +135,26 @@ def t_myroom(uid):
     """Текущий доступ в приватную комнату."""
     return paywall.status_text(uid)
 
+
+def t_roomtoken(uid):
+    """Токен доступа для мини-приложения тренажёра."""
+    rec = paywall.access(uid)
+    if not rec:
+        return ("Активного доступа нет. Отправьте /room — там тарифы, "
+                "или /promo КОД, если у вас промокод.")
+    tok = paywall.mint_token(uid, rec)
+    left = rec.get("reviews_left")
+    per_day = rec.get("per_day", 0)
+    line = ("Разборы: без ограничения." if rec.get("unlimited")
+            else f"Осталось разборов: {left}.")
+    return ("<b>Токен доступа</b>\n\n"
+            f"Скопируйте его в тренажёр (или откройте тренажёр из этого бота — "
+            "тогда токен подставится сам).\n\n"
+            f"<code>{tok}</code>\n\n"
+            f"{line}\n"
+            + (f"Не больше {per_day} разборов в сутки.\n" if per_day else "")
+            + "\n" + LEGAL.get("disclaimer_short", ""))
+
 def t_room_buy(uid, tariff_id):
     """Выставляет счёт на оплату тарифа комнаты."""
     t = paywall.tariff_by_id(tariff_id)
@@ -139,7 +164,8 @@ def t_room_buy(uid, tariff_id):
     if r.get("ok"):
         return ("<b>Счёт выставлен.</b>\n\n"
                 "Тариф: %s — %d Stars, доступ на %d ч.\n\n"
-                "После оплаты доступ откроется автоматически, статус — /myroom.\n\n"
+                "После оплаты доступ откроется автоматически, статус — /myroom, "
+                "токен для тренажёра — /roomtoken.\n\n"
                 % (t["title"], t["stars"], t["hours"])
                 + LEGAL.get("disclaimer_short", ""))
     return "Не удалось открыть платёжный лист. Попробуйте позже или напишите /paysupport."
@@ -423,6 +449,8 @@ def handle(uid, text):
         return t_room(uid)
     if tl.startswith("/myroom"):
         return t_myroom(uid)
+    if tl.startswith("/roomtoken"):
+        return t_roomtoken(uid)
     if tl.startswith("/club"):
         return t_club(uid)
     if tl.startswith("/joinclub"):
@@ -442,4 +470,4 @@ def handle(uid, text):
                   buttons=[{"text": "🎮 Открыть тренажёр", "web_app": {"url": MINIAPP_URL}}])
             return ""
         return sim.handle(uid, args)
-    return "Неизвестная команда. Список: /tools /stats /money /rules /terms /paysupport /club /promo /sim /glossary"
+    return "Неизвестная команда. Список: /tools /stats /money /rules /terms /paysupport /club /promo /room /myroom /roomtoken /sim /glossary"

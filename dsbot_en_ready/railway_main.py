@@ -60,6 +60,7 @@ import http.server, socketserver, urllib.request, urllib.parse, json as _json
 
 def _make_handler():
     import runner as _runner
+    import paywall as _paywall
 
     class H(http.server.BaseHTTPRequestHandler):
         def _send(self, code, body=b"", ctype="application/json"):
@@ -73,6 +74,24 @@ def _make_handler():
                 pass
 
         def do_GET(self):
+            # /api/room/check?token=... -> access state by signed token or uid
+            if self.path.split("?")[0].rstrip("/") == "/api/room/check":
+                key = self.headers.get("X-Room-Key") or ""
+                if not _paywall.room_secret_set() or key != _paywall.ROOM_SECRET:
+                    self._send(403, _json.dumps({"ok": False, "reason": "forbidden"}).encode())
+                    return
+                qs = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+                tok = (qs.get("token") or [""])[0]
+                uid = (qs.get("uid") or [""])[0]
+                if tok:
+                    info = _paywall.room_info_from_token(tok)
+                elif uid:
+                    info = _paywall.room_check_by_uid(uid)
+                else:
+                    info = {"ok": False, "reason": "no_uid"}
+                self._send(200 if info.get("ok") else 403,
+                           _json.dumps(info, ensure_ascii=False).encode())
+                return
             if self.path.rstrip("/") in ("/health", ""):
                 self._send(200, _json.dumps({"ok": True, "bot": "dom_stareishin"}).encode())
             else:
@@ -80,6 +99,20 @@ def _make_handler():
 
         def do_POST(self):
             path = self.path.split("?")[0].rstrip("/")
+            if path == "/api/room/use":
+                n = int(self.headers.get("Content-Length") or 0)
+                raw = self.rfile.read(n) if n else b""
+                try:
+                    t = _json.loads(raw.decode() or "{}")
+                except Exception:
+                    t = {}
+                key = self.headers.get("X-Room-Key") or ""
+                if not _paywall.room_secret_set() or key != _paywall.ROOM_SECRET:
+                    self._send(403, _json.dumps({"ok": False, "reason": "forbidden"}).encode())
+                    return
+                r = _paywall.use_review_by_uid(str(t.get("uid") or ""))
+                self._send(200 if r.get("ok") else 403, _json.dumps(r, ensure_ascii=False).encode())
+                return
             if not path.startswith("/webhook"):
                 self._send(404, b'{"ok": false}')
                 return

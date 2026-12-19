@@ -274,6 +274,11 @@ def t_promo(uid, code):
         core.save_state(s)
     except Exception as e:
         return "Promo code accepted, but access was not saved. Please send it to the bot again."
+    # a promo code also opens the room: unlimited reviews for 31 days
+    try:
+        paywall.grant_promo_access(uid, p.get("grants", "Access to the private group"))
+    except Exception as e:
+        core.log("ERR promo room access:", e)
     if code.startswith("PARTNER-"):
         try:
             partner_mark_used(code)
@@ -369,6 +374,24 @@ def t_paysupport():
             "Eva — AI assistant of the Elders' House project. A human reviews every case.")
 
 
+def t_roomtoken(uid):
+    """Access token for the simulator mini app."""
+    rec = paywall.access(uid)
+    if not rec:
+        return ("No active access. Send /room to see the tariffs, "
+                "or /promo CODE if you have a promo code.")
+    tok = paywall.mint_token(uid, rec)
+    left = rec.get("reviews_left")
+    per_day = rec.get("per_day", 0)
+    line = ("Reviews: unlimited." if rec.get("unlimited")
+            else "Reviews left: %s." % left)
+    return ("<b>Access token</b>\n\n"
+            "Copy it into the simulator (or open the simulator from this bot — "
+            "the token is inserted automatically).\n\n"
+            "<code>%s</code>\n\n%s\n"
+            + (f"Not more than %s reviews per day.\n" % per_day if per_day else "")
+            + "\n" + LEGAL.get("disclaimer_short", ""))
+
 def handle(uid, text):
     t = (text or "").strip()
     tl = t.lower()
@@ -398,6 +421,8 @@ def handle(uid, text):
         return t_buy(uid)
     if tl.startswith("/myroom"):
         return paywall.status_text(uid, "en")
+    if tl.startswith("/roomtoken"):
+        return t_roomtoken(uid)
     if tl.startswith("/room"):
         parts = t.split(None, 2)
         sub = parts[1].strip().lower() if len(parts) > 1 else ""
