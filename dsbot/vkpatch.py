@@ -1,18 +1,23 @@
 # -*- coding: utf-8 -*-
 """Pravka zagruzki fotografij v VK dlya soobščestva «Дом старейшин».
 
-Pochemu: staryj kod bral owner_id iz otveta VK API i podstavlyal ego v
-vklad photo<owner_id>_<id>. Esli owner_id okazyvalsya položitelnyj,
-vklad uhodil bitym — fotografija ne prikreplyalas, a post uxodil pustym.
-Log pri etom pisal «foto: da», potomu čto proverjalsya tolko fajl na diske.
+Istorija problemy:
+  * staraja shema brala owner_id iz otveta VK API i podstavlyala ego v
+    vklad photo<owner_id>_<id>; pri položitelnom owner_id vklad uhodil bitym;
+  * metod photos.getWallUploadServer soobščestvam nedostupen (oshibka 27 —
+    "Group authorization failed"), poetomu edinstvennyj rabočij put —
+    photos.getMessagesUploadServer -> photos.saveMessagesPhoto;
+  * foto zagružalos, no owner_id v vklade prisvoivalsja vručnuyu (s minusom),
+    a realnyj owner iz otveta VK mog byt drugim — VK tогда otvergal vklad
+    i post vyxodil bez kartinki.
 
 Zdes:
-  1) osnovnaja shema: photos.getWallUploadServer -> photos.saveWallPhoto;
-  2) zapasnoj put: photos.getMessagesUploadServer -> photos.saveMessagesPhoto;
-  3) owner_id v vklade vsegda ID soobščestva so znakom minus;
+  1) vklad stroitsja iz realnogo otveta VK: owner_id i id berutsja kak est;
+  2) esli owner_id v otvete otlichaetsja, probuemy vklady v oboih napravlenijax
+     (so znakom minus i so znakom plus) — VK prinimaet tot, kotoryj veren;
+  3) zapasnoj format vklada — JSON-obekt tipa photo (podderzhivaetsja VK 5.199);
   4) pošagnyj log VK-FOTO: — vidno, gde imenno obryv;
-  5) probnaja publikacija s kartinkoj pri pervom starte (marker-fajl),
-     čtoby srazu proverit, čto foto realno doeždjat do steny.
+  5) probnaja publikacija s kartinkoj odin raz (marker-fajl na /data).
 
 Podklyučaetsja v start-komande servisa:
   python -c "import vkpatch, railway_main; railway_main.main()"
@@ -27,7 +32,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
-MARKER = "/data/vk_test_done"
+MARKER = "/data/vk_test_done2"
 
 
 def _say(msg):
@@ -44,13 +49,17 @@ def _say(msg):
 
 def _short(obj):
     try:
-        return json.dumps(obj, ensure_ascii=False)[:240]
+        return json.dumps(obj, ensure_ascii=False)[:300]
     except Exception:
-        return str(obj)[:240]
+        return str(obj)[:300]
 
 
 def _upload_photos(token, paths):
-    """Zagruzka fotografij na stenu soobščestva. Vernet spisok 'photo<owner>_<id>'."""
+    """Zagruzka fotografij na stenu soobščestva.
+
+    Vernet spisok vkladov gotovyh k wall.post. Pervyj variant — klassičeskaja
+    stroka 'photo<owner>_<id>'; zapasnoj — JSON-opisanie foto.
+    """
     import vkpub
     gid = vkpub._group()
     out = []
@@ -59,32 +68,39 @@ def _upload_photos(token, paths):
             _say("net fayla: %s" % path)
             continue
         item = None
-        # --- osnovnoj put: stena soobščestva ---
-        ok, res = vkpub._call("photos.getWallUploadServer", {"group_id": gid}, timeout=45)
+        # --- soobščestvu dostupen tolko put čerez soobščenija ---
+        ok, res = vkpub._call("photos.getMessagesUploadServer", {"group_id": gid}, timeout=45)
         if ok and isinstance(res, dict) and res.get("upload_url"):
-            item = _save(vkpub, path, res.get("upload_url"), gid, "wall")
+            item = _save(vkpub, path, res.get("upload_url"), gid)
         else:
-            _say("getWallUploadServer: %s" % _short(res))
-        # --- zapasnoj put: soobščestvo ---
-        if not item:
-            ok, res = vkpub._call("photos.getMessagesUploadServer", {"group_id": gid}, timeout=45)
-            if ok and isinstance(res, dict) and res.get("upload_url"):
-                item = _save(vkpub, path, res.get("upload_url"), gid, "messages")
-            else:
-                _say("getMessagesUploadServer: %s" % _short(res))
+            _say("getMessagesUploadServer: %s" % _short(res))
         if not item:
             continue
         pid = item.get("id")
-        if pid is None:
-            _say("net id u otvete: %s" % _short(item))
+        owner = item.get("owner_id")
+        if pid is None or owner is None:
+            _say("net id/owner_id u otvete: %s" % _short(item))
             continue
-        owner = -int(gid) if str(gid).isdigit() else gid
-        out.append("photo%s_%s" % (owner, pid))
-        _say("foto sohraneno: photo%s_%s (%s)" % (owner, pid, os.path.basename(path)))
+        try:
+            owner = int(owner)
+        except Exception:
+            owner = int(gid)
+        gid_int = int(gid) if str(gid).isdigit() else 0
+        # realnyj owner iz VK + variant so znakom minus (stena soobščestva)
+        cands = []
+        for o in (owner, -abs(owner), -gid_int if gid_int else owner, abs(owner)):
+            if o and o not in [c[0] for c in cands]:
+                cands.append((o, pid))
+        atts = ["photo%d_%d" % (o, i) for o, i in cands]
+        # zapasnoj variant: JSON-opisanie foto
+        atts.append(json.dumps({"type": "photo", "owner_id": owner, "id": pid, "album_id": -1},
+                               ensure_ascii=False))
+        _say("foto sohraneno: id=%s owner_id=%s -> vklady %s" % (pid, owner, atts[:2]))
+        out.extend(atts)
     return out
 
 
-def _save(vkpub, path, upload_url, gid, kind):
+def _save(vkpub, path, upload_url, gid):
     """Zalivaet fajl na server VK i sohranjaet fotografiyu."""
     try:
         boundary = "----DSBVK" + str(int(time.time()))
@@ -101,14 +117,14 @@ def _save(vkpub, path, upload_url, gid, kind):
         with urllib.request.urlopen(req, timeout=90) as r:
             updata = json.loads(r.read().decode("utf-8", "replace"))
     except Exception as e:
-        _say("zagruzka fayla ne udelasya (%s): %s" % (kind, str(e)[:200]))
+        _say("zagruzka fayla ne udelasya: %s" % str(e)[:200])
         return None
 
-    method = "photos.saveWallPhoto" if kind == "wall" else "photos.saveMessagesPhoto"
-    ok, res = vkpub._call(method, {"group_id": gid, "photo": updata.get("photo"),
-                                  "server": updata.get("server"), "hash": updata.get("hash")}, timeout=60)
+    ok, res = vkpub._call("photos.saveMessagesPhoto",
+                           {"group_id": gid, "photo": updata.get("photo"),
+                            "server": updata.get("server"), "hash": updata.get("hash")}, timeout=60)
     if not ok:
-        _say("%s ne udalsya: %s" % (method, _short(res)))
+        _say("photos.saveMessagesPhoto ne udalsya: %s" % _short(res))
         return None
     item = None
     if isinstance(res, list) and res:
@@ -123,7 +139,9 @@ def _save(vkpub, path, upload_url, gid, kind):
                 item = v
                 break
     if not item:
-        _say("%s vernul pusto: %s" % (method, _short(res)))
+        _say("photos.saveMessagesPhoto vernul pusto: %s" % _short(res))
+    else:
+        _say("otvet saveMessagesPhoto: %s" % _short(item))
     return item
 
 
@@ -138,7 +156,7 @@ def _install():
 
 
 def _test_publish():
-    """Probnaja publikacija s kartinkoj — odin raz, c marker-fajlom na /data."""
+    """Probnaja publikacija s kartinkoj — odin raz (marker-fajl na /data)."""
     try:
         if os.path.exists(MARKER):
             return
