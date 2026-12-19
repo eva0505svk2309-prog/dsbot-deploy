@@ -64,15 +64,6 @@ def load_plan():
         except Exception:
             return seed
     return {}
-    if os.path.exists(seed):
-        try:
-            pl = json.load(open(seed, encoding="utf-8"))
-            os.makedirs(os.path.dirname(PLAN), exist_ok=True)
-            json.dump(pl, open(PLAN, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            return pl
-        except Exception:
-            return {}
-    return {}
 
 def save_plan(p):
     json.dump(p, open(PLAN, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -157,6 +148,30 @@ def _sync_channel():
         _last_sync = msk_now()
 
 
+def _chart_for_post(post, spec):
+    """График позиции для поста-разбора. None — если данные недоступны."""
+    pid = post.get("id")
+    sym = spec.get("sym")
+    out_dir = os.path.join(BASE, "charts")
+    path = os.path.join(out_dir, "post_%s.png" % pid)
+    if os.path.exists(path) and os.path.getsize(path) > 1000:
+        return path
+    try:
+        import chartgen
+    except Exception as e:
+        core.log("CHART import err:", str(e)[:120]); return None
+    try:
+        r = chartgen.review_chart(sym, entry=spec.get("entry"), stop=spec.get("stop"),
+                                  target=spec.get("target"), out_dir=out_dir,
+                                  name="post_%s.png" % pid)
+        if r and os.path.exists(r):
+            core.log("CHART: готов", pid, sym)
+            return r
+        core.log("CHART: нет данных по", sym)
+    except Exception as e:
+        core.log("CHART ERR:", str(e)[:200])
+    return None
+
 def run_once(cover_map=None):
     _sync_channel()
     s = core.load_state()
@@ -187,7 +202,16 @@ def run_once(cover_map=None):
     if p["id"] in set(s.get("published_ids", [])):
         core.log("SKIP: пост", p["id"], "уже опубликован"); return None
     photo = None
-    if cover_map:
+    # Разборы и ревью получают собственный график позиции (chartgen),
+    # остальные посты — обложку рубрики.
+    try:
+        import chart_specs
+        spec = chart_specs.spec_for(p.get("id")) or {}
+    except Exception:
+        spec = p.get("chart") or {}
+    if spec.get("sym"):
+        photo = _chart_for_post(p, spec)
+    if photo is None and cover_map:
         c = cover_map.get(p.get("cover"))
         if c and os.path.exists(c):
             photo = c
