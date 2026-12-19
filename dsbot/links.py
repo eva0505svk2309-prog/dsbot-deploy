@@ -9,7 +9,7 @@ import os, json
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 WALT_REF_URL = "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-MIRA_REF_URL = "https://t.me/mira?start=ref_5170284114"
+MIRA_REF_URL = "https://partner.mira.tg/stanislav"
 CHANNEL_URL = "https://t.me/dom_stareishin"
 ROOM_URL = "https://t.me/+IdkSAYo9A_RiZTAy"
 
