@@ -160,6 +160,11 @@ def post(text, photos=None, dry_run=False):
         return False, {"error_msg": "VK_TOKEN не задан"}
     if dry_run:
         return True, {"dry_run": True, "chars": len(text or ""), "photos": len(photos or [])}
+    try:
+        import links as dslinks
+        text = dslinks.append(text, html=False)
+    except Exception:
+        pass
     params = {"owner_id": -int(gid), "message": to_vk_text(text)}
     if photos:
         ids = _upload_photos(_token(), photos)
