@@ -199,7 +199,7 @@ def run_once(cover_map=None):
     p = next((x for x in sorted(POSTS, key=lambda z: z["id"]) if x["id"] == slot.get("post_id")), None)
     if p is None:
         core.log("SKIP: пост не найден"); return None
-    if p["id"] in set(s.get("published_ids", [])):
+    if p["id"] in core.load_published_ids():
         core.log("SKIP: пост", p["id"], "уже опубликован"); return None
     photo = None
     # Разборы и ревью получают собственный график позиции (chartgen),
