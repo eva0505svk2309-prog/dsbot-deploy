@@ -1,13 +1,21 @@
 """
-Charts for review posts of the EN channel.
+Привязка постов-разборов к графикам позиций.
 
-Each review post gets its own position chart: candles of the ticker over
-5 days plus the entry / stop / target levels.
-Keys are post ids from posts.json.
+Каждый разбор получает свой график: свечи по тикеру за 5 дней и уровни
+входа / стопа / цели. Ключ — id поста в posts.json.
+
+Символы передаются как тикеры Yahoo Finance (NBIS-USD, ANT-USD, NOT-USD, SPY).
 """
+# id поста -> параметры графика
 SPECS = {
-    14: {"sym": "NBIS-USD", "entry": 97.0, "stop": 97.0, "target": None,
-         "cap": "NBIS: entry and stop at 97"},
+    11: {"sym": "NBIS-USD", "entry": 97.0, "stop": 97.0, "target": None,
+         "cap": "NBIS: вход и стоп на 97"},
+    13: {"sym": "SPY", "entry": None, "stop": None, "target": None,
+         "cap": "SPY: два шорта за день"},
+    16: {"sym": "ANT-USD", "entry": 77.47, "stop": 73.85, "target": 116.60,
+         "cap": "ANT 10x: вход, минимум, цель"},
+    31: {"sym": "NOT-USD", "entry": 0.0002263, "stop": 0.0002153, "target": 0.0004819,
+         "cap": "NOT: вход и пик на листинге Upbit"},
 }
 
 def spec_for(post_id):
