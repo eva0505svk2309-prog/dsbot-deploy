@@ -160,6 +160,39 @@ def update_state(mutator):
     return s
 
 
+# --- надёжный учёт опубликованных постов -----------------------------------
+# Раньше published_ids жил только в state.json, и channelsync при чистке
+# несуществующих id мог снести отметку о публикации. Тогда автопостинг
+# публиковал один и тот же пост несколько раз за сутки.
+# Теперь отметки ещё и в отдельном файле на томе: их никто не чистит.
+def _published_ids_path():
+    return STATE_PATH + ".published"
+
+
+def load_published_ids():
+    ids = set(load_state().get("published_ids") or [])
+    try:
+        with open(_published_ids_path(), encoding="utf-8") as f:
+            extra = json.load(f)
+        if isinstance(extra, list):
+            ids |= set(int(x) for x in extra)
+    except Exception:
+        pass
+    return ids
+
+
+def save_published_ids(ids):
+    try:
+        p = _published_ids_path()
+        tmp = p + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(sorted(int(x) for x in ids), f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, p)
+    except Exception as e:
+        log("PUBLISHED IDS SAVE ERR:", str(e)[:160])
+
 def publish_once(post_id, publish_fn):
     """Публикует пост ровно один раз.
 
@@ -171,7 +204,7 @@ def publish_once(post_id, publish_fn):
     result = {"ok": False, "skipped": False, "reason": ""}
 
     def mutator(st):
-        if post_id in set(st.get("published_ids", [])):
+        if post_id in load_published_ids():
             result["skipped"] = True
             result["reason"] = "уже опубликован"
             return
@@ -180,9 +213,12 @@ def publish_once(post_id, publish_fn):
         if r.get("ok"):
             # перечитываем: публикация дописала sent_posts
             fresh = load_state()
-            if post_id not in set(fresh.get("published_ids", [])):
+            ids = load_published_ids()
+            if post_id not in ids:
+                ids.add(post_id)
                 fresh.setdefault("published_ids", []).append(post_id)
-            save_state(fresh)
+                save_state(fresh)
+            save_published_ids(ids)
             result["ok"] = True
 
     update_state(mutator)
