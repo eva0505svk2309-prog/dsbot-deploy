@@ -51,6 +51,19 @@ def handle_update(u):
                 # кнопка могла уже отправить своё сообщение — снимаем ожидание
                 answer(cq["id"])
             return
+        # Данные из Mini App (кнопка «Отправить разбор»): tg.sendData
+        if "message" in u and (u["message"] or {}).get("web_app_data"):
+            wad = u["message"]["web_app_data"] or {}
+            uid = str(u["message"]["from"]["id"])
+            data = (wad.get("data") or "").strip()
+            ok, why = guard.check("reply_user", data[:400])
+            if not ok:
+                send(uid, "Не могу выполнить: " + why)
+                return
+            out = handler.handle(uid, data)
+            if out:
+                send(uid, out)
+            return
         m = u.get("message") or u.get("edited_message")
         if not m:
             return
