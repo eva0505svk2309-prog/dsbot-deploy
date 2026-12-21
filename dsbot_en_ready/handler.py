@@ -2,7 +2,7 @@
 Command and button handlers for the Elders' House bot (English channel).
 """
 import secrets
-import os, json, datetime, secrets, sys
+import os, json, datetime, secrets, sys, re
 MINIAPP_URL = "https://domstareishin.ru/ds-sim-en/"
 GLOSSARY_URL = "https://domstareishin.ru/dom-stareishin-glossary-en/"
 LANDING_URL = "https://domstareishin.ru"
@@ -392,6 +392,45 @@ def t_roomtoken(uid):
             + (f"Not more than %s reviews per day.\n" % per_day if per_day else "")
             + "\n" + LEGAL.get("disclaimer_short", ""))
 
+
+def sim_review_from_text(uid, text):
+    """Trade review sent from the Mini App as text (tg.sendData).
+
+    Format: "Review: LONG BTC 100.0000->105.0000 result 25.00 points, leverage 3x"
+    If the format is not recognised the review is still stored, with a marker.
+    """
+    raw = (text or "").strip()
+    s = core.load_state()
+    sims = s.setdefault("sim", {})
+    a = sims.setdefault(str(uid), {"balance": 100000.0, "pos": None, "history": []})
+    rec = {"source": "miniapp", "raw": raw[:500], "received": datetime.datetime.now().isoformat()}
+    m = re.search(r"(long|short)\s+([A-Za-z0-9]{2,15})\s+([0-9.]+)\s*[\u2192>\-]+\s*([0-9.]+).*?result\s+(-?[0-9.]+)\s+points.*?leverage\s+([0-9]+)x",
+                  raw, flags=re.I | re.S)
+    if m:
+        rec.update({"side": m.group(1).lower(), "sym": m.group(2).upper(),
+                    "entry": float(m.group(3)), "exit": float(m.group(4)),
+                    "pnl": float(m.group(5)), "lev": int(m.group(6))})
+    else:
+        m2 = re.search(r"([A-Za-z0-9]{2,15})", raw)
+        rec.update({"sym": (m2.group(1).upper() if m2 else "\u2014"), "parsed": False})
+    rec.setdefault("pnl", 0.0)
+    a.setdefault("history", []).append(rec)
+    core.save_state(s)
+    if rec.get("parsed") is False:
+        return ("<b>Review received.</b>\n\n"
+                "Instrument: " + str(rec.get("sym")) + "\n"
+                "The trade result is recorded in the simulator.\n\n"
+                "The full review is in the simulator.")
+    return ("<b>Review received.</b>\n\n"
+            f"Instrument: {rec['sym']}\n"
+            f"Side: {'long' if rec['side'] == 'long' else 'short'}\n"
+            f"Entry: {rec['entry']:.4f} \u2192 exit: {rec['exit']:.4f}\n"
+            f"Leverage: {rec['lev']}x\n"
+            f"Result: {rec['pnl']:+.2f} points\n\n"
+            "The full review is in the simulator. Thanks for working the trade.")
+
+
+
 def handle(uid, text):
     t = (text or "").strip()
     tl = t.lower()
@@ -444,6 +483,8 @@ def handle(uid, text):
         return t_club(uid)
     if tl.startswith("/joinclub"):
         return t_joinclub(uid)
+    if tl.startswith("simulator review") or tl.startswith("review of the simulator") or tl.startswith("review:") or tl.startswith("разбор тренажёра") or tl.startswith("разбор тренажера"):
+        return sim_review_from_text(uid, t)
     if tl.startswith("/sim"):
         args = tl[4:].strip()
         if not args:
