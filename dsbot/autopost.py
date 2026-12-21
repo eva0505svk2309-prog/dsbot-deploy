@@ -163,7 +163,8 @@ def _chart_for_post(post, spec):
     try:
         r = chartgen.review_chart(sym, entry=spec.get("entry"), stop=spec.get("stop"),
                                   target=spec.get("target"), out_dir=out_dir,
-                                  name="post_%s.png" % pid)
+                                  name="post_%s.png" % pid,
+                                  from_ts=spec.get("from_ts"), to_ts=spec.get("to_ts"))
         if r and os.path.exists(r):
             core.log("CHART: готов", pid, sym)
             return r
