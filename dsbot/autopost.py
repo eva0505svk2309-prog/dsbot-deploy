@@ -173,6 +173,74 @@ def _chart_for_post(post, spec):
         core.log("CHART ERR:", str(e)[:200])
     return None
 
+
+def _macro_text(macro):
+    """Текст макро-поста: preview — заранее, reaction — по факту реакции."""
+    try:
+        import macro_posts
+    except Exception as e:
+        core.log("MACRO import err:", str(e)[:120]); return None, None
+    e = macro_posts.event_by_id(macro.get("event_id"))
+    if not e:
+        core.log("MACRO: событие не найдено", macro.get("event_id")); return None, None
+    phase = macro.get("phase") or "preview"
+    if phase == "preview":
+        return macro_posts.build_preview(e), None
+    d = datetime.date.fromisoformat(e["date"])
+    hh, mm = [int(x) for x in e["time_msk"].split(":")]
+    MSK3 = datetime.timezone(datetime.timedelta(hours=3))
+    t0 = datetime.datetime(d.year, d.month, d.day, hh, mm, tzinfo=MSK3)
+    f_ts = int(t0.timestamp())
+    t_ts = f_ts + 6 * 3600
+    moves = macro_posts.reaction_moves(e, f_ts, t_ts)
+    return macro_posts.build_reaction(e, moves), None
+
+
+def _publish_macro(slot, macro):
+    """Публикация поста рубрики «Календарь событий»."""
+    # Идентификатор поста — числовой (published_ids хранит числа).
+    try:
+        import macro_posts
+        e = macro_posts.event_by_id(macro.get("event_id"))
+    except Exception:
+        e = None
+    if not e:
+        core.log("SKIP: макро-событие не найдено", macro.get("event_id")); return None
+    phase = macro.get("phase") or "preview"
+    key = e.get("post_reaction_id") if phase == "reaction" else e.get("post_preview_id")
+    if key is None:
+        core.log("SKIP: у события нет id поста"); return None
+    try:
+        done = core.load_published_ids()
+    except Exception:
+        done = []
+    if int(key) in done:
+        core.log("SKIP: макро-пост", key, "уже опубликован"); return None
+    text, _ = _macro_text(macro)
+    if not text:
+        core.log("SKIP: макро-пост не собран"); return None
+    cover = None
+    try:
+        import cover_map as cm
+        c = cm.MAP.get("rub_macro")
+        if c and os.path.exists(c):
+            cover = c
+    except Exception:
+        pass
+    try:
+        res = core.publish_once(int(key), lambda: core.publish(text, photo=cover,
+                                                         buttons=[{"text": "🎮 Тренажёр", "url": "https://t.me/dom_stareishin_ai?start=sim"},
+                                                                  {"text": "⭐ Поддержать", "url": "https://t.me/dom_stareishin_ai?start=support"}]))
+    except Exception as e:
+        core.log("MACRO publish err:", str(e)[:200]); return None
+    if res.get("skipped"):
+        core.log("SKIP: макро-пост", key, "уже опубликован (гонка)"); return None
+    r = res.get("result") or {"ok": False}
+    if r.get("ok"):
+        core.log("OK: опубликован макро-пост", key)
+    return r
+
+
 def run_once(cover_map=None):
     _sync_channel()
     s = core.load_state()
@@ -197,6 +265,11 @@ def run_once(cover_map=None):
         core.log("SKIP: слот", slot["time"], "пропущен (опоздание", int(late.total_seconds()//60),
                  "мин) — пост", slot["post_id"], "перенесён на следующий день")
         return None
+    # Рубрика «Календарь событий»: пост собирается в момент публикации,
+    # текст не лежит в posts.json. Ключ слота — macro.event_id + macro.phase.
+    macro = slot.get("macro")
+    if macro:
+        return _publish_macro(slot, macro)
     p = next((x for x in sorted(POSTS, key=lambda z: z["id"]) if x["id"] == slot.get("post_id")), None)
     if p is None:
         core.log("SKIP: пост не найден"); return None
