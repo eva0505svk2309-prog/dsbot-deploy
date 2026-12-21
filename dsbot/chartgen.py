@@ -36,7 +36,7 @@ SYMBOLS = {
     "AAPL": "AAPL", "TSLA": "TSLA", "META": "META", "AMZN": "AMZN", "GOOGL": "GOOGL",
     "BTC-USD": "BTC-USD", "XMR": "XMR-USD", "OP": "OP-USD", "HBAR": "HBAR-USD",
     "TAO": "TAO-USD", "APT": "APT-USD", "UNI": "UNI-USD", "ATOM": "ATOM-USD",
-    "ANT": "ANT-USD", "EURUSD": "EURUSD=X", "1000NOT": "NOT-USD", "1000PEPE": "PEPE-USD",
+    "ANT": "ANT", "ANT-USD": "ANT", "EURUSD": "EURUSD=X", "1000NOT": "NOT-USD", "1000PEPE": "PEPE-USD",
 }
 
 
