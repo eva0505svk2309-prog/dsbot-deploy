@@ -1,0 +1,93 @@
+[
+ {
+  "id": "pcgdp-2026-12-23",
+  "date": "2026-12-23",
+  "time_msk": "21:30",
+  "title": "США: PCE (инфляция) и ВВП за 3 квартал",
+  "kind": "macro",
+  "impact": "high",
+  "watch": "BTC, SPY, XAU, US100",
+  "source": "BLS/BEA, официальные расписания",
+  "note": "PCE — индикатор, по которому ФРС ставит цель по инфляции.",
+  "post_preview_id": 9001,
+  "post_reaction_id": 9002
+ },
+ {
+  "id": "nfp-2027-01-08",
+  "date": "2027-01-08",
+  "time_msk": "16:30",
+  "title": "США: отчёт по занятости (NFP) за декабрь",
+  "kind": "macro",
+  "impact": "high",
+  "watch": "BTC, XAU, US100",
+  "source": "BLS",
+  "note": "Первый крупный релиз года: зарплаты и безработица.",
+  "post_preview_id": 9003,
+  "post_reaction_id": 9004
+ },
+ {
+  "id": "cpi-2027-01-13",
+  "date": "2027-01-13",
+  "time_msk": "16:30",
+  "title": "США: инфляция CPI за декабрь",
+  "kind": "macro",
+  "impact": "high",
+  "watch": "BTC, XAU, US100",
+  "source": "BLS",
+  "note": "Головная и базовая инфляция — база для ожиданий по ставке.",
+  "post_preview_id": 9005,
+  "post_reaction_id": 9006
+ },
+ {
+  "id": "ppi-2027-01-14",
+  "date": "2027-01-14",
+  "time_msk": "16:30",
+  "title": "США: PPI (индекс цен производителей)",
+  "kind": "macro",
+  "impact": "medium",
+  "watch": "XAU, US100",
+  "source": "BLS",
+  "note": "Часто читают вместе с CPI и PCE.",
+  "post_preview_id": 9007,
+  "post_reaction_id": 9008
+ },
+ {
+  "id": "retail-2027-01-15",
+  "date": "2027-01-15",
+  "time_msk": "16:30",
+  "title": "США: розничные продажи за декабрь",
+  "kind": "macro",
+  "impact": "medium",
+  "watch": "SPY, US100, BTC",
+  "source": "Census Bureau",
+  "note": "Показатель спроса в экономике.",
+  "post_preview_id": 9009,
+  "post_reaction_id": 9010
+ },
+ {
+  "id": "fomc-2027-01-27",
+  "date": "2027-01-27",
+  "time_msk": "23:00",
+  "title": "ФРС: решение по ставке и пресс-конференция",
+  "kind": "macro",
+  "impact": "high",
+  "watch": "BTC, XAU, US100, SPY",
+  "source": "federalreserve.gov, календарь FOMC",
+  "note": "Ставка и прогноз на 2027 год; пресс-конференция в 23:30 МСК.",
+  "post_preview_id": 9011,
+  "post_reaction_id": 9012
+ },
+ {
+  "id": "gdp_pce-2027-01-28",
+  "date": "2027-01-28",
+  "time_msk": "16:30",
+  "title": "США: ВВП за 4 квартал и PCE за декабрь",
+  "kind": "macro",
+  "impact": "high",
+  "watch": "BTC, XAU, US100",
+  "source": "BEA",
+  "note": "Данные выходят в один день и час.",
+  "post_preview_id": 9013,
+  "post_reaction_id": 9014
+ }
+]
