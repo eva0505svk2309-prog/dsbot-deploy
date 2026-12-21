@@ -2,6 +2,7 @@
 Обработчики команд и кнопок бота «Дом старейшин».
 """
 import secrets
+import re
 MINIAPP_URL = "https://domstareishin.ru/ds-sim/"
 GLOSSARY_URL = "https://domstareishin.ru/dom-stareishin-glossary/"
 LANDING_URL = "https://domstareishin.ru"
@@ -213,6 +214,7 @@ def t_start(uid, param):
                 f"Инструмент: {sym}\n"
                 f"Результат: {result:+.2f} баллов\n\n"
                 "Подробный разбор — в тренажёре. Спасибо, что отработали сделку.")
+
     if param and param.startswith("ref_"):
         code = param[4:]
         s = core.load_state()
@@ -418,6 +420,43 @@ def t_paysupport():
             "Ева — ИИ-ассистент проекта «Дом старейшин». Разбор обращения проверяет человек.")
 
 
+def sim_review_from_text(uid, text):
+    """Разбор сделки, пришедший из Mini App текстом (tg.sendData).
+
+    Формат: "Разбор тренажёра: LONG BTC 100.0000→105.0000 результат 25.00 баллов, плечо 3x"
+    Если формат не распознан — пишем разбор с символьной пометкой, чтобы ничего не терялось.
+    """
+    raw = (text or "").strip()
+    s = core.load_state()
+    sims = s.setdefault("sim", {})
+    a = sims.setdefault(str(uid), {"balance": 100000.0, "pos": None, "history": []})
+    rec = {"source": "miniapp", "raw": raw[:500], "received": datetime.datetime.now().isoformat()}
+    m = re.search(r"(long|short)\s+([A-Za-z0-9]{2,15})\s+([0-9.]+)\s*[→>\-]+\s*([0-9.]+).*?результат\s+(-?[0-9.]+)\s+баллов.*?плечо\s+([0-9]+)x",
+                  raw, flags=re.I | re.S)
+    if m:
+        rec.update({"side": m.group(1).lower(), "sym": m.group(2).upper(),
+                    "entry": float(m.group(3)), "exit": float(m.group(4)),
+                    "pnl": float(m.group(5)), "lev": int(m.group(6))})
+    else:
+        m2 = re.search(r"([A-Za-z0-9]{2,15})", raw)
+        rec.update({"sym": (m2.group(1).upper() if m2 else "—"), "parsed": False})
+    rec.setdefault("pnl", 0.0)
+    a.setdefault("history", []).append(rec)
+    core.save_state(s)
+    if rec.get("parsed") is False:
+        return ("<b>Разбор принят.</b>\n\n"
+                "Инструмент: " + str(rec.get("sym")) + "\n"
+                "Результат сделки записан в тренажёре.\n\n"
+                "Подробный разбор — в тренажёре.")
+    return ("<b>Разбор принят.</b>\n\n"
+            f"Инструмент: {rec['sym']}\n"
+            f"Сторона: {rec['side'] == 'long' and 'лонг' or 'шорт'}\n"
+            f"Вход: {rec['entry']:.4f} → выход: {rec['exit']:.4f}\n"
+            f"Плечо: {rec['lev']}x\n"
+            f"Результат: {rec['pnl']:+.2f} баллов\n\n"
+            "Подробный разбор — в тренажёре. Спасибо, что отработали сделку.")
+
+
 def handle(uid, text):
     t = (text or "").strip()
     tl = t.lower()
@@ -458,6 +497,8 @@ def handle(uid, text):
     if tl.startswith("/promo"):
         parts = t.split(None, 1)
         return t_promo(uid, parts[1] if len(parts) > 1 else "")
+    if tl.startswith("разбор тренажёра") or tl.startswith("разбор тренажера"):
+        return sim_review_from_text(uid, t)
     if tl.startswith("/sim"):
         args = tl[4:].strip()
         if not args:
