@@ -11,14 +11,17 @@ import os, re, html, json, time, asyncio, urllib.request, urllib.parse
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.environ.get("DSBOT_VOICE_DIR") or ("/data/voice_cache" if os.path.isdir("/data") else os.path.join(BASE, "voice_cache"))
-CHUNK = 190
+CHUNK = 420
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
 
 # Голоса по очереди: если первый не отвечает, берём следующий.
+# Те же голоса и тот же темп, что в озвучке ролика (tts3.py):
+# ru-RU-SvetlanaNeural, rate -8%, без сдвига тона. Роботное звучание давал
+# разрыв фраз и повышенный pitch — здесь этого нет.
 VOICES = [
-    ("ru-RU-SvetlanaNeural", "+0%", "-2%"),
-    ("ru-RU-DariyaNeural", "+0%", "-2%"),
-    ("ru-RU-MashaNeural", "+0%", "-2%"),
+    ("ru-RU-SvetlanaNeural", "-8%", "+0Hz"),
+    ("ru-RU-DashaNeural", "-8%", "+0Hz"),
+    ("ru-RU-DariyaNeural", "-8%", "+0Hz"),
 ]
 ENGINE = os.environ.get("DSBOT_TTS_ENGINE", "edge")   # edge | google
 
@@ -43,18 +46,26 @@ def _tts(part, tl="ru"):
 
 
 def _chunks(text, limit=CHUNK):
+    """Режем ТОЛЬКО по границе предложения.
+
+    Раньше длинное предложение делилось по словам — это рвало интонацию
+    и давало роботное звучание. Edge TTS спокойно читает длинный фрагмент,
+    поэтому режем по точкам/знакам препинания и не дробим фразу внутри.
+    """
     out = []
-    for part in re.split(r"(?<=[.!?])\s+", text):
+    for part in re.split(r"(?<=[.!?…])\s+", text):
         part = part.strip()
         if not part:
             continue
         if len(part) <= limit:
             out.append(part)
             continue
+        # предложение длиннее лимита — режем по запятой/двоеточию, но не по слову
+        words = part.split()
         cur = ""
-        for w in part.split():
-            if len(cur) + len(w) + 1 > limit:
-                out.append(cur)
+        for w in words:
+            if len(cur) + len(w) + 1 > limit and re.search(r"[,;:—-]$", cur):
+                out.append(cur.strip())
                 cur = w
             else:
                 cur = (cur + " " + w).strip()
