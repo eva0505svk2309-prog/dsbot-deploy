@@ -38,5 +38,15 @@
   "rub_inter",
   "Обложка рубрики «Интерактив». Тёмно-синий фон, минималистичная иллюстрация трёх переплетённых диалоговых облаков, золотые линии. Без текста.",
   "16:9"
+ ],
+ [
+  "walt_banner_review",
+  "Cover for the review rubric: a dark blue background, a minimal illustration of a magnifying glass over a candlestick chart, gold lines, a small laurel leaf. No text.",
+  "16:9"
+ ],
+ [
+  "rub_macro",
+  "Cover for the macro-calendar rubric: a dark blue background, a minimal illustration of a calendar with an upward arrow, gold lines. No text.",
+  "16:9"
  ]
 ]
