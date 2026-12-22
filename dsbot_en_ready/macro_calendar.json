@@ -1,0 +1,93 @@
+[
+ {
+  "id": "pcgdp-2026-12-23",
+  "date": "2026-12-23",
+  "time_msk": "21:30",
+  "title": "US: PCE (inflation) and Q3 GDP",
+  "kind": "macro",
+  "impact": "high",
+  "watch": "BTC, SPY, XAU, US100",
+  "source": "BLS/BEA, официальные расписания",
+  "note": "PCE is the inflation gauge the Fed targets.",
+  "post_preview_id": 9001,
+  "post_reaction_id": 9002
+ },
+ {
+  "id": "nfp-2027-01-08",
+  "date": "2027-01-08",
+  "time_msk": "16:30",
+  "title": "US: jobs report (NFP) for December",
+  "kind": "macro",
+  "impact": "high",
+  "watch": "BTC, XAU, US100",
+  "source": "BLS",
+  "note": "First big release of the year: wages and unemployment.",
+  "post_preview_id": 9003,
+  "post_reaction_id": 9004
+ },
+ {
+  "id": "cpi-2027-01-13",
+  "date": "2027-01-13",
+  "time_msk": "16:30",
+  "title": "US: CPI inflation for December",
+  "kind": "macro",
+  "impact": "high",
+  "watch": "BTC, XAU, US100",
+  "source": "BLS",
+  "note": "CPI is the headline inflation number markets react to first.",
+  "post_preview_id": 9005,
+  "post_reaction_id": 9006
+ },
+ {
+  "id": "ppi-2027-01-14",
+  "date": "2027-01-14",
+  "time_msk": "16:30",
+  "title": "US: PPI (producer price index)",
+  "kind": "macro",
+  "impact": "medium",
+  "watch": "XAU, US100",
+  "source": "BLS",
+  "note": "Producer prices feed into the pipeline view on inflation.",
+  "post_preview_id": 9007,
+  "post_reaction_id": 9008
+ },
+ {
+  "id": "retail-2027-01-15",
+  "date": "2027-01-15",
+  "time_msk": "16:30",
+  "title": "US: retail sales for December",
+  "kind": "macro",
+  "impact": "medium",
+  "watch": "SPY, US100, BTC",
+  "source": "Census Bureau",
+  "note": "Retail sales show how much consumers actually spend.",
+  "post_preview_id": 9009,
+  "post_reaction_id": 9010
+ },
+ {
+  "id": "fomc-2027-01-27",
+  "date": "2027-01-27",
+  "time_msk": "23:00",
+  "title": "Fed: rate decision and press conference",
+  "kind": "macro",
+  "impact": "high",
+  "watch": "BTC, XAU, US100, SPY",
+  "source": "federalreserve.gov, календарь FOMC",
+  "note": "The rate and the 2027 outlook; press conference at 23:30 Moscow time.",
+  "post_preview_id": 9011,
+  "post_reaction_id": 9012
+ },
+ {
+  "id": "gdp_pce-2027-01-28",
+  "date": "2027-01-28",
+  "time_msk": "16:30",
+  "title": "US: Q4 GDP and PCE for December",
+  "kind": "macro",
+  "impact": "high",
+  "watch": "BTC, XAU, US100",
+  "source": "BEA",
+  "note": "GDP prints on Wednesday, PCE inflation on Thursday.",
+  "post_preview_id": 9013,
+  "post_reaction_id": 9014
+ }
+]
