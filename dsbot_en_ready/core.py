@@ -50,9 +50,18 @@ def tg_file(method, path, **params):
     body = b""
     for k,v in fields.items():
         body += f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
-    fname = os.path.basename(path)
-    ctype = "image/jpeg" if fname.lower().endswith((".jpg",".jpeg")) else "image/png"
-    body += f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"{fname}\"\r\nContent-Type: {ctype}\r\n\r\n".encode()
+        fname = os.path.basename(path)
+    low = fname.lower()
+    is_video = low.endswith((".mp4", ".mov", ".webm", ".mkv"))
+    is_audio = low.endswith((".mp3", ".ogg", ".oga", ".m4a", ".opus"))
+    field = "video" if is_video else ("voice" if is_audio else "photo")
+    if is_video:
+        ctype = "video/mp4"
+    elif is_audio:
+        ctype = "audio/mpeg"
+    else:
+        ctype = "image/jpeg" if low.endswith((".jpg", ".jpeg")) else "image/png"
+    body += ("--%s\r\nContent-Disposition: form-data; name=\"%s\"; filename=\"%s\"\r\nContent-Type: %s\r\n\r\n" % (boundary, field, fname, ctype)).encode()
     body += open(path,"rb").read() + b"\r\n"
     body += f"--{boundary}--\r\n".encode()
     req = urllib.request.Request(url, data=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
@@ -63,6 +72,84 @@ def tg_file(method, path, **params):
         return {"ok": False, "description": f"HTTP {e.code}: {e.read().decode()[:300]}"}
     except Exception as e:
         return {"ok": False, "description": str(e)[:300]}
+
+
+VIDEO_DIR = os.environ.get("DSBOT_VIDEO_DIR") or "/data/videos"
+
+
+def video_dir():
+    try:
+        os.makedirs(VIDEO_DIR, exist_ok=True)
+    except Exception:
+        pass
+    return VIDEO_DIR
+
+
+def download_file(file_id, dest_name):
+    """Downloads a Telegram file by file_id into VIDEO_DIR. Returns the path or None."""
+    tok = os.environ.get(CFG["bot_token_env"], "")
+    if not tok:
+        return None
+    try:
+        r = tg("getFile", file_id=file_id)
+        if not r.get("ok"):
+            return None
+        path = r["result"]["file_path"]
+        url = f"https://api.telegram.org/file/bot{tok}/{path}"
+        d = os.path.join(video_dir(), dest_name)
+        with urllib.request.urlopen(url, timeout=180) as resp, open(d, "wb") as f:
+            f.write(resp.read())
+        return d
+    except Exception as e:
+        log("ERR download_file:", e)
+        return None
+
+
+def video_for_post(post_id):
+    """Video path for a post: from state.video_map. None - no video."""
+    try:
+        s = load_state()
+    except Exception:
+        return None
+    vm = s.get("video_map") or {}
+    p = vm.get(str(post_id))
+    if p and os.path.exists(p):
+        return p
+    return None
+
+
+def publish_video(path, text, action="publish_channel", buttons=None):
+    """Publication of a video to the own channel. Guard and 1 post/day - as for photos."""
+    try:
+        import links as dslinks
+        text = dslinks.append(text, html=True)
+    except Exception:
+        pass
+    if not os.path.exists(path):
+        return {"ok": False, "description": "video file not found"}
+    ok, why = guard.check(action, text, chat_id=CFG["channel_id"])
+    if not ok:
+        log("BLOCKED:", why); return {"ok": False, "blocked": True, "reason": why}
+    ok2, why2 = guard.daily_post_guard(CFG["channel_id"], posts_today())
+    if not ok2:
+        log("BLOCKED:", why2); return {"ok": False, "blocked": True, "reason": why2}
+    markup = None
+    if buttons:
+        markup = json.dumps({"inline_keyboard": [[b] for b in buttons]}, ensure_ascii=False)
+    r = tg_file("sendVideo", path, chat_id=CFG["channel_id"], caption=(text or "")[:1024],
+                parse_mode="HTML", supports_streaming="true", reply_markup=markup)
+    if r.get("ok"):
+        s = load_state()
+        s.setdefault("sent_posts", []).append({
+            "date": msk_now().date().isoformat(),
+            "time": msk_now().strftime("%H:%M"),
+            "msg_id": r["result"]["message_id"]})
+        save_state(s)
+        log("PUBLISHED VIDEO:", r["result"]["message_id"])
+    else:
+        log("PUBLISH VIDEO FAILED:", r.get("description"))
+    return r
+
 
 # ---------------- состояние ----------------
 STATE_PATH = os.environ.get("DSBOT_STATE_PATH") or os.path.join(BASE,"state.json")
