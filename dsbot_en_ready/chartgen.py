@@ -44,7 +44,41 @@ def _get(url, timeout=25):
     return urllib.request.urlopen(req, timeout=timeout).read()
 
 
-def fetch_candles(sym, hours=120):
+def fetch_candles(sym, hours=120, from_ts=None, to_ts=None, interval="1h"):
+    """Свечи по тикеру. Если задан from_ts/to_ts (epoch, UTC) — берётся
+    точный временной отрезок (например, от открытия до закрытия сделки)."""
+    ys = SYMBOLS.get(sym.upper(), sym.upper())
+    if from_ts is not None or to_ts is not None:
+        p1 = (from_ts - 3600 * 6) if from_ts else None
+        p2 = (to_ts + 3600 * 6) if to_ts else None
+        url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=%s&period2=%s&interval=%s"
+               % (urllib.parse.quote(ys), p1 or 0, p2 or 0, interval))
+        try:
+            raw = _get(url)
+            j = json.loads(raw.decode("utf-8", "replace"))
+            res = j["chart"]["result"][0]
+            ts = res.get("timestamp") or []
+            q = res.get("indicators", {}).get("quote", [{}])[0]
+            o, h, l, c = q.get("open", []), q.get("high", []), q.get("low", []), q.get("close", [])
+            out = []
+            for i, t in enumerate(ts):
+                try:
+                    oo, hh, ll, cc = float(o[i]), float(h[i]), float(l[i]), float(c[i])
+                except (TypeError, IndexError, ValueError):
+                    continue
+                if not (oo and hh and ll and cc):
+                    continue
+                if from_ts and t < from_ts:
+                    continue
+                if to_ts and t > to_ts:
+                    continue
+                out.append([int(t), oo, hh, ll, cc])
+            if out:
+                return out
+        except Exception:
+            pass
+        return []
+
     """Часовые свечи по тикеру проекта. Возвращает [[t,o,h,l,c], ...]."""
     ys = SYMBOLS.get(sym.upper(), sym.upper())
     try:
@@ -228,3 +262,14 @@ def quote(sym):
     last = cs[-1][4]
     ref = cs[0][1] if len(cs) >= 25 else cs[0][1]
     return {"sym": sym.upper(), "price": last, "chg_pct": (last - ref) / ref * 100.0}
+
+def move_over(sym, from_ts, to_ts):
+    """Изменение цены за отрезок: (open, close, pct). None — если данных нет."""
+    cs = fetch_candles(sym, from_ts=from_ts, to_ts=to_ts)
+    if len(cs) < 2:
+        cs = fetch_candles(sym, hours=24)
+        if len(cs) < 2:
+            return None
+    o = cs[0][1]
+    c = cs[-1][4]
+    return (o, c, (c - o) / o * 100.0 if o else None)
