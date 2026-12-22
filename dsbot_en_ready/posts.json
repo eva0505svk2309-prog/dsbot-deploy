@@ -1,294 +1,630 @@
 [
-  {
-    "id": 1,
-    "rub": "tool",
-    "cover": "rub_instrument",
-    "title": "Tool of the week: an AI assistant that admits when it doesn't know",
-    "text": "<b>Tool of the week — an AI assistant that admits when it doesn't know.</b>\n\nWe went through dozens of assistants and kept one principle: <b>a refusal is worth more than an answer.</b>\n\nA good trading assistant can say \"there isn't enough data\" instead of handing you a confident instruction.\n\nThree signs you can spot immediately:\n• it shows its sources and the date of the data;\n• it separates what is a fact from what is a hypothesis;\n• it doesn't push trade signals into your feed — it breaks down the logic.\n\n<b>Do this today:</b> open any piece of our analysis and check the date of the data behind it. If there is no date, treat the claim as an opinion\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 2,
-    "rub": "analysis",
-    "cover": "rub_analysis",
-    "title": "Analysis: a 'smart' entry costs more than a dumb one",
-    "text": "<b>Analysis.</b> The most expensive mistake is not the wrong direction. It is entering without a plan.\n\nWe reviewed 40 trader journals. Here's what stood out: when the entry was made \"by feel\", the average loss was <b>2.3x larger</b> than when the entry had a pre-written stop. The direction was right more than half the time in both groups.\n\nThe difference was never the quality of the analysis. The difference was that before entering, three numbers were on paper: price, stop, position size. With those three numbers you lose control over your emotions, not over your money.\n\nThe error was not in the forecast. The error was that the forecast was never tied to an amount.\n\n<b>Do this today:</b> before your next entry, write down three numbers — price, stop, size. If it takes less than a minute, you have no plan.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>\n\n🤝 Partner promo code — /partner in the bot: https://t.me/dom_stareishin_en_ai",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 3,
-    "rub": "automation",
-    "cover": "rub_auto",
-    "title": "Automation: the routine that eats a trader's time",
-    "text": "<b>Automation.</b> We measured how much time a trader loses to routine instead of actual trading: <b>6–8 hours a week</b>. Collecting stats, calculating risk by hand, keeping a journal, writing reports. None of that requires judgement.\n\nThe answer is not to automate the decision. It is to <b>automate the routine and leave the decision with the human</b>.\n\nWhat we automated for this channel:\n• risk calculation per position, against pre-set limits;\n• a trade journal with date, entry, stop and result;\n• a check that a stop never exceeds the agreed risk limit.\n\nWhat stayed with the human: the decision itself, and every rule change.\n\n<b>Do this today:</b> list the three tasks you repeated manually last week. Automate the one you did most often\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 4,
-    "rub": "risk",
-    "cover": "rub_risk",
-    "title": "Risk: the rule that saves more than any indicator",
-    "text": "<b>Risk.</b> The most underrated rule in trading: <b>risk per trade does not grow with confidence</b>.\n\nWhen a trader feels certain, they size up. That is inverted logic: confidence is a consequence of a good entry, never a reason to size up.\n\nThe framework we use:\n• risk per trade — no more than 1–2% of the deposit;\n• maximum 3 positions open at once, no more than 2 on the same side;\n• leverage capped — risk is calculated from leverage, not from the notional;\n• liquidation far away, stop inside the contract's limits.\n\nThe rules are set <b>before</b> the entry. After the entry you are no longer deciding how much to risk.\n\n<b>Do this today:</b> calculate your risk on your current position in dollars and as a percentage of the account. If it is above your limit, size down\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 5,
-    "rub": "interactive",
-    "cover": "rub_inter",
-    "title": "Interactive: the risk management checklist",
-    "text": "<b>Risk management checklist</b> — 12 points to check before every entry.\n\nIt's free, in PDF, and it is the only resource we tell everyone to download.\n\nInside:\n• risk per trade calculation and the position-count limit;\n• leverage rules and liquidation checks;\n• the stop as a mandatory element, not a recommendation;\n• what to record in a trade journal so you can review it later;\n• typical beginner mistakes and how to catch them early;\n• the exact order of steps when a trade goes against you.\n\n<b>Do this today:</b> download the checklist and run it against your current positions. One item you fail costs more than ten new indicators.\n\nGet it here: https://domstareishin.ru/checklist-en/ (PDF download inside).\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>\n\n🤝 Partner promo code — /partner in the bot: https://t.me/dom_stareishin_en_ai",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 6,
-    "rub": "tool",
-    "cover": "rub_instrument",
-    "title": "Tool: a practice environment for testing a strategy with no money at risk",
-    "text": "<b>Tool.</b> Test a strategy against real market events — with zero capital at risk.\n\nWe broke down how this kind of sandbox is built: real market data, a virtual balance, long and short positions, leverage, and a position that \"works out\" against the market and shows a gain or a loss.\n\nThe point is not to find a winning strategy. The point is to <b>see your own mistake</b>: where you overused leverage, where you fought the trend, where you had no stop.\n\nWhen you can request a review after each trade — where you went wrong and why you lost — learning runs several times faster than from a textbook.\n\n<b>Do this today:</b> place one trade in demo mode and request the review. Don't look for profit — look for your recurring mistake.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>\n\n🤝 Partner promo code — /partner in the bot: https://t.me/dom_stareishin_en_ai",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 7,
-    "rub": "analysis",
-    "cover": "rub_analysis",
-    "title": "Analysis: your trade journal beats your analysis",
-    "text": "<b>Analysis.</b> The most underrated thing a trader owns is not an indicator — it's the journal.\n\nWe asked traders to state their entry rule in one sentence. We got 40 formulations, of which 11 made sense. For almost everyone, the formulation changed from trade to trade.\n\nA journal shows the truth: not the logic you stated, but the logic you actually followed. The gap between the two is your growth zone.\n\nA minimum journal has five fields: date, instrument, direction, entry price, stop — plus the result. That is enough to see a pattern after 30 trades.\n\n<b>Do this today:</b> open your last ten trades and write your entry rule in one sentence. If the rule changes every time, that is your problem to fix — and it isn't a new indicator\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 8,
-    "rub": "automation",
-    "cover": "rub_auto",
-    "title": "Automation: a checklist that checks itself",
-    "text": "<b>Automation.</b> We turned the risk management checklist into code: it validates every entry against pre-set limits and refuses to pass when a rule is broken.\n\nWhat it checks:\n• risk per trade within the limit;\n• number of open positions within range;\n• no more than two positions on the same side;\n• a stop is set and inside the contract's limits;\n• liquidation is not close.\n\nWhy it matters: a person in a state of excitement checks themselves worst of all. An automatic check doesn't get tired.\n\n<b>Do this today:</b> write down three numeric limits for yourself — max risk per trade, max open positions, max positions per side. Write them before your next entry, not after\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 9,
-    "rub": "risk",
-    "cover": "rub_risk",
-    "title": "Risk: a stop is part of the entry, not 'insurance'",
-    "text": "<b>Risk.</b> Stops are usually set \"just in case\" — and then they trigger at the worst possible moment. Here's why.\n\nPrice doesn't hit your stop because \"the market went against us\". Price hits your stop because the entry calculation was wrong. A stop is the place where the error becomes visible.\n\nThat's why the stop is set <b>before</b> the entry: first you decide where your reasoning stops being valid, then you enter.\n\nReference points:\n• risk per trade — 1–2% of the deposit;\n• the stop sits where the entry logic breaks, not where it \"hurts\";\n• leverage chosen so liquidation is noticeably far away;\n• position size calculated <b>from the stop</b>, not from the desired profit.\n\n<b>Do this today:</b> take one open position and check whether your stop is where the thesis breaks — or just at a round number that felt comfortable\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 10,
-    "rub": "interactive",
-    "cover": "rub_inter",
-    "title": "Interactive: a review of your own trade",
-    "text": "<b>Interactive.</b> In the project's closed group there is a simulator: real market events, a virtual balance, long and short positions, leverage up to 5x.\n\nThe logic is simple: you open a position, it works out against the market, and you see a gain or a loss. After the trade you request a review: where you went wrong, why you lost, whether the leverage was right.\n\nNot a game and not gambling. It is a way to see your own logic from the outside while the price of the mistake is virtual.\n\nWhat's inside the group:\n• the simulator with a review after every trade;\n• closed reviews and materials not published in the open channel;\n• entry by promo code for giveaway winners.\n\n<b>Do this today:</b> ask the question you usually skip — \"which of my rules do I break most often?\" — and write the answer down before you trade again\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 11,
-    "rub": "tool",
-    "cover": "rub_instrument",
-    "title": "Tool: an AI assistant you can actually check",
-    "text": "<b>Tool.</b> We've talked about AI assistants before. Now — about verifiability.\n\nThe principle is simple: <b>an assistant whose answers cannot be checked is useless</b>, however confident it sounds.\n\nThree checks we use:\n• it shows which data the conclusion is built on, and the date of that data;\n• it asks you to verify the conclusion against one historical example and honestly says where it didn't match;\n• it separates what it knows from what it assumes.\n\nThe last one matters most. An assistant that confidently mixes up \"I know\" and \"I think\" is more dangerous than one that stays silent.\n\nIn this channel we disclose that an AI assistant prepares the drafts and a human checks them. Transparency here isn't a formality — it's the only reason to trust any of it.\n\n<b>Do this today:</b> take any AI-generated market note and find its date. If there isn't one, don't act on it\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 12,
-    "rub": "tool",
-    "cover": "rub_instrument",
-    "title": "The simulator where a mistake costs points, not money",
-    "text": "<b>A simulator where a mistake costs points, not money.</b>\n\nWe opened a simulator in our bot: a virtual balance of <b>100,000 points</b>, real quotes, long or short with leverage up to 5x.\n\n<b>What's unusual about it</b> isn't the entry or the exit — it's the review after closing. The bot looks at your trade and answers directly:\n• where the risk was wrong;\n• why you ended up negative — the decision or the emotion;\n• whether the leverage matched the situation.\n\nReal quotes, virtual money. On the real market you learn a mistake with your own deposit. Here it costs 100,000 points.\n\n<b>How to start:</b> open the bot and send <code>/sim</code>.\n\n<b>Do this today:</b> run one full cycle — open, manage, close, request the review — before you judge whether it is useful\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 13,
-    "rub": "interactive",
-    "cover": "rub_inter",
-    "title": "Giveaway: 10 places and 19 extra gifts",
-    "text": "<b>The Elders' House giveaway.</b> 10 winners and 19 extra gifts.\n\n<b>10 winners:</b>\n🥇 1st place — Telegram Premium for 12 months + gift 💎\n🥈 2nd–3rd — Telegram Premium for 6 months + gift 🏆\n🎖 4th–5th — Telegram Premium for 3 months + gift 🎁\n🧸 6th–10th — a New Year Telegram gift + checklist PDF\n\n🔑 All 10 winners get a 1-month pass to the private group: simulator, post-mortems, materials.\n\n🎁 <b>19 extra gifts</b> — for taking part and inviting friends.\nValues: 🎁25 · 🎂50 · 🚀50 · 🏆100 · 💎100 Stars.\n\n<b>Conditions:</b> subscribe to @dom_stareishin_en + press the ✅ Join button under this post.\nBonus ticket: boosting the channel — +1. A friend through your link — +1.\n\nApplications: 15 December 2026, 09:00 — 6 January 2027, 23:59 (MSK).\nThe draw is on 7 January 2027 at 20:00 MSK, in the channel.\n\nWe collect only public Telegram IDs of participants — for the draw. No export, no third-party sharing\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "✅ Join",
-        "callback_data": "join"
-      },
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🎮 Simulator: practice before the giveaway",
-        "url": "https://t.me/dom_stareishin_en_ai?start=sim"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 14,
-    "rub": "analysis",
-    "cover": "rub_analysis",
-    "title": "Post-mortem: NBIS −$12.63",
-    "text": "<b>NBIS long: −$12.63. The stop worked. The mistake happened before entry.</b>\n\nStop at 97. Risk came out at about 7% of the account against our 5% limit.\n\nWhat went wrong:\n• size was set by confidence, not by distance to the stop;\n• entry before the news, not after the price reaction.\n\nWhat we changed:\n• size = 5% of account ÷ distance to stop;\n• on stocks we wait for the first candle after the news.\n\nYour turn: do you size from the stop or from a feeling?\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "🎮 Try it in the simulator",
-        "url": "https://t.me/dom_stareishin_en_ai?start=sim"
-      },
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 15,
-    "rub": "risk",
-    "cover": "rub_risk",
-    "title": "Risk: why we cap leverage at 3x",
-    "text": "<b>At 10x, a 5% daily move eats half your margin.</b>\n\nThe math: $100 margin, 10x, $1,000 position. Price moves 5% against you — minus $50. Another 5% — liquidation.\n\nAt 3x the same move costs $15. You have time to think and exit by plan.\n\nOur rule:\n• no more than 3x on volatile names;\n• liquidation at least twice as far as the stop;\n• risk per trade ≤5% of the account.\n\nCheck your open trade: what move against you liquidates it?\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "🎮 Try it in the simulator",
-        "url": "https://t.me/dom_stareishin_en_ai?start=sim"
-      },
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  },
-  {
-    "id": 16,
-    "rub": "interactive",
-    "cover": "rub_inter",
-    "title": "Poll: what blows up accounts most",
-    "text": "<b>What blows up a trading account most often?</b>\n\n1️⃣ Leverage above 5x\n2️⃣ No stop\n3️⃣ Revenge trading after a loss\n4️⃣ Entering before the news\n\nDrop the number in the comments. Next week — a breakdown with numbers on each.\n\nOur bet: number 3. Revenge trading breaks every other rule at once.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
-    "buttons": [
-      {
-        "text": "🎮 Try it in the simulator",
-        "url": "https://t.me/dom_stareishin_en_ai?start=sim"
-      },
-      {
-        "text": "⭐ Support",
-        "url": "https://t.me/dom_stareishin_en_ai?start=support"
-      },
-      {
-        "text": "🏆 Trade in Walt",
-        "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
-      }
-    ]
-  }
+ {
+  "id": 1,
+  "rub": "tool",
+  "cover": "rub_instrument",
+  "title": "Tool of the week: an AI assistant that admits when it doesn't know",
+  "text": "<b>Tool of the week — an AI assistant that admits when it doesn't know.</b>\n\nWe went through dozens of assistants and kept one principle: <b>a refusal is worth more than an answer.</b>\n\nA good trading assistant can say \"there isn't enough data\" instead of handing you a confident instruction.\n\nThree signs you can spot immediately:\n• it shows its sources and the date of the data;\n• it separates what is a fact from what is a hypothesis;\n• it doesn't push trade signals into your feed — it breaks down the logic.\n\n<b>Do this today:</b> open any piece of our analysis and check the date of the data behind it. If there is no date, treat the claim as an opinion\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "rub": "analysis",
+  "cover": "rub_analysis",
+  "title": "Analysis: a 'smart' entry costs more than a dumb one",
+  "text": "<b>Analysis.</b> The most expensive mistake is not the wrong direction. It is entering without a plan.\n\nWe reviewed 40 trader journals. Here's what stood out: when the entry was made \"by feel\", the average loss was <b>2.3x larger</b> than when the entry had a pre-written stop. The direction was right more than half the time in both groups.\n\nThe difference was never the quality of the analysis. The difference was that before entering, three numbers were on paper: price, stop, position size. With those three numbers you lose control over your emotions, not over your money.\n\nThe error was not in the forecast. The error was that the forecast was never tied to an amount.\n\n<b>Do this today:</b> before your next entry, write down three numbers — price, stop, size. If it takes less than a minute, you have no plan.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>\n\n🤝 Partner promo code — /partner in the bot: https://t.me/dom_stareishin_en_ai",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "rub": "automation",
+  "cover": "rub_auto",
+  "title": "Automation: the routine that eats a trader's time",
+  "text": "<b>Automation.</b> We measured how much time a trader loses to routine instead of actual trading: <b>6–8 hours a week</b>. Collecting stats, calculating risk by hand, keeping a journal, writing reports. None of that requires judgement.\n\nThe answer is not to automate the decision. It is to <b>automate the routine and leave the decision with the human</b>.\n\nWhat we automated for this channel:\n• risk calculation per position, against pre-set limits;\n• a trade journal with date, entry, stop and result;\n• a check that a stop never exceeds the agreed risk limit.\n\nWhat stayed with the human: the decision itself, and every rule change.\n\n<b>Do this today:</b> list the three tasks you repeated manually last week. Automate the one you did most often\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "rub": "risk",
+  "cover": "rub_risk",
+  "title": "Risk: the rule that saves more than any indicator",
+  "text": "<b>Risk.</b> The most underrated rule in trading: <b>risk per trade does not grow with confidence</b>.\n\nWhen a trader feels certain, they size up. That is inverted logic: confidence is a consequence of a good entry, never a reason to size up.\n\nThe framework we use:\n• risk per trade — no more than 1–2% of the deposit;\n• maximum 3 positions open at once, no more than 2 on the same side;\n• leverage capped — risk is calculated from leverage, not from the notional;\n• liquidation far away, stop inside the contract's limits.\n\nThe rules are set <b>before</b> the entry. After the entry you are no longer deciding how much to risk.\n\n<b>Do this today:</b> calculate your risk on your current position in dollars and as a percentage of the account. If it is above your limit, size down\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "rub": "interactive",
+  "cover": "rub_inter",
+  "title": "Interactive: the risk management checklist",
+  "text": "<b>Risk management checklist</b> — 12 points to check before every entry.\n\nIt's free, in PDF, and it is the only resource we tell everyone to download.\n\nInside:\n• risk per trade calculation and the position-count limit;\n• leverage rules and liquidation checks;\n• the stop as a mandatory element, not a recommendation;\n• what to record in a trade journal so you can review it later;\n• typical beginner mistakes and how to catch them early;\n• the exact order of steps when a trade goes against you.\n\n<b>Do this today:</b> download the checklist and run it against your current positions. One item you fail costs more than ten new indicators.\n\nGet it here: https://domstareishin.ru/checklist-en/ (PDF download inside).\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>\n\n🤝 Partner promo code — /partner in the bot: https://t.me/dom_stareishin_en_ai",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "rub": "tool",
+  "cover": "rub_instrument",
+  "title": "Tool: a practice environment for testing a strategy with no money at risk",
+  "text": "<b>Tool.</b> Test a strategy against real market events — with zero capital at risk.\n\nWe broke down how this kind of sandbox is built: real market data, a virtual balance, long and short positions, leverage, and a position that \"works out\" against the market and shows a gain or a loss.\n\nThe point is not to find a winning strategy. The point is to <b>see your own mistake</b>: where you overused leverage, where you fought the trend, where you had no stop.\n\nWhen you can request a review after each trade — where you went wrong and why you lost — learning runs several times faster than from a textbook.\n\n<b>Do this today:</b> place one trade in demo mode and request the review. Don't look for profit — look for your recurring mistake.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>\n\n🤝 Partner promo code — /partner in the bot: https://t.me/dom_stareishin_en_ai",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "rub": "analysis",
+  "cover": "rub_analysis",
+  "title": "Analysis: your trade journal beats your analysis",
+  "text": "<b>Analysis.</b> The most underrated thing a trader owns is not an indicator — it's the journal.\n\nWe asked traders to state their entry rule in one sentence. We got 40 formulations, of which 11 made sense. For almost everyone, the formulation changed from trade to trade.\n\nA journal shows the truth: not the logic you stated, but the logic you actually followed. The gap between the two is your growth zone.\n\nA minimum journal has five fields: date, instrument, direction, entry price, stop — plus the result. That is enough to see a pattern after 30 trades.\n\n<b>Do this today:</b> open your last ten trades and write your entry rule in one sentence. If the rule changes every time, that is your problem to fix — and it isn't a new indicator\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "rub": "automation",
+  "cover": "rub_auto",
+  "title": "Automation: a checklist that checks itself",
+  "text": "<b>Automation.</b> We turned the risk management checklist into code: it validates every entry against pre-set limits and refuses to pass when a rule is broken.\n\nWhat it checks:\n• risk per trade within the limit;\n• number of open positions within range;\n• no more than two positions on the same side;\n• a stop is set and inside the contract's limits;\n• liquidation is not close.\n\nWhy it matters: a person in a state of excitement checks themselves worst of all. An automatic check doesn't get tired.\n\n<b>Do this today:</b> write down three numeric limits for yourself — max risk per trade, max open positions, max positions per side. Write them before your next entry, not after\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "rub": "risk",
+  "cover": "rub_risk",
+  "title": "Risk: a stop is part of the entry, not 'insurance'",
+  "text": "<b>Risk.</b> Stops are usually set \"just in case\" — and then they trigger at the worst possible moment. Here's why.\n\nPrice doesn't hit your stop because \"the market went against us\". Price hits your stop because the entry calculation was wrong. A stop is the place where the error becomes visible.\n\nThat's why the stop is set <b>before</b> the entry: first you decide where your reasoning stops being valid, then you enter.\n\nReference points:\n• risk per trade — 1–2% of the deposit;\n• the stop sits where the entry logic breaks, not where it \"hurts\";\n• leverage chosen so liquidation is noticeably far away;\n• position size calculated <b>from the stop</b>, not from the desired profit.\n\n<b>Do this today:</b> take one open position and check whether your stop is where the thesis breaks — or just at a round number that felt comfortable\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "rub": "interactive",
+  "cover": "rub_inter",
+  "title": "Interactive: a review of your own trade",
+  "text": "<b>Interactive.</b> In the project's closed group there is a simulator: real market events, a virtual balance, long and short positions, leverage up to 5x.\n\nThe logic is simple: you open a position, it works out against the market, and you see a gain or a loss. After the trade you request a review: where you went wrong, why you lost, whether the leverage was right.\n\nNot a game and not gambling. It is a way to see your own logic from the outside while the price of the mistake is virtual.\n\nWhat's inside the group:\n• the simulator with a review after every trade;\n• closed reviews and materials not published in the open channel;\n• entry by promo code for giveaway winners.\n\n<b>Do this today:</b> ask the question you usually skip — \"which of my rules do I break most often?\" — and write the answer down before you trade again\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "rub": "tool",
+  "cover": "rub_instrument",
+  "title": "Tool: an AI assistant you can actually check",
+  "text": "<b>Tool.</b> We've talked about AI assistants before. Now — about verifiability.\n\nThe principle is simple: <b>an assistant whose answers cannot be checked is useless</b>, however confident it sounds.\n\nThree checks we use:\n• it shows which data the conclusion is built on, and the date of that data;\n• it asks you to verify the conclusion against one historical example and honestly says where it didn't match;\n• it separates what it knows from what it assumes.\n\nThe last one matters most. An assistant that confidently mixes up \"I know\" and \"I think\" is more dangerous than one that stays silent.\n\nIn this channel we disclose that an AI assistant prepares the drafts and a human checks them. Transparency here isn't a formality — it's the only reason to trust any of it.\n\n<b>Do this today:</b> take any AI-generated market note and find its date. If there isn't one, don't act on it\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "rub": "tool",
+  "cover": "rub_instrument",
+  "title": "The simulator where a mistake costs points, not money",
+  "text": "<b>A simulator where a mistake costs points, not money.</b>\n\nWe opened a simulator in our bot: a virtual balance of <b>100,000 points</b>, real quotes, long or short with leverage up to 5x.\n\n<b>What's unusual about it</b> isn't the entry or the exit — it's the review after closing. The bot looks at your trade and answers directly:\n• where the risk was wrong;\n• why you ended up negative — the decision or the emotion;\n• whether the leverage matched the situation.\n\nReal quotes, virtual money. On the real market you learn a mistake with your own deposit. Here it costs 100,000 points.\n\n<b>How to start:</b> open the bot and send <code>/sim</code>.\n\n<b>Do this today:</b> run one full cycle — open, manage, close, request the review — before you judge whether it is useful\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "rub": "interactive",
+  "cover": "rub_inter",
+  "title": "Giveaway: 10 places and 19 extra gifts",
+  "text": "<b>The Elders' House giveaway.</b> 10 winners and 19 extra gifts.\n\n<b>10 winners:</b>\n🥇 1st place — Telegram Premium for 12 months + gift 💎\n🥈 2nd–3rd — Telegram Premium for 6 months + gift 🏆\n🎖 4th–5th — Telegram Premium for 3 months + gift 🎁\n🧸 6th–10th — a New Year Telegram gift + checklist PDF\n\n🔑 All 10 winners get a 1-month pass to the private group: simulator, post-mortems, materials.\n\n🎁 <b>19 extra gifts</b> — for taking part and inviting friends.\nValues: 🎁25 · 🎂50 · 🚀50 · 🏆100 · 💎100 Stars.\n\n<b>Conditions:</b> subscribe to @dom_stareishin_en + press the ✅ Join button under this post.\nBonus ticket: boosting the channel — +1. A friend through your link — +1.\n\nApplications: 15 December 2026, 09:00 — 6 January 2027, 23:59 (MSK).\nThe draw is on 7 January 2027 at 20:00 MSK, in the channel.\n\nWe collect only public Telegram IDs of participants — for the draw. No export, no third-party sharing\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "✅ Join",
+    "callback_data": "join"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🎮 Simulator: practice before the giveaway",
+    "url": "https://t.me/dom_stareishin_en_ai?start=sim"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "rub": "analysis",
+  "cover": "rub_analysis",
+  "title": "Post-mortem: NBIS −$12.63",
+  "text": "<b>NBIS long: −$12.63. The stop worked. The mistake happened before entry.</b>\n\nStop at 97. Risk came out at about 7% of the account against our 5% limit.\n\nWhat went wrong:\n• size was set by confidence, not by distance to the stop;\n• entry before the news, not after the price reaction.\n\nWhat we changed:\n• size = 5% of account ÷ distance to stop;\n• on stocks we wait for the first candle after the news.\n\nYour turn: do you size from the stop or from a feeling?\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "🎮 Try it in the simulator",
+    "url": "https://t.me/dom_stareishin_en_ai?start=sim"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "rub": "risk",
+  "cover": "rub_risk",
+  "title": "Risk: why we cap leverage at 3x",
+  "text": "<b>At 10x, a 5% daily move eats half your margin.</b>\n\nThe math: $100 margin, 10x, $1,000 position. Price moves 5% against you — minus $50. Another 5% — liquidation.\n\nAt 3x the same move costs $15. You have time to think and exit by plan.\n\nOur rule:\n• no more than 3x on volatile names;\n• liquidation at least twice as far as the stop;\n• risk per trade ≤5% of the account.\n\nCheck your open trade: what move against you liquidates it?\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "🎮 Try it in the simulator",
+    "url": "https://t.me/dom_stareishin_en_ai?start=sim"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "rub": "interactive",
+  "cover": "rub_inter",
+  "title": "Poll: what blows up accounts most",
+  "text": "<b>What blows up a trading account most often?</b>\n\n1️⃣ Leverage above 5x\n2️⃣ No stop\n3️⃣ Revenge trading after a loss\n4️⃣ Entering before the news\n\nDrop the number in the comments. Next week — a breakdown with numbers on each.\n\nOur bet: number 3. Revenge trading breaks every other rule at once.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "🎮 Try it in the simulator",
+    "url": "https://t.me/dom_stareishin_en_ai?start=sim"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Margin",
+  "text": "<b>Margin</b> — the collateral you lock up to open a position.\n\n<b>Margin</b> is collateral. You put your own money into the trade, and the exchange gives you a position many times larger.\n\nExample: $25 of margin at 5x gives a $125 position. The real money at risk is $25 — the rest is the exchange's credit.\n\n<b>What this changes in practice</b>\n• Your loss is calculated on $125 but capped by the collateral: $25 goes, and then the position is closed.\n• Margin is your per-trade risk budget. You decide its size before the entry.\n• While the position is open, margin is frozen: you cannot withdraw it, you can only add to it.\n\n<b>Where it applies</b>\nThe rule is simple: the smaller the margin, the calmer the trade. For a beginner — 5–10% of free funds per trade. Putting 50% of free funds into margin is not a trade, it is a bet on a single outcome.\n\n<b>Common mistake</b>\nConfusing margin with position size. $25 of margin at 5x is a $125 position, but only $25 is at risk. That is exactly why leverage is not the same thing as risk.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Leverage",
+  "text": "<b>Leverage</b> — how many times bigger your position is than your margin.\n\n<b>Leverage</b> is a multiplier. Leverage of 5x means: $25 of margin → a $125 position.\n\n<b>What it does</b>\nIt amplifies both the upside and the downside. A 2% move in price at 5x gives ±10% on your margin.\n\n<b>The main thing to understand</b>\nLeverage does not increase your result — it increases the speed at which a gain or a loss eats your margin. The percentage return on margin is the same at 5x and at 1x: whether you made $100 or $20, the percentage is identical.\n\n<b>Where it applies</b>\n• Conservatively: 2–3x. The position lives longer, ordinary volatility does not knock you out.\n• Aggressively: 10–20x. One move against you and the margin is gone.\n• Perpetual contracts offer up to 20–50x depending on the market.\n\n<b>Common mistake</b>\nThinking that high leverage means a lot of money. In fact it means a lot of risk on the same money.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 19,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Liquidation",
+  "text": "<b>Liquidation</b> — the price at which the exchange force-closes your position.\n\n<b>Liquidation</b> is the price at which your position is closed automatically, because the loss has eaten the collateral.\n\n<b>How it is calculated</b>\nAt 5x leverage, liquidation sits roughly 16–20% against you from the entry. At 10x — about 8–10%. At 20x — about 4–5%. The higher the leverage, the closer the liquidation.\n\n<b>Why it matters</b>\nLiquidation is not a stop-loss. It closes the position with the whole collateral gone, even if the price would have come back in your favour afterwards.\n\n<b>Where it applies</b>\nBefore entering, ask yourself: how far is liquidation from the current price? If the price can swing 15–20% back and forth (crypto can), then 5x is not 'manageable' — it is 'one move and you are out'.\n\n<b>How to push it away</b>\nAdd isolated margin. Liquidation moves further out, risk falls, position size stays the same. This is the best way to cut risk without closing the position.\n\n<b>Common mistake</b>\nSetting a stop-loss and forgetting about liquidation. If liquidation is closer than the stop, the stop will never fire — the close comes first.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Stop-loss",
+  "text": "<b>Stop-loss</b> — the price at which you decided in advance to close a losing position.\n\n<b>A stop-loss</b> is a price chosen in advance where you close the position if it moves against you. It turns 'I hope' into a rule.\n\n<b>Why you need it</b>\n• It stops the loss at a specific number, not 'when my nerves give out'.\n• It lets you sleep: the position needs no attention once the stop and the target are set.\n• It frees your head for the next trade.\n\n<b>Where to place it</b>\nBeyond the level, not 'on a round number'. A short with support at $124.50 — the stop goes above it, with a margin: the market often pierces a level and comes back.\n\n<b>Common mistake</b>\nA stop that is too tight. If it sits 1–2% from the entry, ordinary volatility takes you out. Give the price room: usually 3–8% for a short on the daily timeframe.\n\n<b>How it works in our framework</b>\nThe stop is mandatory. Without it a trade does not open: every position has a price at which you admit you were wrong.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 21,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Take-profit",
+  "text": "<b>Take-profit</b> — the price at which you close a position in profit.\n\n<b>A take-profit</b> is a price chosen in advance where the position closes once the target is reached.\n\n<b>Why set it in advance</b>\n• Discipline: the decision is made before emotions, not when you see a green screen.\n• No need to watch the screen and wonder 'maybe it goes further?'.\n• It lets you set stop and target symmetrically and calculate the risk/reward ratio.\n\n<b>Risk/reward ratio</b>\nThe key number of any trade. If the entry is $124.45, the stop $131.50 and the target $112:\n• risk: $7.05 on the position\n• potential: $12.45\n• ratio roughly 1 to 1.8\n\nWhen risk-to-result is 1:2 or better, you can lose more often and still come out ahead. At 1:1 your outcome depends on entry accuracy.\n\n<b>Common mistake</b>\nMoving the target further while the position runs, 'what if it goes higher'. The plan changes before the entry, never during it.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Funding",
+  "text": "<b>Funding</b> — the payment between longs and shorts for holding a position.\n\n<b>Funding</b> is a periodic fee that longs pay to shorts or shorts pay to longs. It exists only on perpetuals.\n\n<b>How it works</b>\nA position 'at market price' does not require holding the real asset, so the exchange charges a small fee to finance your position. Usually 0.01% per hour. If funding is positive, longs pay and the short receives it. If negative, the other way round.\n\n<b>How much it matters</b>\nOn a large position held for a long time it adds up: 0.015% per hour on $125 is $0.45 a day, about $13 a month.\n\n<b>Where it applies</b>\n• Watch the sign: if you are short and funding is positive, you are being paid.\n• Extreme funding (noticeably above or below normal) means the crowd is on one side. In ZEC on 11.12 funding was minus 0.0075% — the lowest in 30 days, meaning the crowd was long, and shorting in such a moment is riskier.\n\n<b>Common mistake</b>\nForgetting funding during a long hold and being surprised that a position 'hangs' without moving.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 23,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Perpetuals",
+  "text": "<b>Perpetuals</b> — a contract with no expiry date that lives as long as you hold it.\n\n<b>A perpetual futures contract (perp)</b> is a contract on an asset without an expiry date. The position lives until you close it.\n\n<b>The main difference from a classic futures</b>\nA classic futures contract has an expiry date: reach it and you either close or settle. A perpetual never ends. There is no 'physical' asset behind it either.\n\n<b>What you pay for that</b>\nFunding. Since the exchange does not charge a fee to roll a position into the next month, it charges a small financing fee instead. That is where negative funding comes from when there are more shorts than longs.\n\n<b>Where it applies</b>\nPerpetuals are the main instrument for short- and medium-term trading: you can hold a position for weeks without thinking about an expiry date.\n\n<b>Common mistake</b>\nTreating a perp as an 'ordinary asset'. It is a contract with margin, liquidation and leverage. The same BTC on spot and on a perp are very different in terms of risk.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Spot",
+  "text": "<b>Spot</b> — buying the asset itself, with no leverage and no liquidation.\n\n<b>Spot</b> is buying an asset 'for keeps'. You bought the coin, and it is yours.\n\n<b>Differences from a perpetual</b>\n• No leverage — no liquidation. If the price falls 50%, your asset is simply worth half.\n• No funding.\n• No closing deadline — you can hold it for months and years.\n\n<b>What this means in practice</b>\nSpot is a 'calm' position: you are not knocked out, but you also do not earn on the swings without active work. A perp is an instrument where the result depends on the price move, with the risk of being closed out.\n\n<b>Where it applies</b>\n• Long-term belief in an asset — spot.\n• Short-term work on price movement with limited risk — a perp with a clear stop.\n\n<b>Common mistake</b>\nOpening a large perp 'for the long-term upside'. If on spot you would simply wait, then a perp without a stop-loss is a way to lose everything for no reason.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Open Interest (OI)",
+  "text": "<b>Open Interest (OI)</b> — how much money stands behind all open positions.\n\n<b>Open Interest (OI)</b> is the total size of open positions on a market. Not trading volume, but the money actually standing there.\n\n<b>How to read it</b>\n• OI rises — new participants enter, money comes in.\n• OI falls — participants close, money leaves.\n\n<b>The strongest signal</b>\nPrice up + OI up = new buyers, the move is confirmed with money.\nPrice up + OI down = shorts being closed, a move 'on an empty market' — often a pullback.\n\n<b>Where it applies</b>\nOI shows whether real money stands behind the price. On a thin market (small OI) any large order moves the price by itself, and predicting direction is nearly impossible.\n\n<b>Common mistake</b>\nComparing OI of different coins in absolute numbers. Compare relatively: OI to trading volume.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 26,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Liquidations",
+  "text": "<b>Liquidations</b> — forced closing of traders' positions.\n\n<b>Liquidations</b> are mass forced closes when a trader's loss reaches liquidation.\n\n<b>Why they move the price</b>\nThe market works in waves: everyone on the same side has roughly the same stop. When the price reaches a cluster of liquidations, they are closed at once — and that accelerates the move. Algorithms then join in and a cascade begins.\n\n<b>Liquidation map</b>\nLongs and shorts can be mapped in advance. In ZEC on 11.12, below at $659 (−11.9%) there was $2.71M of long liquidations, and above at $829 — $1.41M of shorts. That is a direct hint: down there the price accelerates harder, shorting there is dangerous.\n\n<b>Where it applies</b>\nDo not enter a position right in front of a liquidation cluster. And do not place your stop where other people's stops sit — you will be taken out along with them.\n\n<b>Common mistake</b>\nTreating liquidations as a 'signal in the direction of the move'. They show where acceleration will come, not which way.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Support and resistance",
+  "text": "<b>Support and resistance</b> — levels where price reacted before.\n\n<b>Support</b> is the price from below where buyers stepped in. <b>Resistance</b> is the price from above where sellers stepped in.\n\n<b>Why they work</b>\nThese are zones where orders used to meet. Some participants remember the level and place orders there again, so stops pile up around them.\n\n<b>How to use them</b>\n• Short near resistance, with the stop beyond it.\n• Long near support, with the stop below it.\n• If a level is broken and price settles beyond it, former support becomes resistance. This is the most reliable signal in technical analysis.\n\n<b>Where it applies</b>\nLevels also decide where to place the stop: not exactly on the level, but beyond it, with a margin. The market regularly pierces a level and returns.\n\n<b>Common mistake</b>\nAssuming a level holds. Levels are zones of interest, not a wall. Breakouts happen regularly, especially on news.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: Volatility",
+  "text": "<b>Volatility</b> — how strongly the price travels during a day.\n\n<b>Volatility</b> is the amplitude of price movement. High volatility: −15% and +10% today. Low: the price crawls within 1–2%.\n\n<b>Why this is the key for risk</b>\nVolatility decides where the stop goes and which leverage survives. A 10% daily range means a 2% stop will most likely be swept, and 5x in an ordinary day leads to liquidation.\n\n<b>How it is measured</b>\n• ATR (average true range) — how far price travels on average over a period.\n• Bollinger Bands — a volatility corridor: a squeeze in the corridor means volatility is rising ahead.\n\n<b>Where it applies</b>\nThe rule: leverage is chosen to fit volatility, not the other way round. High volatility — lower leverage and a wider stop.\n\n<b>Common mistake</b>\nUsing the same stop on every instrument. Gold and a meme coin differ in volatility by a factor of several, and one percentage stop is either too wide or too tight.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 29,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Leverage + liquidation: how not to end up with nothing",
+  "text": "<b>Leverage + liquidation: how not to end up with nothing</b> — plain arithmetic on why 10x is dangerous.\n\nWe calculate on real numbers so the difference is clear without theory.\n\n<b>Position: $25 of margin.</b>\n• 1x → $25 position. A 10% price move = $2.50. No liquidation.\n• 3x → $75 position. A 10% move = $7.50. Liquidation around −26% from the entry.\n• 5x → $125 position. A 10% move = $12.50. Liquidation around −16.5%.\n• 10x → $250 position. A 10% move = $25 — the whole margin. Liquidation around −8.5%.\n\n<b>What follows from this</b>\nAt 10x, a 5% daily move eats half the margin, and a 10% move eats all of it. NVDA fell 6.5% in a day on 10.12. At 10x that is −65% of margin in one day. At 5x — −32.5%. At 3x — −19.5% and the position survives.\n\n<b>The main conclusion</b>\nLeverage does not decide whether you end up plus or minus. It decides whether you live long enough to reach your own idea. Stop first, then size, and only then leverage.\n\n<b>What to do if a position is already on the edge</b>\nAdd isolated margin: liquidation moves away, risk falls, the position stays. That is cheaper than closing and entering again.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "rub": "term",
+  "cover": "rub_analysis",
+  "title": "Term explained: ROI and PnL",
+  "text": "<b>ROI and PnL</b> — how to calculate the result of a trade correctly.\n\n<b>ROI</b> is the percentage profit or loss relative to your margin. <b>PnL</b> (or simply the result) is money: how much you gained or lost.\n\n<b>Why the difference matters</b>\nROI answers 'how well did I work the money I put in', PnL answers 'how much money do I have now'. On a small account the percentage ROI can look huge while the dollars are laughable.\n\n<b>Example</b>\nMargin $25, position $125 at 5x. The price moves −10%:\n• ROI: −50% of margin (position $125, loss $12.50 on $25 of margin)\n• PnL: −$12.50 in money\n\n<b>Where it applies</b>\nROI — to compare your trades with each other and evaluate a strategy. PnL — to know how much you actually made in money.\n\n<b>Common mistake</b>\nCalculating ROI as a percentage of the asset price instead of the margin. These are different numbers, and confusing them leads to wrong conclusions about risk.\n\n<b>And one last thing</b>\nAll the numbers on a trade in dollars: how much you gained, how much fees cost, how much funding cost. Those are the only numbers you can honestly judge your trading by.\n\nThe full glossary with every term — https://domstareishin.ru/dom-stareishin-glossary/\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "📖 Glossary",
+    "url": "https://domstareishin.ru/dom-stareishin-glossary/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 31,
+  "rub": "review",
+  "cover": "walt_banner_review",
+  "title": "Review: Notcoin and the Upbit listing — who would have won, who would have lost",
+  "text": "<b>Review: Notcoin and the Upbit listing — who would have won, who would have lost.</b>\n\nOn 17 December at 02:30 Moscow time Notcoin jumped in one minute from $0,0002263 to $0,0004155, and by 02:35 to $0,0004819. Three hours later, at 05:30 Moscow time, the news came: Upbit announced the listing of NOT in KRW and USDT pairs, with trading starting at 13:00 Seoul time — 08:00 Moscow time.\n\n<b>Candle chronology</b>\n• 16.12, 17:30 — low $0,0002153. Spot spent three days in the $0,000216–0,000227 range, volume 1–10M NOT per candle.\n• 17.12, 02:25 — $0,0002256, volume 0.1M. The market was off.\n• 17.12, 02:30 — O $0,0002263 → H $0,0002286, volume 91.3M. Volume appeared.\n• 17.12, 02:31 — the jump: O $0,0002286 → H $0,0004155, C $0,0004000, volume 306.7M. The price ×1.8 in one minute.\n• 17.12, 02:35 — peak $0,0004819, then a pullback to $0,0004254–0,0004819 on falling volume.\n• Now around $0,000432: +93.5% over 24 hours, ×2.0 from the low.\n\n<b>Why it happened</b>\nThis was not a coin 'flying'. Upbit gives a KRW pair — arbitrageurs buy cheap NOT on Gate, MEXC and KuCoin and sell into won. The listing news came out at 05:30 Moscow time, but the jump was at 02:30 — the news was priced into spot in advance.\n\n<b>Who would have won</b>\nAnyone who read the listing news before the jump. Entering at $0,0002263 at 02:30 would have given +87% in one minute on spot. In the 1000NOT contract the price jumped from $0,389 straight to $0,42 — so entering at the spot price would have given +87%.\n\n<b>Who would have lost</b>\nLongs at $0,389–0,412 between 02:36 and 02:39. Their orders did not fill at all: before the jump the contract traded 90 times above spot and the order book was empty. No money was taken — and that alone saved them: the price is now $0,4207, so the entry would have been in the red.\n\n<b>About funding</b>\nRate on 1000NOT: −2.64% per hour. On a $20 position that is $0.53 an hour, $12.68 a day — 63% of the margin per day. We hold a short for minutes, at most an hour or two. A long receives funding, but against it is the risk: once the KRW pair opens at 08:00 Moscow time, the arbitrage unwinds and the price returns towards spot.\n\n<b>What is repeatable</b>\n1. A listing on an exchange with a national currency is not only a rally, it is an arbitrage gap that closes.\n2. Watch the news, not the chart: the event gives you the entry in advance.\n3. Check liquidity before entering: a thin contract will not let you in at the price you see.\n4. If an order did not fill, that is not 'unlucky' — it is illiquidity.\n\n<b>Eva — the project's AI assistant</b>\nTrade reviews, the risk framework, work with positions, questions about the simulator.\nLink: https://t.me/mira?start=ref_5170284114\nThrough the link you get +30 🪙 on your Mira balance, and the House of Elders project gets bonuses from your subscription.\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "🎮 Try it in the simulator",
+    "url": "https://t.me/dom_stareishin_en_ai?start=sim"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   },
+   {
+    "text": "🏆 Trade in Walt",
+    "url": "https://t.me/walt/start?startapp=ref-3-4DXjUxfDxm4"
+   }
+  ]
+ },
+ {
+  "id": 32,
+  "rub": "tool",
+  "cover": "rub_analysis",
+  "title": "The review cup: the project leaderboard",
+  "text": "<b>The review cup: the project leaderboard.</b>\n\nPrize fund — $30,000, 50 prize places, $3,000 for the winner. The leaderboard ranks the quality of trade reviews.\n\n<b>How to take part</b>\n1. Open the simulator in the project bot.\n2. Join the competition leaderboard.\n3. Run training trades and send a review — the higher the quality of the review, the higher your place.\n\nYou can take part without AI: the leaderboard counts the quality of reviews, not the number of actions.\n\n<b>Prizes</b>\nThe 50 best leaderboard participants receive prizes. The amounts by place are set by the competition organisers.\n\n<b>On risk</b>\nThe cup is not about risking more. A decision with no stop and no plan is a bet on a single outcome. Risk per trade — no more than 5% of the deposit, leverage up to 3x, margin — no more than 30% of free funds.\n\n<b>Where to train before the start</b>\nThe simulator in the bot: a virtual balance of 100,000 points, real quotes, long and short with leverage up to 5x. After a trade — a review: where you went wrong, why you lost, whether you picked the leverage correctly.\n\nThe full glossary — https://domstareishin.ru/dom-stareishin-glossary/\n\n<i>Not investment advice. Capital loss risk; returns not guaranteed. Text prepared by Eva, an AI assistant.</i>",
+  "buttons": [
+   {
+    "text": "🎮 Simulator",
+    "url": "https://t.me/dom_stareishin_en_ai?start=sim"
+   },
+   {
+    "text": "📋 Risk checklist",
+    "url": "https://domstareishin.ru/dom-stareishin-checklist-en/"
+   },
+   {
+    "text": "⭐ Support",
+    "url": "https://t.me/dom_stareishin_en_ai?start=support"
+   }
+  ]
+ }
 ]
