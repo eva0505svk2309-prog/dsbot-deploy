@@ -95,6 +95,72 @@ def _mark_published(pid, msg_id):
         if pid not in set(st.get("published_ids", [])):
             st.setdefault("published_ids", []).append(pid)
     core.update_state(mutator)
+
+def _macro_text(macro):
+    """Event calendar post: preview - ahead of time, reaction - after the fact."""
+    try:
+        import macro_posts
+    except Exception as e:
+        core.log("MACRO import err:", str(e)[:120]); return None, None
+    e = macro_posts.event_by_id(macro.get("event_id"))
+    if not e:
+        core.log("MACRO: event not found", macro.get("event_id")); return None, None
+    phase = macro.get("phase") or "preview"
+    if phase == "preview":
+        return macro_posts.build_preview(e), None
+    d = datetime.date.fromisoformat(e["date"])
+    hh, mm = [int(x) for x in e["time_msk"].split(":")]
+    MSK3 = datetime.timezone(datetime.timedelta(hours=3))
+    t0 = datetime.datetime(d.year, d.month, d.day, hh, mm, tzinfo=MSK3)
+    f_ts = int(t0.timestamp())
+    t_ts = f_ts + 6 * 3600
+    moves = macro_posts.reaction_moves(e, f_ts, t_ts)
+    return macro_posts.build_reaction(e, moves), None
+
+
+def _publish_macro(slot, macro):
+    """Publication of an event calendar post."""
+    try:
+        import macro_posts
+        e = macro_posts.event_by_id(macro.get("event_id"))
+    except Exception:
+        e = None
+    if not e:
+        core.log("SKIP: macro event not found", macro.get("event_id")); return None
+    phase = macro.get("phase") or "preview"
+    key = e.get("post_reaction_id") if phase == "reaction" else e.get("post_preview_id")
+    if key is None:
+        core.log("SKIP: no post id for the event"); return None
+    try:
+        done = core.load_state().get("published_ids", [])
+    except Exception:
+        done = []
+    if int(key) in set(done):
+        core.log("SKIP: macro post", key, "already published"); return None
+    text, _ = _macro_text(macro)
+    if not text:
+        core.log("SKIP: macro post not built"); return None
+    cover = None
+    try:
+        import cover_map as cm
+        c = cm.MAP.get("rub_macro")
+        if c and os.path.exists(c):
+            cover = c
+    except Exception:
+        pass
+    try:
+        res = core.publish_once(int(key), lambda: core.publish(text, photo=cover,
+                                                         buttons=[{"text": "\U0001F3AE Simulator", "url": "https://t.me/dom_stareishin_en_ai?start=sim"},
+                                                                  {"text": "⭐ Support", "url": "https://t.me/dom_stareishin_en_ai?start=support"}]))
+    except Exception as e:
+        core.log("MACRO publish err:", str(e)[:200]); return None
+    if res.get("skipped"):
+        core.log("SKIP: macro post", key, "already published (race)"); return None
+    r = res.get("result") or {"ok": False}
+    if r.get("ok"):
+        core.log("OK: published macro post", key)
+    return r
+
 def run_once(cover_map=None):
     s = core.load_state()
     today = msk_now().date().isoformat()
@@ -118,6 +184,11 @@ def run_once(cover_map=None):
         core.log("SKIP: slot", slot["time"], "missed (late by", int(late.total_seconds()//60),
                  "min) - post", slot["post_id"], "moved to the next day")
         return None
+    # Event calendar rubric: the post is assembled at publication time,
+    # the text does not live in posts.json. The slot key is macro.event_id + macro.phase.
+    macro = slot.get("macro")
+    if macro:
+        return _publish_macro(slot, macro)
     if slot.get("post_id") is not None:
         p = next((x for x in sorted(POSTS, key=lambda z: z["id"]) if x["id"]==slot["post_id"]), None)
         if p is None or p["id"] in set(s.get("published_ids", [])):
