@@ -40,6 +40,54 @@ def send(chat_id, text, buttons=None):
 def answer(cb_id, text):
     return api("answerCallbackQuery", callback_query_id=cb_id, text=text, show_alert=True)
 
+def handle_video_upload(uid, m):
+    """The admin sends a video: we bind it to the nearest unpublished post.
+
+    Order: /vid <post_id> - exact binding; without /vid - the first
+    unpublished post from the plan.
+    """
+    if str(uid) != str(CFG.get("admin_id") or ""):
+        send(uid, "Video upload is available to the administrator only.")
+        return
+    vid = (m.get("video") or {})
+    file_id = vid.get("file_id")
+    caption = (m.get("caption") or "").strip()
+    post_id = None
+    if caption.startswith("/vid"):
+        parts = caption.split()
+        if len(parts) >= 2 and parts[1].isdigit():
+            post_id = int(parts[1])
+    if post_id is None:
+        try:
+            import autopost
+            plan = autopost.load_plan()
+            today = core.msk_now().date().isoformat()
+            s = core.load_state()
+            done = set(s.get("published_ids", []))
+            slot = plan.get(today)
+            if slot and slot.get("post_id") not in done:
+                post_id = int(slot["post_id"])
+            else:
+                for d in sorted(plan.keys()):
+                    if plan[d].get("post_id") not in done:
+                        post_id = int(plan[d]["post_id"]); break
+        except Exception as e:
+            core.log("ERR video plan:", e)
+    if not post_id:
+        send(uid, "No post found for the video. Specify: /vid <post_id>")
+        return
+    name = "post_%s_%s.mp4" % (post_id, int(time.time()))
+    path = core.download_file(file_id, name)
+    if not path:
+        send(uid, "Could not download the video. Please try again.")
+        return
+    s = core.load_state()
+    s.setdefault("video_map", {})[str(post_id)] = path
+    core.save_state(s)
+    core.log("VIDEO BOUND:", post_id, path)
+    send(uid, "Video bound to post %s. It will be published in that post's slot." % post_id)
+
+
 def handle_update(u):
     try:
         if "pre_checkout_query" in u:
@@ -63,6 +111,10 @@ def handle_update(u):
         if not m:
             return
         uid = str(m["from"]["id"])
+        # Video: file from the administrator, bound to a post.
+        if (m.get("video") or {}).get("file_id"):
+            handle_video_upload(uid, m)
+            return
         text = m.get("text") or ""
         if not text.startswith("/"):
             return
