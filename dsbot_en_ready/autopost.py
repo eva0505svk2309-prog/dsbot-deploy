@@ -203,7 +203,11 @@ def run_once(cover_map=None):
         if c and os.path.exists(c): photo = c
     # Публикация и отметка published_ids/sent_posts — под одной блокировкой:
     # второй процесс не сможет опубликовать тот же пост дважды.
+    vpath = core.video_for_post(p["id"])
+
     def _pub():
+        if vpath:
+            return core.publish_video(vpath, p["text"], buttons=p.get("buttons"))
         return core.publish(p["text"], photo=photo, buttons=p.get("buttons"))
 
     res = core.publish_once(p["id"], _pub)
