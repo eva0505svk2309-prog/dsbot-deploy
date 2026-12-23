@@ -18,11 +18,18 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Sa
 # Те же голоса и тот же темп, что в озвучке ролика (tts3.py):
 # ru-RU-SvetlanaNeural, rate -8%, без сдвига тона. Роботное звучание давал
 # разрыв фраз и повышенный pitch — здесь этого нет.
+# Тёплый женский голос для «Дом старейшин»: темп ниже обычного, тон чуть
+# ниже — так подача звучит спокойно и «по-человечески», без роботного
+# разрыва фраз. Запасные голоса остаются на случай недоступности Edge.
 VOICES = [
-    ("ru-RU-SvetlanaNeural", "-8%", "+0Hz"),
-    ("ru-RU-DashaNeural", "-8%", "+0Hz"),
-    ("ru-RU-DariyaNeural", "-8%", "+0Hz"),
+    ("ru-RU-SvetlanaNeural", "-12%", "-2Hz"),
+    ("ru-RU-DashaNeural", "-12%", "-2Hz"),
+    ("ru-RU-DariyaNeural", "-12%", "-2Hz"),
 ]
+
+# Версия кэша: меняем её, когда меняем голос/темп — старые mp3
+# пересобираются автоматически при следующей публикации.
+VOICE_VERSION = "v3"
 ENGINE = os.environ.get("DSBOT_TTS_ENGINE", "edge")   # edge | google
 
 
@@ -150,7 +157,7 @@ def synth(text, out_path, tl="ru"):
 
 def voice_for_post(post_id, text, force=False):
     """Путь к MP3 для поста (с кэшем)."""
-    p = os.path.join(CACHE, "post_%s.mp3" % post_id)
+    p = os.path.join(CACHE, "post_%s_%s.mp3" % (post_id, VOICE_VERSION))
     if os.path.exists(p) and os.path.getsize(p) > 1000 and not force:
         return p
     try:
