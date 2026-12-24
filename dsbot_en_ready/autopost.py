@@ -233,18 +233,17 @@ def loop(cover_map=None, interval=300):
         time.sleep(interval)
 
 def plan_is_valid():
-    """Ручной план (с датой розыгрыша) не должен затираться автоперестроением."""
+    """Живой план не должен затираться автоперестроением."""
     try: pl = load_plan()
     except Exception: return False
     if not pl: return False
-    # слот розыгрыша (пост №10) должен стоять на 2026-12-15
-    giveaway = [d for d, v in pl.items() if v.get("post_id") == 10]
-    return bool(giveaway) and giveaway[0] == "2026-12-15"
+    today = msk_now().date().isoformat()
+    return bool([d for d in pl if d >= today])
 
 if __name__ == "__main__":
     import cover_map as cm
     if not plan_is_valid():
         build_plan(14)
     else:
-        core.log("План публикаций сохранён (розыгрыш на 15.12) — перестроение не требуется")
+        core.log("План публикаций сохранён — перестроение не требуется")
     loop(cm.MAP)
