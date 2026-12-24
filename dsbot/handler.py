@@ -8,7 +8,7 @@ GLOSSARY_URL = "https://domstareishin.ru/dom-stareishin-glossary/"
 LANDING_URL = "https://domstareishin.ru"
 import os, json, datetime, datetime, urllib.request, urllib.parse, sys
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
-import core, guard, giveaway, sim, paywall
+import core, guard, sim, paywall
 import waltref as wref
 
 CFG = core.CFG
@@ -123,7 +123,7 @@ def t_club(uid):
     return ("<b>Закрытая группа проекта</b>\n\n"
             "Внутри: тренажёр с реальными котировками и виртуальным балансом, "
             "разбор каждой сделки, материалы, которых нет в открытом канале.\n\n"
-            "Вход — по промокоду. Промокод выдаётся победителям розыгрыша.\n\n"
+            "Вход — по промокоду. Промокод выдаёт администратор проекта.\n\n"
             "Если вы уже получили промокод: отправьте его командой <code>/promo КОД</code>.\n\n"
             + LEGAL["disclaimer_short"])
 
@@ -174,12 +174,11 @@ def t_room_buy(uid, tariff_id):
 def t_rules():
     u = rules_url()
     if not u:
-        return "Правила розыгрыша временно недоступны. Скоро выложим."
-    return ("<b>Правила розыгрыша</b>\n\n"
+        return "Правила проекта временно недоступны. Скоро выложим."
+    return ("<b>Правила проекта</b>\n\n"
             f"{u}\n\n"
-            "Условие участия — подписка на канал @dom_stareishin и нажатие кнопки «Участвовать» под конкурсным постом. "
-            "Бонусный билет — буст канала (голос).\n\n"
-            "Итоги — 7 января 2027.\n\n"
+            "Все материалы проекта бесплатные. Поддержать канал можно через Telegram Stars — кнопка «⭐ Поддержать».\n\n"
+            "Разборы сделок — учебные, на виртуальном балансе. Риск капитала в реальных сделках остаётся на стороне участника.\n\n"
             + LEGAL["disclaimer_short"])
 
 def t_start(uid, param):
@@ -228,14 +227,14 @@ def t_start(uid, param):
                 rec["issued"] = int(rec.get("issued", 0)) + 1
         core.save_state(s)
         if partner_uid and str(partner_uid) != str(uid):
-            return ("Вы пришли по партнёрской ссылке — билет в розыгрыш засчитан партнёру. "
+            return ("Вы пришли по партнёрской ссылке — партнёрский код засчитан партнёру. "
                     "Добро пожаловать в «Дом старейшин» — <b>@dom_stareishin</b>.")
         return "Спасибо за переход по ссылке. Добро пожаловать в «Дом старейшин» — <b>@dom_stareishin</b>."
     return ("<b>Дом старейшин</b>\n\n"
             "Канал об ИИ-инструментах и автоматизации, которые реально работают, "
             "и о дисциплине в трейдинге.\n\n"
             "Здесь: разборы вместо новостей, воспроизводимые примеры, риск-менеджмент без сигналов.\n\n"
-            "Команды: /tools /aff /stats /money /rules /buy /club /promo /sim\n\n"
+            "Команды: /tools /aff /money /rules /buy /club /promo /sim\n\n"
             "Канал: @dom_stareishin\n\n"
             "<b>Торгуйте в Walt вместе с ИИ-ассистентом</b>\n"
             "Подключите ассистента: главный экран Walt → «Connect AI agent» → выберите Mira.\n"
@@ -245,11 +244,10 @@ def t_start(uid, param):
 def t_stats(uid):
     s = core.load_state()
     p = s.get("participants", {})
-    return ("<b>Статистика розыгрыша</b>\n\n"
-            f"Участников: {len(p)}\n"
-            f"Призёров мест: {len(s.get('winners', []))}\n"
-            f"Победителей за буст: {len(s.get('boost_winners', []))}\n\n"
-            "Итоги — 7 января 2027, 20:00 МСК.\n\n"
+    return ("<b>Статистика проекта</b>\n\n"
+            f"Участников проекта: {len(p)}\n"
+            f"Учебных сделок в тренажёре: {len(s.get('sim', {}) or {})}\n\n"
+            "Материалы бесплатные, поддержка — через Telegram Stars.\n\n"
             + LEGAL["disclaimer_short"])
 
 def t_money(uid):
@@ -283,7 +281,7 @@ def _gen_partner_code(uid):
     return "PARTNER-" + body
 
 def t_partner(uid):
-    """Партнёрская программа: 30% от трат приглашённых + билеты в розыгрыш."""
+    """Партнёрская программа: 30% от трат приглашённых."""
     s = core.load_state()
     p = s.setdefault("partners", {})
     k = str(uid)
@@ -313,7 +311,7 @@ def t_partner(uid):
            "Ваш личный промокод: <code>" + rec["code"] + "</code>\n\n"
            "<b>Что вы получаете:</b>\n"
            "• <b>30% от трат</b> каждого, кто пришёл по вашей ссылке и поддержал канал;\n"
-           "• +1 билет в розыгрыш за каждого активировавшего код;\n"
+           "• +1 активация кода засчитывается партнёру;\n"
            "• друг по вашей ссылке получает месяц доступа в закрытую группу проекта "
            "(тренажёр сделки на реальных котировках, разборы, материалы).\n\n"
            f"Приглашено друзей: {issued}.\n"
@@ -346,17 +344,7 @@ def partner_mark_used(code):
         core.log("ERR partner conv:", e)
 
 def handle_callback(uid, data):
-    """Обработка inline-кнопок. Розыгрыш: только публичный Telegram ID."""
-    if data == "join":
-        r = giveaway.join(uid)
-        if not r.get("ok"):
-            return "Не удалось принять участие: " + r.get("reason", "")
-        if r.get("new"):
-            return ("<b>Вы участвуете в розыгрыше.</b>\n\n"
-                    "Билетов: " + str(r.get("tickets", 1)) + ". Друг по вашей ссылке и буст канала дают дополнительные.\n\n"
-                    "Итоги — 7 января 2027, 20:00 МСК.\n\n"
-                    + LEGAL["disclaimer_short"])
-        return "Вы уже участвуете. Билетов: " + str(r.get("tickets", 1)) + "."
+    """Обработка inline-кнопок."""
     if data == "support":
         # Бот не может написать человеку первым, пока тот его не запустил.
         # Поэтому отдаём кнопку-ссылку в личку: там /start=support выставит счёт.
@@ -371,8 +359,6 @@ def handle_callback(uid, data):
         except Exception as e:
             core.log("ERR support link:", e)
         return None
-    if data == "prizes":
-        return giveaway.prize_text()
     if data.startswith("room_buy:"):
         return t_room_buy(uid, data.split(":", 1)[1])
     if data == "rules":
@@ -405,7 +391,7 @@ def t_terms():
             "возвращается в порядке, установленном Telegram для цифровых товаров (Stars).\n"
             "5. Торговля связана с риском потери капитала. Доходность не гарантирована: прошлые результаты "
             "не являются публичной офертой и не обещают будущих результатов.\n"
-            "6. Проект собирает только публичные Telegram ID участников розыгрыша. "
+            "6. Проект обрабатывает только публичные Telegram ID пользователей бота. "
             "Выгрузка и передача третьим лицам не производится.\n\n"
             "Полный текст условий: {L}\n\n"
             "Претензии по оплате: /paysupport.").replace("{L}", LANDING_URL)
@@ -470,12 +456,8 @@ def handle(uid, text):
         return t_buy(uid)
     if tl.startswith("/partner"):
         return t_partner(uid)
-    if tl.startswith("/stats"):
-        return t_stats(uid)
     if tl.startswith("/money"):
         return t_money(uid)
-    if tl.startswith("/rules"):
-        return t_rules()
     if tl.startswith("/glossary"):
         return t_glossary()
     if tl.startswith("/terms"):
@@ -511,4 +493,4 @@ def handle(uid, text):
                   buttons=[{"text": "🎮 Открыть тренажёр", "web_app": {"url": MINIAPP_URL}}])
             return ""
         return sim.handle(uid, args)
-    return "Неизвестная команда. Список: /tools /stats /money /rules /terms /paysupport /club /promo /room /myroom /roomtoken /sim /glossary"
+    return "Неизвестная команда. Список: /tools /money /rules /terms /paysupport /club /promo /room /myroom /roomtoken /sim /glossary"
