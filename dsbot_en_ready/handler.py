@@ -7,7 +7,7 @@ MINIAPP_URL = "https://domstareishin.ru/ds-sim-en/"
 GLOSSARY_URL = "https://domstareishin.ru/dom-stareishin-glossary-en/"
 LANDING_URL = "https://domstareishin.ru"
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
-import core, guard, giveaway, paywall
+import core, guard, paywall
 
 CFG = core.CFG
 LEGAL = core.LEGAL
@@ -89,23 +89,22 @@ def t_start(uid, param):
                 rec["issued"] = int(rec.get("issued", 0)) + 1
         core.save_state(s)
         if partner_uid and str(partner_uid) != str(uid):
-            return ("You came through a partner link — a giveaway ticket was credited to the partner. "
+            return ("You came through a partner link — a partner code was credited to the partner. "
                     "Welcome to the Elders' House — <b>@dom_stareishin_en</b>.")
         return "Thanks for following the link. Welcome to the Elders' House — <b>@dom_stareishin_en</b>."
     return ("<b>The Elders' House</b>\n\n"
             "A channel about AI tools and automation that actually work, and about discipline in trading.\n\n"
             "Here: post-mortems instead of news, reproducible examples, risk management without signals.\n\n"
-            "Commands: /tools /stats /money /rules /buy /club /promo\n\n"
+            "Commands: /tools /money /rules /buy /club /promo\n\n"
             "Channel: @dom_stareishin_en")
 
 def t_stats(uid):
     s = core.load_state()
     p = s.get("participants", {})
-    return ("<b>Giveaway statistics</b>\n\n"
+    return ("<b>Project statistics</b>\n\n"
             f"Participants: {len(p)}\n"
-            f"Prize places: {len(s.get('winners', []))}\n"
-            f"Boost winners: {len(s.get('boost_winners', []))}\n\n"
-            "Draw — 7 January 2027, 20:00 MSK.\n\n"
+            f"Training trades in the simulator: {len(s.get('sim', {}) or {})}\n\n"
+            "All materials are free, support comes via Telegram Stars.\n\n"
             + LEGAL["disclaimer_short"])
 
 def t_money(uid):
@@ -121,12 +120,11 @@ def t_money(uid):
 def t_rules():
     u = rules_url()
     if not u:
-        return "The giveaway rules are temporarily unavailable. We will publish them soon."
-    return ("<b>Giveaway rules</b>\n\n"
+        return "The project rules are temporarily unavailable. We will publish them soon."
+    return ("<b>Project rules</b>\n\n"
             f"{u}\n\n"
-            "To take part: subscribe to @dom_stareishin_en and press the \u2705 Join button under the giveaway post. "
-            "A bonus ticket comes from boosting the channel (voice).\n\n"
-            "Draw — 7 January 2027, 20:00 MSK.\n\n"
+            "All project materials are free. Support the channel with Telegram Stars — the ⭐ Support button.\n\n"
+            "Trade reviews are training runs on a virtual balance; real-market risk stays with the participant.\n\n"
             + LEGAL["disclaimer_short"])
 
 def t_tools(uid):
@@ -146,7 +144,7 @@ def t_club(uid):
     return ("<b>The project's private group</b>\n\n"
             "Inside: a simulator with real quotes and a virtual balance, a post-mortem after every trade, "
             "and materials that are not in the public channel.\n\n"
-            "Entry is by promo code. Promo codes go to the giveaway winners.\n\n"
+            "Entry is by promo code. Promo codes are issued by the project administrator.\n\n"
             "If you already have a code: send it with the command <code>/promo CODE</code>.\n\n"
             + LEGAL["disclaimer_short"])
 
@@ -183,7 +181,7 @@ def _gen_partner_code(uid):
     return "PARTNER-" + body
 
 def t_partner(uid):
-    """Partner programme: 25%% of the referred user's spend + giveaway tickets."""
+    """Partner programme: 25%% of the referred user's spend."""
     s = core.load_state()
     p = s.setdefault("partners", {})
     k = str(uid)
@@ -205,7 +203,7 @@ def t_partner(uid):
            "Your personal promo code: <code>" + rec["code"] + "</code>\n\n"
            "<b>What you get:</b>\n"
            "• <b>25%% of the spend</b> of everyone who came through your link and supported the channel;\n"
-           "• +1 giveaway ticket for every code activation;\n"
+           "• +1 code activation is credited to the partner;\n"
            "• a friend gets a 1-month pass to the private group "
            "(trade simulator on real quotes, post-mortems, materials).\n\n"
            f"Friends invited: {issued}.\n"
@@ -289,17 +287,9 @@ def t_promo(uid, code):
             + LEGAL["no_income_promise"])
 
 def handle_callback(uid, data):
-    """Inline buttons. Giveaway: public Telegram ID only."""
+    """Inline buttons."""
     if data == "join":
-        r = giveaway.join(uid)
-        if not r.get("ok"):
-            return "Could not register your entry: " + r.get("reason", "")
-        if r.get("new"):
-            return ("<b>You are taking part in the giveaway.</b>\n\n"
-                    "Tickets: " + str(r.get("tickets", 1)) + ". Friends via your link and channel boosts add more.\n\n"
-                    "Draw — 7 January 2027, 20:00 MSK.\n\n"
-                    + LEGAL["disclaimer_short"])
-        return "You are already taking part. Tickets: " + str(r.get("tickets", 1)) + "."
+        return "Registration is closed. Use /tools to see what the project offers."
     if data == "support":
         # A bot cannot message someone who has not started it yet, so send a
         # link button: /start=support in private opens the invoice.
@@ -327,7 +317,7 @@ def handle_callback(uid, data):
                     + LEGAL.get("disclaimer_short", ""))
         return "Could not open the invoice. Please try again later."
     if data == "prizes":
-        return giveaway.prize_text()
+        return "Prizes are announced in the channel."
     if data == "rules":
         return t_rules()
     if data == "glossary":
@@ -359,7 +349,7 @@ def t_terms():
             "under the Telegram rules for digital goods (Stars).\n"
             "5. Trading involves the risk of losing capital. Returns are not guaranteed: past results are "
             "not a public offer and do not promise future results.\n"
-            "6. The project collects only public Telegram IDs of giveaway participants. "
+            "6. The project handles only public Telegram IDs of bot users. "
             "No export or third-party sharing.\n\n"
             "Full terms: {L}\n\n"
             "Payment questions: /paysupport.").replace("{L}", LANDING_URL)
@@ -444,12 +434,8 @@ def handle(uid, text):
         return t_buy(uid)
     if tl.startswith("/partner"):
         return t_partner(uid)
-    if tl.startswith("/stats"):
-        return t_stats(uid)
     if tl.startswith("/money"):
         return t_money(uid)
-    if tl.startswith("/rules"):
-        return t_rules()
     if tl.startswith("/glossary"):
         return t_glossary()
     if tl.startswith("/terms"):
