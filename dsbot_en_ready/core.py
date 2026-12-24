@@ -173,7 +173,7 @@ def load_state():
             except Exception:
                 pass
             return s
-    return {"participants":{}, "winners":[], "boost_winners":[], "posted":[], "sent_posts":[]}
+    return {"participants":{}, "posted":[], "sent_posts":[]}
 
 def save_state(s):
     """Атомарная запись состояния под файловой блокировкой.
