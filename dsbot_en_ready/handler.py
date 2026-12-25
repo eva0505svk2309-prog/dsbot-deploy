@@ -95,7 +95,7 @@ def t_start(uid, param):
     return ("<b>The Elders' House</b>\n\n"
             "A channel about AI tools and automation that actually work, and about discipline in trading.\n\n"
             "Here: post-mortems instead of news, reproducible examples, risk management without signals.\n\n"
-            "Commands: /tools /money /rules /buy /club /promo\n\n"
+            "Commands: /tools /money /rules /terms /paysupport /glossary /buy /club /promo /sim\n\n"
             "Channel: @dom_stareishin_en")
 
 def t_stats(uid):
@@ -317,7 +317,7 @@ def handle_callback(uid, data):
                     + LEGAL.get("disclaimer_short", ""))
         return "Could not open the invoice. Please try again later."
     if data == "prizes":
-        return "Prizes are announced in the channel."
+        return t_rules()
     if data == "rules":
         return t_rules()
     if data == "glossary":
@@ -438,6 +438,8 @@ def handle(uid, text):
         return t_money(uid)
     if tl.startswith("/glossary"):
         return t_glossary()
+    if tl.startswith("/rules"):
+        return t_rules()
     if tl.startswith("/terms"):
         return t_terms()
     if tl.startswith("/paysupport"):

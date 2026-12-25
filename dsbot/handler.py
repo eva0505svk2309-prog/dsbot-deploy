@@ -460,6 +460,8 @@ def handle(uid, text):
         return t_money(uid)
     if tl.startswith("/glossary"):
         return t_glossary()
+    if tl.startswith("/rules"):
+        return t_rules()
     if tl.startswith("/terms"):
         return t_terms()
     if tl.startswith("/paysupport"):
