@@ -486,4 +486,4 @@ def handle(uid, text):
     if tl.startswith("/promo"):
         parts = t.split(None, 1)
         return t_promo(uid, parts[1] if len(parts) > 1 else "")
-    return "Unknown command. List: /tools /stats /money /rules /glossary /club"
+    return "Unknown command. List: /tools /money /rules /terms /paysupport /glossary /club /promo /sim"
