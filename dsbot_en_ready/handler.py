@@ -8,14 +8,15 @@ GLOSSARY_URL = "https://domstareishin.ru/dom-stareishin-glossary-en/"
 LANDING_URL = "https://domstareishin.ru"
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
 import core, guard, paywall
+import waltref as wref
 
 CFG = core.CFG
 LEGAL = core.LEGAL
 
-PARTNER_SHARE_PCT = 25
+PARTNER_SHARE_PCT = 30
 
 def partner_payout(uid, amount):
-    """Credits the partner with 25%% of the referred user's payment."""
+    """Credits the partner with 30%% of the referred user's payment."""
     try:
         s = core.load_state()
         rec = s.setdefault("partners", {}).get(str(uid))
@@ -60,7 +61,7 @@ def t_start(uid, param):
         return "Could not open the invoice. Please try again later or write /paysupport."
     if param == "sim":
         from runner import send as _send
-        _send(uid, "<b>The simulator — Elders' House</b>\n\nVirtual 100,000 points, real quotes, long/short, leverage up to 5x. A review after every closed trade.\n\nOpen it with the button below.", buttons=[{"text": "🎮 Open simulator", "web_app": {"url": MINIAPP_URL}}])
+        _send(uid, "<b>The simulator — Elders' House</b>\n\nVirtual 100,000 points, real quotes, long/short, leverage up to 5x. A review after every closed trade.\n\nOpen it with the button below.", buttons=[{"text": "🎮 Open simulator", "web_app": {"url": MINIAPP_URL}}, wref.button()])
         return ""
     if param and param.startswith("sim_"):
         raw = param[4:]
@@ -96,7 +97,11 @@ def t_start(uid, param):
             "A channel about AI tools and automation that actually work, and about discipline in trading.\n\n"
             "Here: post-mortems instead of news, reproducible examples, risk management without signals.\n\n"
             "Commands: /tools /money /rules /terms /paysupport /glossary /buy /club /promo /sim\n\n"
-            "Channel: @dom_stareishin_en")
+            "Channel: @dom_stareishin_en\n\n"
+            "<b>Trade on Walt with the AI assistant</b>\n"
+            "Connect the assistant: Walt main screen → \"Connect AI agent\" → pick Mira.\n"
+            + wref.WALT_REF_DISCLOSURE + "\n"
+            + wref.line())
 
 def t_stats(uid):
     s = core.load_state()
@@ -251,7 +256,9 @@ def t_promo(uid, code):
     if not p:
         return "Promo code not found. Check the layout and try again."
     used = [str(x) for x in (p.get("used") or [])]
-    total = int(p.get("total") or 1)
+    if not used and p.get("used_by"):
+        used = [str(p.get("used_by"))]
+    total = int(p.get("total") or 1) if "total" in p else 1
     if str(uid) in used:
         return "You have already activated this promo code. Your access is already open — use /joinclub."
     if len(used) >= total:
@@ -481,7 +488,7 @@ def handle(uid, text):
                         "Virtual balance 100,000 points, real quotes, long/short, leverage up to 5x.\n"
                         "After closing a position you get a review of the trade.\n\n"
                         "Open the simulator with the button below."),
-                  buttons=[{"text": "🎮 Open simulator", "web_app": {"url": MINIAPP_URL}}])
+                  buttons=[{"text": "🎮 Open simulator", "web_app": {"url": MINIAPP_URL}}, wref.button()])
             return ""
         import sim
         return sim.handle(uid, args)
