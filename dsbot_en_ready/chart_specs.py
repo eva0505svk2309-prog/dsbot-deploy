@@ -14,6 +14,8 @@ SPECS = {
          "cap": "SPY: два шорта за день"},
     16: {"sym": "ANT-USD", "entry": 77.47, "stop": 73.85, "target": 116.60,
          "cap": "ANT 10x: вход, минимум, цель"},
+    33: {"sym": "ANT", "entry": 154.29, "stop": 149.66, "target": 200.0,
+         "cap": "ANT: entry $154.29, stop $149.66, target $200"},
     31: {"sym": "NOT-USD", "entry": 0.0002263, "stop": 0.0002153, "target": 0.0004819,
          "cap": "NOT: вход и пик на листинге Upbit"},
 }
