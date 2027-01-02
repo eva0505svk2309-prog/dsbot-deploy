@@ -11,5 +11,6 @@
  },
  "max_posts_per_day": 1,
  "db": "/mnt/files/work/dsbot_en_ready/state.json",
- "base": "/mnt/files/work/dsbot_en_ready/"
+ "base": "/mnt/files/work/dsbot_en_ready/",
+ "vk_group_id": "244189077"
 }
