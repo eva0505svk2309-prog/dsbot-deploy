@@ -1,0 +1,181 @@
+{
+ "updated": "2026-12-21",
+ "note": "Monitoring list (US100, ZEC, XAU, TRUMP, ANT, 1000NOT). Concentration rule: no more than 2 positions on the same side, risk <=5% of the account, margin <=30% of the free margin, leverage <=3x, a stop is mandatory, liquidation must stay far away.",
+ "tracked": [
+  {
+   "symbol": "US100",
+   "role": "tracked market",
+   "side": "watch-long",
+   "entry": 26749,
+   "stop": 27300,
+   "take": 25980,
+   "lev": "10x",
+   "liq": 28850,
+   "price": 28009,
+   "price_last": 28009,
+   "chg24h_pct": 0.66,
+   "chg7d_pct": 7.55,
+   "price_checked": "2026-12-21",
+   "levels": {
+    "support": 27300,
+    "resistance": 27300,
+    "bigger_resistance": 28600
+   },
+   "why": "see the project tracker; the levels come from the risk frame",
+   "invalidation": "a weekly close beyond the stop level",
+   "watch": [
+    "Fed points 2027",
+    "CPI",
+    "2Y yield",
+    "Nasdaq divergence"
+   ]
+  },
+  {
+   "symbol": "ZEC",
+   "role": "tracked market",
+   "side": "watch-long",
+   "price": 651.01,
+   "price_last": 651.01,
+   "chg24h_pct": -3.32,
+   "chg7d_pct": -9.68,
+   "price_checked": "2026-12-21",
+   "levels": {
+    "support": 712.24,
+    "support2": 683.16,
+    "support3": 600,
+    "resistance": 766.47,
+    "resistance2": 800.59,
+    "resistance3": 944.89,
+    "bull_trigger": 992.31,
+    "bear_trigger": 712.24
+   },
+   "why": "see the project tracker; the levels come from the risk frame",
+   "invalidation": "a weekly close beyond the stop level",
+   "watch": [
+    "Fed points 2027",
+    "CPI",
+    "2Y yield",
+    "Nasdaq divergence"
+   ]
+  },
+  {
+   "symbol": "XAU",
+   "role": "tracked market",
+   "side": "watch-long",
+   "price": 3643.41,
+   "price_last": 3643.41,
+   "chg24h_pct": -0.3,
+   "chg7d_pct": -0.98,
+   "price_checked": "2026-12-21",
+   "levels": {
+    "support": 3425.2,
+    "resistance": 3765.3,
+    "resistance2": 4000
+   },
+   "why": "see the project tracker; the levels come from the risk frame",
+   "invalidation": "a weekly close beyond the stop level",
+   "watch": [
+    "Fed points 2027",
+    "CPI",
+    "2Y yield",
+    "Nasdaq divergence"
+   ]
+  },
+  {
+   "symbol": "TRUMP",
+   "role": "tracked market",
+   "side": "watch-short",
+   "price": 0.7268,
+   "price_last": 0.7268,
+   "chg24h_pct": -3.13,
+   "chg7d_pct": -14.28,
+   "price_checked": "2026-12-21",
+   "levels": {
+    "support": 0.6874,
+    "resistance": 0.85,
+    "entry_zone": [
+     0.7,
+     0.78
+    ],
+    "short_trigger": 0.6874
+   },
+   "why": "see the project tracker; the levels come from the risk frame",
+   "invalidation": "a weekly close beyond the stop level",
+   "watch": [
+    "Fed points 2027",
+    "CPI",
+    "2Y yield",
+    "Nasdaq divergence"
+   ]
+  },
+  {
+   "symbol": "ANT",
+   "role": "tracked market",
+   "side": "watch-both",
+   "price": 150.56,
+   "price_last": 150.56,
+   "chg24h_pct": 0.14,
+   "chg7d_pct": 29.04,
+   "price_checked": "2026-12-21",
+   "levels": {
+    "support_pivot": 115.36,
+    "support_ma": 108.42,
+    "support_fib38": 107.45,
+    "support_fib50": 101.05,
+    "resistance_1": 123.14,
+    "resistance_2": 125.0,
+    "resistance_3": 128.18,
+    "resistance_r2": 134.86,
+    "resistance_r3": 141.64,
+    "ipo": 83.0,
+    "low_25_11": 73.74,
+    "resistance_4": 150.56
+   },
+   "why": "see the project tracker; the levels come from the risk frame",
+   "invalidation": "a weekly close beyond the stop level",
+   "watch": [
+    "Fed points 2027",
+    "CPI",
+    "2Y yield",
+    "Nasdaq divergence"
+   ]
+  },
+  {
+   "symbol": "1000NOT",
+   "role": "tracked market",
+   "side": "archived",
+   "entry": 0.4207,
+   "stop": null,
+   "take": 0.45,
+   "lev": "3x",
+   "liq": null,
+   "price_last": 0.2863,
+   "chg24h_pct": 0.0,
+   "chg7d_pct": 0.0,
+   "price_checked": "2026-12-21",
+   "levels": {
+    "support": 0.4057,
+    "resistance": 0.4819
+   },
+   "why": "see the project tracker; the levels come from the risk frame",
+   "invalidation": "a weekly close beyond the stop level",
+   "watch": [
+    "Fed points 2027",
+    "CPI",
+    "2Y yield",
+    "Nasdaq divergence"
+   ]
+  }
+ ],
+ "risk_frame": {
+  "risk_per_trade": "≤5% of the account = ≤$7.72 at $154.38",
+  "margin_per_trade": "≤30% of the free margin = ≤$18.71 at $62.37",
+  "leverage_cap": "not a single global cap: ZEC 3x (extreme volatility), US100 10x (ATR 3.14%), XAU 5-10x (ATR 2.86%). The cap is set by ATR, not by a fixed number.",
+  "stop": "mandatory",
+  "max_positions": "2 on the same side",
+  "liquidation": "far from the entry (at 3x ≈ +33%)",
+  "note": "Our open US100 position runs 10x — above the current rule. The risk is capped by the stop at $27,300 (2.06% from entry ≈ $2.44 loss, 1.5% of the account), but liquidation at $28,850 = +7.9% against the position, so 10x does not fit the risk frame.",
+  "partial_close": "not available on this account — a full close, a stop at entry or added margin are the options"
+ },
+ "cycle": "news over 24h → price reaction → daily impulse >5% → a signal (ticker, side, margin, leverage, stop, target, rationale)"
+}

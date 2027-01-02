@@ -1,11 +1,15 @@
 """
-Тренажёр сделки: виртуальный balance 100 000 points, реальные котировки,
-лонг/шорт, плечо до 5x. Позиция отрабатывает по рынку, показывает плюс/минус.
-После закрытия — разбор.
+Trade simulator: virtual balance of 100,000 points, real quotes,
+long/short, leverage up to 5x. The position works out against the market
+and shows plus/minus. After closing — a review.
 """
 import os, json, datetime, urllib.request, urllib.parse, sys, time
 BASE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, BASE)
 import core
+try:
+    import review
+except Exception:
+    review = None
 
 START_BALANCE = 100000.0
 MAX_LEV = 5.0
@@ -24,7 +28,7 @@ def _get(url, timeout=12):
         return r.read().decode()
 
 def _crypto_price(pair):
-    """Крипта: binance-vision -> coinbase -> okx."""
+    """Crypto: binance-vision -> coinbase -> okx."""
     try:
         d = json.loads(_get(f"https://data-api.binance.vision/api/v3/ticker/price?symbol={pair}"))
         return float(d["price"])
@@ -52,7 +56,7 @@ def _yahoo_price(sym):
         return None
 
 def price(sym):
-    """Текущая цена. Крипта — биржи, акции/Форекс — Yahoo."""
+    """Current price. Crypto — exchanges, stocks/Forex — Yahoo."""
     s = sym.upper()
     if s in CRYPTO:
         return _crypto_price(CRYPTO[s])
@@ -99,7 +103,7 @@ def handle(uid, rest):
         cur = price(p["sym"]) or p["entry"]
         pnl = (cur - p["entry"]) * p["size"] * (1 if p["side"] == "long" else -1)
         fee = p["margin"] * 0.00035
-        a["balance"] += pnl - fee
+        a["balance"] += pnl - fee + p["margin"]
         a.setdefault("history", []).append({
             "sym": p["sym"], "side": p["side"], "entry": p["entry"], "exit": cur,
             "pnl": round(pnl, 2), "fee": round(fee, 2),
@@ -107,12 +111,15 @@ def handle(uid, rest):
             "closed": datetime.datetime.now().isoformat()})
         a["pos"] = None
         core.save_state(s)
-        verdict = "плюс" if pnl > 0 else "минус"
+        trade = {"sym": p["sym"], "side": p["side"], "entry": p["entry"], "exit": cur,
+                 "pnl": round(pnl, 2), "fee": round(fee, 2), "lev": p["lev"],
+                 "margin": p["margin"]}
+        verdict = "plus" if pnl > 0 else "minus"
         return (f"<b>Position closed.</b>\n\n"
-                f"{p['side'].upper()} {p['sym']}: вход {p['entry']:.4f} → выход {cur:.4f}\n"
+                f"{p['side'].upper()} {p['sym']}: entry {p['entry']:.4f} -> exit {cur:.4f}\n"
                 f"Result: {pnl:+.2f} points ({verdict}), fee {fee:.2f}\n"
-                f"Баланс: <b>{a['balance']:.2f}</b> points\n\n"
-                "<b>Review:</b> " + sim_review(p, cur, pnl) + "\n\n"
+                f"Balance: <b>{a['balance']:.2f}</b> points\n\n"
+                "<b>Review:</b>\n" + _review_text(trade, p, cur, pnl, uid) + "\n\n"
                 + core.LEGAL["no_income_promise"])
     if cmd in ("long", "short"):
         if len(parts) < 2:
@@ -126,7 +133,7 @@ def handle(uid, rest):
         if a.get("pos"):
             return "You already have an open position. Close it: /sim close"
         if margin > a["balance"]:
-            return f"Недостаточно points: доступно {a['balance']:.2f}"
+            return f"Not enough points: available {a['balance']:.2f}"
         entry = price(sym)
         if entry is None:
             return f"Could not get a quote for {sym}. Available: " + available()
@@ -134,28 +141,42 @@ def handle(uid, rest):
         a["pos"] = {"sym": sym, "side": cmd, "entry": entry, "size": size,
                     "margin": margin, "lev": lev, "pnl": 0.0,
                     "opened": datetime.datetime.now().isoformat()}
-        a["balance"] -= margin * 0.0
+        a["balance"] -= margin
         core.save_state(s)
-        return (f"<b>Позиция открыта.</b>\n\n"
+        return (f"<b>Position opened.</b>\n\n"
                 f"{cmd.upper()} {sym} @ {entry:.4f}\n"
-                f"Маржа: {margin:.0f} points · плечо {lev:.0f}x · размер {size:.4f}\n\n"
-                "Проверить: /sim · закрыть: /sim close")
-    return "Command not understood. Примеры: /sim long BTC 2000 5, /sim close"
+                f"Margin: {margin:.0f} points · leverage {lev:.0f}x · size {size:.4f}\n\n"
+                "Check: /sim · close: /sim close")
+    return "Command not understood. Examples: /sim long BTC 2000 5, /sim close"
 
 def sim_review(p, cur, pnl):
-    """Короткий разбор сделки по правилам риск-менеджмента."""
+    """Short review of the trade by the risk-management rules."""
     out = []
     lev = p.get("lev", 1)
     if lev > 3:
-        out.append(f"плечо {lev:.0f}x выше рабочего диапазона (до 3x) — риск ликвидации растёт быстрее, чем осознанность.")
+        out.append(f"leverage {lev:.0f}x is above the working range (up to 3x) — liquidation risk grows faster than awareness.")
     move = abs(cur - p["entry"]) / p["entry"] * 100
     if p["side"] == "long" and pnl < 0:
-        out.append("вход в лонг был сделан без подтверждения — цена пошла против, а стоп был не задан.")
+        out.append("the long was entered without confirmation — the price went against it and no stop was set.")
     if p["side"] == "short" and pnl < 0:
-        out.append("шорт без стопа — рост против позиции не ограничен был ничем.")
+        out.append("a short without a stop — the rise against the position was limited by nothing.")
     if pnl > 0 and lev > 3:
-        out.append("плюс получен на высоком плече: результат не переносится на серию сделок.")
+        out.append("the plus was made at high leverage: the result does not carry over to a series of trades.")
     if not out:
-        out.append("сделка в рамках риск-рамки: плечо умеренное, размер соответствует депозиту.")
-    out.append("На следующей сделке заранее запишите стоп и цель — тогда разбор будет предметным.")
+        out.append("the trade fits the risk frame: moderate leverage, size in line with the deposit.")
+    out.append("Write the stop and the target down before the next trade — then the review will be about specifics.")
     return " ".join(out)
+
+def _review_text(trade, p, cur, pnl, uid=None):
+    """
+    Review of a closed trade.
+    Full path: review.full_review — the bot does the maths, the model explains it.
+    If the AI layer is unavailable (no token, quota, error) the verified
+    template review stays — not an empty answer.
+    """
+    if review is not None:
+        try:
+            return review.full_review(trade, uid=uid)
+        except Exception as e:
+            core.log("ERR review:", e)
+    return sim_review(p, cur, pnl)
