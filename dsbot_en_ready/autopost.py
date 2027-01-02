@@ -161,7 +161,30 @@ def _publish_macro(slot, macro):
         core.log("OK: published macro post", key)
     return r
 
+_last_sync = None
+
+def _sync_channel():
+    """Reconcile the publication log with the public channel feed."""
+    global _last_sync
+    try:
+        if _last_sync is not None and (msk_now() - _last_sync) < datetime.timedelta(minutes=30):
+            return
+    except Exception:
+        pass
+    try:
+        import channelsync
+    except Exception as e:
+        core.log("CHANNEL SYNC import err:", str(e)[:120]); return
+    try:
+        channelsync.apply(core)
+    except Exception as e:
+        core.log("CHANNEL SYNC ERR:", str(e)[:200])
+    finally:
+        _last_sync = msk_now()
+
+
 def run_once(cover_map=None):
+    _sync_channel()
     s = core.load_state()
     today = msk_now().date().isoformat()
     posted_today = len([x for x in s.get("sent_posts",[]) if x.get("date")==today])
